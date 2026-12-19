@@ -1,6 +1,6 @@
-# job-posting-feed
+# jobboard
 
-**Job board: https://sanketmuchhala.com/job-posting-feed/**
+**Job board: https://sanketmuchhala.com/jobboard/**
 
 One searchable list of every open internship, new-grad and H1B-sponsoring job from the
 [jobright-ai](https://github.com/jobright-ai) GitHub job lists, refreshed every hour.
@@ -18,9 +18,6 @@ the same feed.
   filters for field, state or remote, work model, posting date and sponsorship. A filtered view's
   URL can be shared.
 - Each source's license and reuse status is recorded in `sources.json`.
-
-The full spec is in [`docs/blueprint.md`](docs/blueprint.md). What a jobright job page serves to a
-plain HTTP client is recorded in [`docs/jobright_url_probe.md`](docs/jobright_url_probe.md).
 
 ## Quick start
 
@@ -49,7 +46,7 @@ uv run job-feed pull --out-dir feed && uv run job-feed serve --out-dir feed --op
 | `pull --out-dir D` | Mirror the published feed locally, checking every hash |
 | `build-site --out-dir D [--site-dir S]` | Build the static job board (pages + `data/jobs.json`, open jobs only) |
 | `serve [--out-dir D]` | Build the board and preview it on 127.0.0.1 |
-| `inspect-url URL` | Probe one jobright job page; writes `docs/jobright_url_probe.md` |
+| `inspect-url URL [--doc F]` | Probe one jobright job page: is the job description readable without a browser? |
 
 ## How a run works
 
@@ -130,7 +127,7 @@ uv run job-feed pull --out-dir feed && uv run job-feed serve --out-dir feed --op
 1. The release is public, so no token is strictly needed. To get a higher API rate limit, use a
    **fine-grained personal access token** with **Contents: read-only** and nothing else, stored as
    `FEED_GITHUB_TOKEN` in Customize-Resume's `.env` (never committed).
-2. Fetch `GET /repos/sanketmuchhala/job-posting-feed/releases/tags/latest-feed`, then download
+2. Fetch `GET /repos/sanketmuchhala/jobboard/releases/tags/latest-feed`, then download
    `manifest.json` (asset API, `Accept: application/octet-stream`).
 3. Download the files the manifest names and check each SHA-256. Skip files you already have, since
    shard names are content-addressed. If the manifest is younger than `stale_after_hours`, the feed

@@ -128,10 +128,11 @@ def cmd_inspect_url(args: argparse.Namespace) -> int:
     from job_feed.probe import probe_url, write_probe_doc
 
     result = probe_url(args.url)
-    write_probe_doc(result, Path(args.doc))
     for k, v in result.items():
         print(f"{k}: {v}")
-    print(f"\nwrote {args.doc}")
+    if args.doc:
+        write_probe_doc(result, Path(args.doc))
+        print(f"\nwrote {args.doc}")
     return 0
 
 
@@ -256,9 +257,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     i = sub.add_parser("inspect-url", help="probe one jobright.ai job URL and document what it serves")
     i.add_argument("url")
-    i.add_argument("--doc", default="docs/jobright_url_probe.md")
+    i.add_argument("--doc", help="also write the result to this Markdown file")
     i.set_defaults(func=cmd_inspect_url)
-    repo = os.environ.get("GITHUB_REPOSITORY", "sanketmuchhala/job-posting-feed")
+    repo = os.environ.get("GITHUB_REPOSITORY", "sanketmuchhala/jobboard")
     for name, func, help_ in (("fetch-state", cmd_fetch_state, "download the last collector state + manifest"),
                               ("publish", cmd_publish, "validate, then publish the bundle to the rolling release"),
                               ("pull", cmd_pull, "download the published feed into a local folder")):
