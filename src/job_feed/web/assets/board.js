@@ -17,7 +17,7 @@
   var NAME_TO_CODE = {};
   Object.keys(STATES).forEach(function (k) { NAME_TO_CODE[STATES[k].toLowerCase()] = k; });
 
-  var JOBS = [], CATS = [], ROLES = [], FRONT = -1, matches = [], shown = 0, PAGE = 60, track = "", hiddenCount = 0;
+  var JOBS = [], CATS = [], ROLES = [], FRONT = -1, matches = [], PAGE = 25, page = 1, track = "", hiddenCount = 0;
   var today = new Date(); today.setHours(0, 0, 0, 0);
 
   function statesOf(loc, work) {
@@ -53,6 +53,7 @@
     var p = new URLSearchParams(location.search);
     FIELDS.forEach(function (f) { if (p.has(f)) $(f).value = p.get(f); });
     $("frontline").checked = p.get("hourly") === "1";
+    page = Number(p.get("page")) || 1;
     setTrack(p.get("type") || "");
   }
   function writeUrl() {
@@ -60,6 +61,7 @@
     FIELDS.forEach(function (f) { var v = $(f).value; if (v && !(f === "sort" && v === "posted")) p.set(f, v); });
     if (track) p.set("type", track);
     if ($("frontline").checked) p.set("hourly", "1");
+    if (page > 1) p.set("page", page);
     var qs = p.toString();
     history.replaceState(null, "", qs ? "?" + qs : location.pathname);
     $("reset").hidden = !qs;
@@ -86,7 +88,8 @@
     return true;
   }
 
-  function apply() {
+  function apply(keepPage) {
+    keepPage = keepPage === true;
     var q = $("q").value.trim().toLowerCase();
     var f = { terms: q ? q.split(/\s+/) : [], role: $("role").value, frontline: $("frontline").checked, hidden: 0,
       state: $("state").value,
@@ -95,9 +98,9 @@
     if ($("sort").value === "company") {
       matches.sort(function (a, b) { return a.company.localeCompare(b.company) || a.title.localeCompare(b.title); });
     }
-    shown = 0;
-    $("jobs").innerHTML = "";
-    more();
+    var maxPage = Math.max(1, Math.ceil(matches.length / PAGE));
+    page = keepPage ? Math.min(Math.max(1, page), maxPage) : 1;
+    render(false);
     hiddenCount = f.hidden;
     $("result-count").textContent = fmt(matches.length) + (matches.length === 1 ? " job" : " jobs")
       + (hiddenCount ? " · " + fmt(hiddenCount) + " hourly & retail hidden" : "");
@@ -132,17 +135,30 @@
       + '<div class="job-tags">' + tags.join("") + "</div></li>";
   }
 
-  function more() {
+  function render(scroll) {
+    var pages = Math.max(1, Math.ceil(matches.length / PAGE));
     if (!matches.length) {
       $("jobs").innerHTML = '<li class="empty">No jobs match these filters. Try clearing one.</li>';
-      $("more").hidden = true;
-      return;
+    } else {
+      $("jobs").innerHTML = matches.slice((page - 1) * PAGE, page * PAGE).map(row).join("");
     }
-    var next = matches.slice(shown, shown + PAGE);
-    $("jobs").insertAdjacentHTML("beforeend", next.map(row).join(""));
-    shown += next.length;
-    $("more").hidden = shown >= matches.length;
-    $("more").textContent = "Show more (" + fmt(matches.length - shown) + " left)";
+    $("pager").hidden = pages <= 1;
+    $("page").max = pages;
+    $("page").value = page;
+    $("page").style.setProperty("--fill", (pages > 1 ? (page - 1) / (pages - 1) * 100 : 0) + "%");
+    $("page-label").textContent = "Page " + fmt(page) + " of " + fmt(pages);
+    $("prev").disabled = page <= 1;
+    $("next").disabled = page >= pages;
+    if (scroll) {
+      var top = $("result-count").getBoundingClientRect().top + window.scrollY - 16;
+      if (window.scrollY > top) window.scrollTo({ top: top });
+    }
+  }
+  function goPage(n, scroll) {
+    var pages = Math.max(1, Math.ceil(matches.length / PAGE));
+    n = Math.min(Math.max(1, n), pages);
+    if (n === page && !scroll) return;
+    page = n; render(scroll); writeUrl();
   }
 
   function fillSelects() {
@@ -164,7 +180,7 @@
   function header(data) {
     var gen = new Date(data.generated_at), pro = JOBS.filter(function (j) { return j.role !== FRONT; }).length;
     $("updated").textContent = "Updated " + gen.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-    $("subtitle").textContent = fmt(pro) + " open internship, new-grad and H1B jobs from " + data.counts.sources
+    $("summary").textContent = fmt(pro) + " open internship, new-grad and H1B jobs from " + data.counts.sources
       + " GitHub job lists, sorted by role and refreshed hourly";
   }
 
@@ -210,7 +226,17 @@
     $("frontline").checked = false;
     setTrack(""); apply();
   });
-  $("more").addEventListener("click", more);
+  $("prev").addEventListener("click", function () { goPage(page - 1, true); });
+  $("next").addEventListener("click", function () { goPage(page + 1, true); });
+  $("page").addEventListener("input", function () { goPage(Number(this.value), false); });
+  $("page").addEventListener("change", function () { goPage(Number(this.value), true); });
+  document.addEventListener("keydown", function (e) {
+    var t = e.target.tagName;
+    if (t === "INPUT" && e.target.type !== "range" || t === "SELECT" || t === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.type === "range") return;
+    if (e.key === "ArrowRight") goPage(page + 1, true);
+    else if (e.key === "ArrowLeft") goPage(page - 1, true);
+  });
   document.addEventListener("keydown", function (e) {
     var el = document.activeElement;
     if (e.key === "/" && !(el && /^(input|textarea|select)$/i.test(el.tagName))) { e.preventDefault(); $("q").focus(); }
@@ -224,7 +250,7 @@
     fillSelects();
     readUrl();
     header(data);
-    apply();
+    apply(true);
   }).catch(function () {
     $("jobs").innerHTML = '<li class="empty">The job list could not be loaded. Try again in a minute.</li>';
     $("result-count").textContent = "";

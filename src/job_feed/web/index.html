@@ -16,7 +16,7 @@
     <header class="site-header">
       <div class="site-brand">
         <h1 class="site-title">Job board</h1>
-        <p class="site-subtitle" id="subtitle">Internship, new-grad and H1B-sponsoring jobs from GitHub job lists, in one place</p>
+        <p class="site-subtitle">Internship, new-grad and H1B-sponsoring jobs, in one place</p>
       </div>
       <nav class="header-actions" aria-label="Links">
         <a class="nav-link" href="#import">Import</a>
@@ -70,7 +70,12 @@
           <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
           <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
         </ul>
-        <div class="list-footer"><span id="load-state"></span><button id="more" class="btn" type="button" hidden>Show more</button></div>
+        <nav class="pager" id="pager" aria-label="Pages" hidden>
+          <button id="prev" class="btn" type="button" aria-label="Previous page">&larr; Prev</button>
+          <input id="page" class="page-slider" type="range" min="1" max="1" value="1" step="1" aria-label="Page">
+          <span id="page-label" class="page-label mono"></span>
+          <button id="next" class="btn" type="button" aria-label="Next page">Next &rarr;</button>
+        </nav>
       </section>
 
       <section class="section" id="import" aria-label="Import this feed">
@@ -90,6 +95,7 @@
     </main>
 
     <footer class="site-footer">
+      <span id="summary" class="footer-summary"></span>
       <span>Collected every hour from the public <a href="https://github.com/jobright-ai" target="_blank" rel="noopener noreferrer">jobright-ai</a> GitHub job lists. Apply links open the original posting. “H1B sponsored before” means the employer has sponsored this kind of role in the past three years, not that this job will.</span>
       <span class="mono" id="updated"></span>
     </footer>
