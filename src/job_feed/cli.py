@@ -127,6 +127,28 @@ def cmd_inspect_url(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    import webbrowser
+
+    from job_feed.serve import make_server
+
+    out_dir = Path(args.out_dir)
+    server = make_server(out_dir, args.port)
+    url = f"http://127.0.0.1:{args.port}/"
+    print(f"Dashboard on {url} (local only), reading {out_dir.resolve()}. Ctrl+C to stop.")
+    if not (out_dir / "manifest.json").exists():
+        print("No bundle there yet: run `job-feed sync` first, or the pages will say so.")
+    if args.open:
+        webbrowser.open(url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="job-feed", description="Private job-feed collector for jobright-ai.")
     p.add_argument("--org", default="jobright-ai")
@@ -152,6 +174,11 @@ def build_parser() -> argparse.ArgumentParser:
     i.add_argument("url")
     i.add_argument("--doc", default="docs/jobright_url_probe.md")
     i.set_defaults(func=cmd_inspect_url)
+    w = sub.add_parser("serve", help="local dashboard for a bundle (127.0.0.1 only)")
+    w.add_argument("--out-dir", default="out")
+    w.add_argument("--port", type=int, default=8787)
+    w.add_argument("--open", action="store_true", help="open it in the browser")
+    w.set_defaults(func=cmd_serve)
     return p
 
 

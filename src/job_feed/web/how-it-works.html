@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>How it works · Job feed</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="assets/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="site-brand">
+        <h1 class="site-title">How the feed works</h1>
+        <p class="site-subtitle">Discovery, parsing, deduplication, freshness and publishing</p>
+      </div>
+      <nav class="header-actions" aria-label="Pages">
+        <a class="nav-link" href="index.html">Jobs</a>
+        <a class="nav-link" href="sources.html">Sources</a>
+        <a class="nav-link" href="how-it-works.html" aria-current="page">How it works</a>
+        <a class="nav-link" href="https://github.com/sanketmuchhala/job-posting-feed" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </header>
+    <main class="explainer">
+      <section class="section">
+        <div class="section-head"><h2 class="section-title">One deterministic pass every hour</h2><span class="section-meta">no LLMs · no crawling</span></div>
+        <div class="flow-grid">
+          <div><span class="flow-time">:17 past the hour</span><strong>Discover</strong><p>One conditional request lists the jobright-ai org. If nothing was pushed, GitHub answers 304 and the run ends almost at once.</p></div>
+          <div><span class="flow-time">Changed repos only</span><strong>Fetch and parse</strong><p>Only repos whose README commit changed are downloaded, by immutable commit SHA. Tables are parsed in pure Python.</p></div>
+          <div><span class="flow-time">If anything changed</span><strong>Publish</strong><p>The bundle is validated, then uploaded to the private <code>latest-feed</code> release. Identical content is never re-uploaded.</p></div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-head"><h2 class="section-title">Reading the tables</h2></div>
+        <ul>
+          <li>Repos are classified by their table headers: the five-column internship and new-grad format, the seven-column H1B format, index-only directories, and unrelated code repos. An unknown table is listed as unsupported instead of being dropped.</li>
+          <li>Rows are split from the raw lines, so an unescaped <code>|</code> inside a location (multi-city H1B rows) or inside a company link is put back in its cell instead of pushing the date off the end.</li>
+          <li>A <code>↳</code> row inherits the company above it, and that carry-over resets at every table.</li>
+          <li>Rows missing both a title and a link are counted as malformed, with up to five samples on the Sources page.</li>
+        </ul>
+      </section>
+      <section class="section">
+        <div class="section-head"><h2 class="section-title">One listing per job</h2></div>
+        <p>A job's identity is its jobright job ID. Without one, it's the posting URL with tracking parameters removed (keeping job IDs like <code>gh_jid</code>), and last of all its company, title and location. A job listed in several repos becomes one listing that names every source.</p>
+      </section>
+      <section class="section">
+        <div class="section-head"><h2 class="section-title">Dates and freshness</h2></div>
+        <ul>
+          <li><strong>Posted</strong> is what the README says. A date like "Dec 29" with no year takes the latest such date on or before the README's commit time. The year never comes from a repo name.</li>
+          <li><strong>Found</strong> is when this feed first saw the job. Jobs from the very first sync are marked as baseline, so they don't show up as brand new.</li>
+          <li><strong>Removed</strong> means a job is no longer listed upstream. It does not mean the job is closed. Removed jobs are kept for 90 days, then dropped.</li>
+          <li>A source whose README hasn't changed in 14 days is marked stale. Its jobs stay visible with that label.</li>
+        </ul>
+      </section>
+      <section class="section">
+        <div class="section-head"><h2 class="section-title">H1B sponsorship</h2></div>
+        <p>In the H1B repo, 🏅 means the job ad itself mentions sponsorship (<em>stated</em>). An unmarked row means the employer sponsored in the past two years (<em>sponsored before</em>), which is a good sign but not a promise for this job. The internship and new-grad repos say nothing about sponsorship.</p>
+      </section>
+      <section class="section">
+        <div class="section-head"><h2 class="section-title">When a source breaks</h2></div>
+        <p>If a source that used to work suddenly returns an unknown format or zero rows, its last good listings are kept and it is marked degraded with the reason. One failing repo never affects the others, and if the GitHub API budget runs low, the remaining repos wait for the next run.</p>
+      </section>
+    </main>
+    <footer class="site-footer"><span>Private personal feed · listings from the public jobright-ai GitHub repositories · served only on this machine</span><span class="mono">job-feed v1</span></footer>
+  </div>
+</body>
+</html>
