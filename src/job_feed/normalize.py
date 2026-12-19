@@ -139,15 +139,17 @@ _NONE = re.compile(r"❌|🚫|\bno\b|\bnot\b|\bnone\b|\bwithout\b", re.I)
 def sponsorship(raw: str | None) -> SponsorshipKind:
     """Map an H1B cell to explicit / historical / none_reported / unknown.
 
-    In the H1B table format every row is a sponsoring employer; a 🏅 marks jobs whose description
-    explicitly states sponsorship, and an empty cell means the company sponsored in the past
-    (historical), which is not a promise for this job. `raw` is None for tables with no
-    sponsorship column at all, which says nothing either way.
+    In the H1B table format every row is a sponsoring employer. Per the repo's legend, 🏅 marks jobs whose
+    description explicitly states sponsorship, and 🥈 (or an empty cell) means the company sponsored this
+    kind of role in the past three years (historical), which is not a promise for this job.
+    `raw` is None for tables with no sponsorship column at all, which says nothing either way.
     """
     if raw is None:
         return "unknown"
     text = raw.strip()
     if not text or text.lower() == UNKNOWN:
+        return "historical"
+    if "🥈" in text:  # legend: "The company has sponsored positions of this category in the past three years."
         return "historical"
     if _NONE.search(text) and not _EXPLICIT.search(text):
         return "none_reported"

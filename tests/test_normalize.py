@@ -71,6 +71,7 @@ def test_feb_29_skips_non_leap_years():
 
 def test_sponsorship_explicit_vs_historical_vs_unknown():
     assert sponsorship("🏅") == "explicit"
+    assert sponsorship("🥈") == "historical"  # "sponsored this category in the past three years"
     assert sponsorship("") == "historical"  # in the H1B table: sponsored before, not promised now
     assert sponsorship(None) == "unknown"  # table with no sponsorship column
     assert sponsorship("No sponsorship") == "none_reported"
