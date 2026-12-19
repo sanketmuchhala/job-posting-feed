@@ -148,3 +148,187 @@ def save_state(state: CollectorState, path: Path) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_bytes(canonical_json(state.model_dump(mode="json")))
     tmp.replace(path)
+
+
+# ----- reading a bundle back from disk -----
+
+def bundle_from_dir(out_dir: Path) -> Bundle:
+    """The bundle `write_bundle` left in `out_dir` (validate it first)."""
+    manifest = Manifest.model_validate_json((out_dir / MANIFEST_FILE).read_bytes())
+    names = [MANIFEST_FILE, manifest.files.sources.name, manifest.files.recent.name, STATE_FILE,
+             *(s.name for s in manifest.files.job_shards)]
+    return Bundle(files={n: (out_dir / n).read_bytes() for n in names if (out_dir / n).exists()}, manifest=manifest)
+
+
+# ----- the rolling GitHub Release -----
+
+RELEASE_TAG = "latest-feed"
+UPLOADS = "https://uploads.github.com"
+NEXT = ".next"
+
+
+class PublishError(RuntimeError):
+    pass
+
+
+@dataclass
+class PublishResult:
+    status: str  # "noop" | "published"
+    uploaded: list[str]
+    deleted: list[str]
+
+
+class ReleasePublisher:
+    """Publishes a bundle to one rolling release, in an order that never leaves readers stranded.
+
+    1. new content-hashed shards (old ones stay), 2. sources, recent, collector state,
+    3. manifest.json LAST, 4. only then delete shards the new manifest no longer names.
+    Fixed-name assets are replaced by uploading `<name>.next`, deleting the old asset and renaming,
+    because GitHub cannot overwrite an asset in place. A failure before step 3 leaves the previous
+    manifest and every shard it names untouched.
+    """
+
+    def __init__(self, client, repo: str, tag: str = RELEASE_TAG, uploads: str = UPLOADS) -> None:
+        self.client, self.repo, self.tag, self.uploads = client, repo, tag, uploads.rstrip("/")
+        self._release: dict[str, Any] | None = None
+
+    # ----- release lookup -----
+
+    def release(self, create: bool = False) -> dict[str, Any] | None:
+        if self._release is not None:
+            return self._release
+        r = self.client.get(f"/repos/{self.repo}/releases/tags/{self.tag}")
+        if r.status_code == 200:
+            self._release = r.json()
+        elif r.status_code == 404 and create:
+            r = self.client.request("POST", f"/repos/{self.repo}/releases", json={
+                "tag_name": self.tag, "name": "Latest job feed",
+                "body": "Rolling v1 job-feed bundle. Read manifest.json first; it is always uploaded last.",
+                "make_latest": "false"})
+            if r.status_code != 201:
+                raise PublishError(f"could not create release {self.tag}: HTTP {r.status_code} {r.text[:200]}")
+            self._release = r.json()
+            self._release.setdefault("assets", [])
+        elif r.status_code != 404:
+            raise PublishError(f"release lookup: HTTP {r.status_code} {r.text[:200]}")
+        return self._release
+
+    def assets(self) -> dict[str, dict[str, Any]]:
+        rel = self.release()
+        if rel is None:
+            return {}
+        r = self.client.get(f"/repos/{self.repo}/releases/{rel['id']}/assets", params={"per_page": 100})
+        if r.status_code != 200:
+            raise PublishError(f"asset list: HTTP {r.status_code}")
+        items = list(r.json())
+        page = 2
+        while len(items) == 100 * (page - 1):
+            more = self.client.get(f"/repos/{self.repo}/releases/{rel['id']}/assets",
+                                   params={"per_page": 100, "page": page}).json()
+            if not more:
+                break
+            items.extend(more)
+            page += 1
+        return {a["name"]: a for a in items}
+
+    def download(self, asset: dict[str, Any]) -> bytes:
+        r = self.client.get(f"/repos/{self.repo}/releases/assets/{asset['id']}", accept="application/octet-stream")
+        if r.status_code != 200:
+            raise PublishError(f"download {asset['name']}: HTTP {r.status_code}")
+        return r.content
+
+    def fetch_previous(self) -> tuple[bytes | None, Manifest | None]:
+        """(collector-state bytes, manifest) from the release, or (None, None) on the very first run."""
+        assets = self.assets()
+        state = self.download(assets[STATE_FILE]) if STATE_FILE in assets else None
+        manifest = None
+        if MANIFEST_FILE in assets:
+            manifest = Manifest.model_validate_json(self.download(assets[MANIFEST_FILE]))
+        return state, manifest
+
+    # ----- writes -----
+
+    def _upload(self, name: str, data: bytes) -> dict[str, Any]:
+        rel = self.release(create=True)
+        assert rel is not None
+        r = self.client.request("POST", f"{self.uploads}/repos/{self.repo}/releases/{rel['id']}/assets",
+                                params={"name": name}, content=data,
+                                headers={"Content-Type": "application/json"})
+        if r.status_code != 201:
+            raise PublishError(f"upload {name}: HTTP {r.status_code} {r.text[:200]}")
+        return r.json()
+
+    def _delete(self, asset: dict[str, Any]) -> None:
+        r = self.client.request("DELETE", f"/repos/{self.repo}/releases/assets/{asset['id']}")
+        if r.status_code not in (204, 404):
+            raise PublishError(f"delete {asset['name']}: HTTP {r.status_code}")
+
+    def _rename(self, asset: dict[str, Any], name: str) -> None:
+        r = self.client.request("PATCH", f"/repos/{self.repo}/releases/assets/{asset['id']}", json={"name": name})
+        if r.status_code != 200:
+            raise PublishError(f"rename {asset['name']} -> {name}: HTTP {r.status_code}")
+
+    def _replace(self, name: str, data: bytes, assets: dict[str, dict[str, Any]], log: list[str]) -> None:
+        if name not in assets:
+            assets[name] = self._upload(name, data)
+            log.append(name)
+            return
+        staged = self._upload(name + NEXT, data)
+        self._delete(assets[name])
+        self._rename(staged, name)
+        assets[name] = {**staged, "name": name}
+        log.append(name)
+
+    def publish(self, bundle: Bundle, previous: Manifest | None, *, force: bool = False) -> PublishResult:
+        if not force and previous is not None and previous.content_hash == bundle.manifest.content_hash:
+            return PublishResult("noop", [], [])
+        self.release(create=True)
+        assets = self.assets()
+        uploaded: list[str] = []
+        deleted: list[str] = []
+        for name in [n for n in assets if n.endswith(NEXT)]:  # leftovers from an interrupted run
+            self._delete(assets.pop(name))
+            deleted.append(name)
+        for name in bundle.shard_names:  # 1. content-addressed: an existing name already has these bytes
+            if name not in assets:
+                assets[name] = self._upload(name, bundle.files[name])
+                uploaded.append(name)
+        for name in (SOURCES_FILE, RECENT_FILE, STATE_FILE):  # 2.
+            if name in bundle.files:
+                self._replace(name, bundle.files[name], assets, uploaded)
+        self._replace(MANIFEST_FILE, bundle.files[MANIFEST_FILE], assets, uploaded)  # 3. LAST
+        keep = set(bundle.shard_names)
+        for name in sorted(assets):  # 4. only after the manifest points at the new shards
+            if name.startswith("jobs-") and name not in keep:
+                self._delete(assets[name])
+                deleted.append(name)
+        return PublishResult("published", uploaded, deleted)
+
+    def pull(self, out_dir: Path) -> tuple[Manifest | None, list[str]]:
+        """Mirror the published feed (not the collector state) into out_dir, verifying every hash."""
+        assets = self.assets()
+        if MANIFEST_FILE not in assets:
+            return None, []
+        raw = self.download(assets[MANIFEST_FILE])
+        manifest = Manifest.model_validate_json(raw)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        fetched: list[str] = []
+        for entry in [manifest.files.sources, manifest.files.recent, *manifest.files.job_shards]:
+            path = out_dir / entry.name
+            if path.exists() and sha256(path.read_bytes()) == entry.sha256:
+                continue
+            if entry.name not in assets:
+                raise PublishError(f"{entry.name} is named by the manifest but not in the release")
+            data = self.download(assets[entry.name])
+            if sha256(data) != entry.sha256:
+                raise PublishError(f"{entry.name}: downloaded bytes do not match the manifest hash")
+            tmp = out_dir / f".{entry.name}.tmp"
+            tmp.write_bytes(data)
+            tmp.replace(path)
+            fetched.append(entry.name)
+        keep = {s.name for s in manifest.files.job_shards}
+        for old in out_dir.glob(SHARD_GLOB):
+            if old.name not in keep:
+                old.unlink()
+        (out_dir / MANIFEST_FILE).write_bytes(raw)
+        return manifest, fetched

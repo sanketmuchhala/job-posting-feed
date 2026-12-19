@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -10,7 +11,14 @@ from pathlib import Path
 from job_feed.adapters.jobright_github import JobrightGitHubAdapter, cadence_hours
 from job_feed.github import GitHubClient
 from job_feed.models import CollectorState, utc_now
-from job_feed.publisher import build_bundle, load_state, save_state, write_bundle
+from job_feed.publisher import (
+    ReleasePublisher,
+    build_bundle,
+    bundle_from_dir,
+    load_state,
+    save_state,
+    write_bundle,
+)
 from job_feed.sync import run_sync
 from job_feed.validate import validate_bundle
 
@@ -127,6 +135,68 @@ def cmd_inspect_url(args: argparse.Namespace) -> int:
     return 0
 
 
+def _publisher(args: argparse.Namespace) -> ReleasePublisher:
+    return ReleasePublisher(GitHubClient.from_env(), args.repo, tag=args.tag)
+
+
+def cmd_fetch_state(args: argparse.Namespace) -> int:
+    """Start of an Actions run: bring back the last collector state and manifest from the release."""
+    pub = _publisher(args)
+    state, manifest = pub.fetch_previous()
+    pub.client.close()
+    if state is None:
+        print(f"No previous state in release {args.tag}: this run starts a fresh baseline.")
+        return 0
+    Path(args.state_file).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.state_file).write_bytes(state)
+    if manifest is not None:
+        Path(args.prev_manifest).write_text(manifest.model_dump_json(), encoding="utf-8")
+    print(f"Restored {args.state_file} ({len(state):,} bytes)"
+          + (f"; previous content_hash {manifest.content_hash}" if manifest else ""))
+    return 0
+
+
+def cmd_publish(args: argparse.Namespace) -> int:
+    from job_feed.models import Manifest
+
+    out_dir = Path(args.out_dir)
+    errors = validate_bundle(out_dir)
+    if errors:
+        for e in errors:
+            print(f"ERROR {e}")
+        print("Refusing to publish an invalid bundle.")
+        return 1
+    prev_path = Path(args.prev_manifest) if args.prev_manifest else None
+    previous = Manifest.model_validate_json(prev_path.read_bytes()) if prev_path and prev_path.exists() else None
+    pub = _publisher(args)
+    try:
+        result = pub.publish(bundle_from_dir(out_dir), previous, force=args.force)
+    finally:
+        pub.client.close()
+    if result.status == "noop":
+        print("No content change since the last publish: nothing uploaded.")
+    else:
+        print(f"Published to {args.repo}@{args.tag}: uploaded {len(result.uploaded)} "
+              f"({', '.join(result.uploaded[:6])}{' …' if len(result.uploaded) > 6 else ''}), "
+              f"deleted {len(result.deleted)} obsolete asset(s).")
+    return 0
+
+
+def cmd_pull(args: argparse.Namespace) -> int:
+    """Mirror the published feed locally, e.g. for `job-feed serve`."""
+    pub = _publisher(args)
+    try:
+        manifest, fetched = pub.pull(Path(args.out_dir))
+    finally:
+        pub.client.close()
+    if manifest is None:
+        print(f"Release {args.tag} has no manifest yet.")
+        return 1
+    print(f"Feed from {manifest.generated_at:%Y-%m-%d %H:%M} UTC: {manifest.counts.active_listings:,} active; "
+          f"downloaded {len(fetched)} file(s), the rest were already current.")
+    return 0
+
+
 def cmd_serve(args: argparse.Namespace) -> int:
     import webbrowser
 
@@ -174,6 +244,24 @@ def build_parser() -> argparse.ArgumentParser:
     i.add_argument("url")
     i.add_argument("--doc", default="docs/jobright_url_probe.md")
     i.set_defaults(func=cmd_inspect_url)
+    repo = os.environ.get("GITHUB_REPOSITORY", "sanketmuchhala/job-posting-feed")
+    for name, func, help_ in (("fetch-state", cmd_fetch_state, "download the last collector state + manifest"),
+                              ("publish", cmd_publish, "validate, then publish the bundle to the rolling release"),
+                              ("pull", cmd_pull, "download the published feed into a local folder")):
+        c = sub.add_parser(name, help=help_)
+        c.add_argument("--repo", default=repo)
+        c.add_argument("--tag", default="latest-feed")
+        c.set_defaults(func=func)
+        if name == "fetch-state":
+            c.add_argument("--state-file", required=True)
+            c.add_argument("--prev-manifest", required=True)
+        elif name == "publish":
+            c.add_argument("--out-dir", required=True)
+            c.add_argument("--prev-manifest")
+            c.add_argument("--force", action="store_true", help="upload even if content is unchanged")
+        else:
+            c.add_argument("--out-dir", default="feed")
+
     w = sub.add_parser("serve", help="local dashboard for a bundle (127.0.0.1 only)")
     w.add_argument("--out-dir", default="out")
     w.add_argument("--port", type=int, default=8787)
