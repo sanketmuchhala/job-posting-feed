@@ -1,0 +1,63 @@
+name: Sync job feed
+
+on:
+  schedule:
+    - cron: '17 * * * *'  # UTC, off the top of the hour; GitHub may delay or skip scheduled runs
+  workflow_dispatch:
+    inputs:
+      refresh_catalog:
+        description: Re-classify every jobright-ai repo now
+        type: boolean
+        default: false
+      force_publish:
+        description: Upload even if the feed content did not change
+        type: boolean
+        default: false
+
+concurrency:
+  group: job-feed-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash  # explicit bash runs with -eo pipefail, so `| tee` cannot hide a failure
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+          enable-cache: true
+
+      - name: Install
+        run: uv sync --frozen --no-dev
+
+      - name: Restore collector state from latest-feed
+        run: uv run --no-sync job-feed fetch-state --state-file state/collector-state.json --prev-manifest state/prev-manifest.json
+
+      - name: Sync
+        run: |
+          uv run --no-sync job-feed sync --state-file state/collector-state.json --out-dir out \
+            ${{ inputs.refresh_catalog && '--refresh-catalog' || '' }} | tee sync.log
+
+      - name: Validate
+        run: uv run --no-sync job-feed validate --out-dir out
+
+      - name: Publish to latest-feed
+        run: |
+          uv run --no-sync job-feed publish --out-dir out --prev-manifest state/prev-manifest.json \
+            ${{ inputs.force_publish && '--force' || '' }} | tee -a sync.log
+
+      - name: Summary
+        if: always()
+        run: |
+          { echo '### Job feed sync'; echo '```'; cat sync.log 2>/dev/null || echo 'no log'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
