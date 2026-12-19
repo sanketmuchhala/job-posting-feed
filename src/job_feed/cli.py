@@ -173,6 +173,9 @@ def cmd_publish(args: argparse.Namespace) -> int:
         result = pub.publish(bundle_from_dir(out_dir), previous, force=args.force)
     finally:
         pub.client.close()
+    if out := os.environ.get("GITHUB_OUTPUT"):  # lets the workflow skip the Pages deploy on a no-op
+        with open(out, "a", encoding="utf-8") as fh:
+            fh.write(f"published={'true' if result.status == 'published' else 'false'}\n")
     if result.status == "noop":
         print("No content change since the last publish: nothing uploaded.")
     else:
@@ -197,17 +200,28 @@ def cmd_pull(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_build_site(args: argparse.Namespace) -> int:
+    from job_feed.site import build_site
+
+    info = build_site(Path(args.out_dir), Path(args.site_dir))
+    print(f"Job board: {info['open']:,} open jobs, data {info['bytes'] / 1e6:.1f} MB -> {args.site_dir}")
+    return 0
+
+
 def cmd_serve(args: argparse.Namespace) -> int:
     import webbrowser
 
     from job_feed.serve import make_server
+    from job_feed.site import build_site
 
-    out_dir = Path(args.out_dir)
-    server = make_server(out_dir, args.port)
-    url = f"http://127.0.0.1:{args.port}/"
-    print(f"Dashboard on {url} (local only), reading {out_dir.resolve()}. Ctrl+C to stop.")
+    out_dir, site_dir = Path(args.out_dir), Path(args.site_dir)
     if not (out_dir / "manifest.json").exists():
-        print("No bundle there yet: run `job-feed sync` first, or the pages will say so.")
+        print(f"No bundle in {out_dir}: run `job-feed sync` or `job-feed pull` first.")
+        return 1
+    info = build_site(out_dir, site_dir)
+    server = make_server(site_dir, args.port)
+    url = f"http://127.0.0.1:{args.port}/"
+    print(f"Job board preview on {url} ({info['open']:,} open jobs). Ctrl+C to stop.")
     if args.open:
         webbrowser.open(url)
     try:
@@ -262,8 +276,14 @@ def build_parser() -> argparse.ArgumentParser:
         else:
             c.add_argument("--out-dir", default="feed")
 
-    w = sub.add_parser("serve", help="local dashboard for a bundle (127.0.0.1 only)")
+    b = sub.add_parser("build-site", help="build the static job board from a bundle")
+    b.add_argument("--out-dir", required=True)
+    b.add_argument("--site-dir", default="site")
+    b.set_defaults(func=cmd_build_site)
+
+    w = sub.add_parser("serve", help="build the job board and preview it on 127.0.0.1")
     w.add_argument("--out-dir", default="out")
+    w.add_argument("--site-dir", default="site")
     w.add_argument("--port", type=int, default=8787)
     w.add_argument("--open", action="store_true", help="open it in the browser")
     w.set_defaults(func=cmd_serve)

@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>Jobs · Job feed</title>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job board · Internships, new grad and H1B jobs</title>
+  <meta name="description" content="Every open internship, new-grad and H1B-sponsoring job from the jobright-ai GitHub job lists in one searchable board, updated hourly.">
   <script src="assets/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,75 +15,67 @@
   <div class="page">
     <header class="site-header">
       <div class="site-brand">
-        <h1 class="site-title">Job feed</h1>
-        <p class="site-subtitle">Internship, new-grad and H1B listings from every jobright-ai repository, deduplicated and refreshed hourly</p>
+        <h1 class="site-title">Job board</h1>
+        <p class="site-subtitle" id="subtitle">Internship, new-grad and H1B-sponsoring jobs from GitHub job lists, in one place</p>
       </div>
-      <nav class="header-actions" aria-label="Pages">
-        <a class="nav-link" href="index.html" aria-current="page">Jobs</a>
-        <a class="nav-link" href="sources.html">Sources</a>
-        <a class="nav-link" href="how-it-works.html">How it works</a>
+      <nav class="header-actions" aria-label="Links">
         <a class="nav-link" href="https://github.com/sanketmuchhala/job-posting-feed" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </header>
-    <main>
-      <section id="banner" class="status-banner is-loading" aria-live="polite" aria-busy="true">
-        <div class="banner-left"><span class="status-dot" aria-hidden="true"></span>
-          <div><h2 class="banner-title">Loading feed</h2><p class="banner-sub">Reading the latest manifest.</p></div></div>
-        <div class="banner-meta"></div>
-      </section>
-      <section class="stats" id="stats" aria-label="Feed counts"></section>
 
-      <section class="section" aria-label="Listings">
-        <div class="section-head">
-          <h2 class="section-title">Listings</h2>
-          <span class="section-meta" id="result-count">loading…</span>
-        </div>
+    <main>
+      <section class="stats" id="stats" aria-label="Counts"></section>
+
+      <section class="section" aria-label="Jobs">
         <div class="filters">
           <div class="filter-row">
-            <input id="q" class="search" type="search" placeholder="Search title, company or location  ( / )" autocomplete="off" aria-label="Search listings">
+            <input id="q" class="search" type="search" placeholder="Search title, company or location   ( / )" autocomplete="off" aria-label="Search jobs">
             <select id="sort" class="select" aria-label="Sort">
-              <option value="posted">Newest posted</option>
-              <option value="found">Newest found</option>
+              <option value="posted">Newest first</option>
               <option value="company">Company A–Z</option>
             </select>
           </div>
-          <div class="filter-row">
-            <div class="filter-tabs" id="track-tabs" role="tablist" aria-label="Role track">
-              <button class="filter-tab active" data-track="" type="button">All</button>
-              <button class="filter-tab" data-track="internship" type="button">Internships</button>
-              <button class="filter-tab" data-track="new_grad" type="button">New grad</button>
-              <button class="filter-tab" data-track="h1b" type="button">H1B</button>
-            </div>
+          <div class="filter-tabs" id="track-tabs" role="tablist" aria-label="Job type">
+            <button class="filter-tab active" data-track="" type="button">All jobs</button>
+            <button class="filter-tab" data-track="internship" type="button">Internships</button>
+            <button class="filter-tab" data-track="new_grad" type="button">New grad</button>
+            <button class="filter-tab" data-track="h1b" type="button">H1B sponsors</button>
           </div>
           <div class="filter-row">
-            <select id="category" class="select" aria-label="Category"><option value="">All categories</option></select>
+            <select id="category" class="select" aria-label="Field"><option value="">All fields</option></select>
+            <select id="state" class="select" aria-label="Location"><option value="">Anywhere</option></select>
             <select id="work" class="select" aria-label="Work model">
-              <option value="">Any work model</option><option>Remote</option><option>Hybrid</option><option>On Site</option>
+              <option value="">Remote, hybrid or on site</option><option value="remote">Remote</option>
+              <option value="hybrid">Hybrid</option><option value="on site">On site</option>
             </select>
             <select id="posted" class="select" aria-label="Posted within">
               <option value="">Posted any time</option><option value="1">Past 24 hours</option>
-              <option value="3">Past 3 days</option><option value="7">Past 7 days</option><option value="30">Past 30 days</option>
+              <option value="3">Past 3 days</option><option value="7">Past week</option><option value="30">Past month</option>
             </select>
-            <select id="sponsor" class="select" aria-label="H1B sponsorship">
+            <select id="sponsor" class="select" aria-label="Visa sponsorship">
               <option value="">Any sponsorship</option>
-              <option value="explicit">H1B stated in the job ad</option>
-              <option value="h1b">H1B stated or sponsored before</option>
+              <option value="explicit">H1B stated in the posting</option>
+              <option value="any">H1B stated or sponsored before</option>
             </select>
-            <label class="check"><input id="new-only" type="checkbox"> New since first sync</label>
-            <label class="check"><input id="show-removed" type="checkbox"> Include removed</label>
+            <button id="reset" class="btn btn-quiet" type="button" hidden>Clear filters</button>
           </div>
         </div>
-        <ul class="job-list" id="jobs">
+        <div class="results-head"><span id="result-count" class="section-meta">Loading jobs…</span></div>
+        <ul class="job-list" id="jobs" aria-live="polite">
+          <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
           <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
           <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
           <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
         </ul>
-        <div class="list-footer"><span id="load-state"></span><button id="more" class="btn" type="button" hidden>Show 100 more</button></div>
+        <div class="list-footer"><span id="load-state"></span><button id="more" class="btn" type="button" hidden>Show more</button></div>
       </section>
     </main>
-    <footer class="site-footer"><span>Private personal feed · listings from the public jobright-ai GitHub repositories · served only on this machine</span><span class="mono">job-feed v1</span></footer>
+
+    <footer class="site-footer">
+      <span>Collected every hour from the public <a href="https://github.com/jobright-ai" target="_blank" rel="noopener noreferrer">jobright-ai</a> GitHub job lists. Apply links open the original posting. “H1B sponsored before” means the employer has sponsored this kind of role in the past three years, not that this job will.</span>
+      <span class="mono" id="updated"></span>
+    </footer>
   </div>
-  <script src="assets/feed.js"></script>
-  <script src="assets/jobs.js"></script>
+  <script src="assets/board.js"></script>
 </body>
 </html>

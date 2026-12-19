@@ -1,16 +1,23 @@
 # job-posting-feed
 
-A private, personal job-feed collector. Once an hour it reads every public repository under
-[github.com/jobright-ai](https://github.com/jobright-ai) and parses their README job tables. It then
-deduplicates the jobs into one versioned JSON feed (`v1`) and publishes that feed to a rolling GitHub
-Release, `latest-feed`, which Customize-Resume reads.
+**Job board: https://sanketmuchhala.com/job-posting-feed/**
+
+One searchable list of every open internship, new-grad and H1B-sponsoring job from the
+[jobright-ai](https://github.com/jobright-ai) GitHub job lists, refreshed every hour.
+
+Each hour, a collector reads every public repository in that org and parses the README job tables.
+It deduplicates the jobs into one versioned JSON feed (`v1`) and publishes that feed to a rolling
+GitHub Release, `latest-feed`, which Customize-Resume reads. The board on GitHub Pages is built from
+the same feed.
 
 - **Deterministic.** Plain Python only: no LLMs, no running upstream scripts, and no following links
   out of a README.
 - **No commit spam.** The feed and the collector state live in one release. Nothing is committed per
   run, and nothing is uploaded when the content hasn't changed.
-- **Private.** There is no public site. The dashboard runs on your own machine (`job-feed serve`).
-  Each source's license and reuse status is still recorded in `sources.json`.
+- **One link.** The board has search, job-type tabs (internships, new grad, H1B sponsors) and
+  filters for field, state or remote, work model, posting date and sponsorship. A filtered view's
+  URL can be shared.
+- Each source's license and reuse status is recorded in `sources.json`.
 
 The full spec is in [`docs/blueprint.md`](docs/blueprint.md). What a jobright job page serves to a
 plain HTTP client is recorded in [`docs/jobright_url_probe.md`](docs/jobright_url_probe.md).
@@ -24,7 +31,7 @@ export GITHUB_TOKEN=$(gh auth token)       # 5,000 API calls/hour instead of 60
 uv run job-feed discover --live            # classify every jobright-ai repo, print the inventory
 uv run job-feed sync --state-file state/collector-state.json --out-dir out
 uv run job-feed validate --out-dir out
-uv run job-feed serve --out-dir out --open # dashboard on http://127.0.0.1:8787
+uv run job-feed serve --out-dir out --open # preview the board on http://127.0.0.1:8787
 ```
 
 To view the hourly feed that GitHub Actions publishes, without syncing locally:
@@ -40,7 +47,8 @@ uv run job-feed pull --out-dir feed && uv run job-feed serve --out-dir feed --op
 | `validate --out-dir D` | Integrity, schema and privacy checks; exits 1 on any problem |
 | `fetch-state` / `publish` | The Actions steps: restore state from `latest-feed`; validate and publish |
 | `pull --out-dir D` | Mirror the published feed locally, checking every hash |
-| `serve [--out-dir D]` | Local dashboard (Jobs, Sources, How it works), light and dark |
+| `build-site --out-dir D [--site-dir S]` | Build the static job board (pages + `data/jobs.json`, open jobs only) |
+| `serve [--out-dir D]` | Build the board and preview it on 127.0.0.1 |
 | `inspect-url URL` | Probe one jobright job page; writes `docs/jobright_url_probe.md` |
 
 ## How a run works
@@ -103,23 +111,25 @@ uv run job-feed pull --out-dir feed && uv run job-feed serve --out-dir feed --op
 
 - `.github/workflows/sync-feed.yml` runs at **:17 past every hour (UTC)** on `ubuntu-slim`, with a
   15-minute timeout. One run at a time (`concurrency: job-feed-sync`).
+- After publishing, it rebuilds the board and deploys it to GitHub Pages. It deploys only when the
+  feed changed, or on a manual run.
 - **The schedule is best-effort.** GitHub delays scheduled runs under load and sometimes drops them,
   which is why the manifest says `scheduled hourly (best-effort)` and `stale_after_hours: 3`.
 - **Manual runs:** *Actions → Sync job feed → Run workflow*, with optional `refresh_catalog` and
   `force_publish`.
-- **The 60-day rule:** GitHub turns off scheduled workflows in *public* repos after 60 days without
-  activity. This repo is private, but if the schedule is ever off, re-enable it on the workflow page
-  and run it once by hand.
-- **$0 budget:** private repos get 2,000 free Actions minutes a month. A typical run takes about
-  1 minute (24 a day, about 750 minutes a month). To keep it at $0, set the Actions spending limit to
-  $0 under *Settings → Billing*; runs then stop instead of charging if you ever go over. Release
-  storage and downloads cost nothing.
+- **The 60-day rule:** GitHub turns off scheduled workflows in public repos after 60 days without
+  repository activity. The hourly runs don't commit anything, so they don't count as activity. If
+  the board stops updating, open *Actions → Sync job feed*, click *Enable workflow*, then *Run
+  workflow*. A commit every few weeks also keeps it on.
+- **$0 budget:** Actions minutes are free for public repositories, and so are GitHub Pages, release
+  storage and downloads. Keep the Actions spending limit at $0 under *Settings → Billing* as a
+  safety net.
 
 ## Reading the feed from Customize-Resume
 
-1. Create a **fine-grained personal access token** limited to this one repository, with
-   **Contents: read-only** and nothing else. Store it as `FEED_GITHUB_TOKEN` in Customize-Resume's
-   `.env`; never commit it.
+1. The release is public, so no token is strictly needed. To get a higher API rate limit, use a
+   **fine-grained personal access token** with **Contents: read-only** and nothing else, stored as
+   `FEED_GITHUB_TOKEN` in Customize-Resume's `.env` (never committed).
 2. Fetch `GET /repos/sanketmuchhala/job-posting-feed/releases/tags/latest-feed`, then download
    `manifest.json` (asset API, `Accept: application/octet-stream`).
 3. Download the files the manifest names and check each SHA-256. Skip files you already have, since
@@ -141,5 +151,5 @@ Layout: `src/job_feed/`
 - `parsers/` reads the README tables.
 - `normalize.py`, `merge.py` and `sync.py` handle identity, freshness and the sync pass.
 - `publisher.py` builds the bundle and uploads the release; `validate.py` checks it before publishing.
-- `web/` and `serve.py` are the dashboard.
+- `site.py`, `web/` and `serve.py` are the job board.
 - Tests use synthetic READMEs in `tests/fixtures/`.
