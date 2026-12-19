@@ -15,8 +15,17 @@ the same feed.
 - **No commit spam.** The feed and the collector state live in one release. Nothing is committed per
   run, and nothing is uploaded when the content hasn't changed.
 - **One link.** The board has search, job-type tabs (internships, new grad, H1B sponsors) and
-  filters for field, state or remote, work model, posting date and sponsorship. A filtered view's
+  filters for role, state or remote, work model, posting date and sponsorship. A filtered view's
   URL can be shared.
+- **Sorted by role.** Every title is sorted into one of 22 role families by keyword rules in
+  `src/job_feed/roles.py`, for example Software Engineering, Data & Analytics, or Finance, Accounting
+  & Tax. Hourly, retail and frontline jobs (sales associates, parts specialists, delivery, customer
+  service) are hidden until "Show hourly & retail jobs" is ticked.
+- **Importable.** The board serves every open job at stable URLs, rebuilt with each run:
+  [`data/jobs.csv`](https://sanketmuchhala.com/jobboard/data/jobs.csv) for spreadsheets (Google
+  Sheets: `=IMPORTDATA("https://sanketmuchhala.com/jobboard/data/jobs.csv")`) and
+  [`data/jobs.json`](https://sanketmuchhala.com/jobboard/data/jobs.json) for scripts. Any filtered
+  view can also be downloaded as a CSV.
 - Each source's license and reuse status is recorded in `sources.json`.
 
 ## Quick start

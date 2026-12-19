@@ -19,13 +19,12 @@
         <p class="site-subtitle" id="subtitle">Internship, new-grad and H1B-sponsoring jobs from GitHub job lists, in one place</p>
       </div>
       <nav class="header-actions" aria-label="Links">
+        <a class="nav-link" href="#import">Import</a>
         <a class="nav-link" href="https://github.com/sanketmuchhala/jobboard" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </header>
 
     <main>
-      <section class="stats" id="stats" aria-label="Counts"></section>
-
       <section class="section" aria-label="Jobs">
         <div class="filters">
           <div class="filter-row">
@@ -42,7 +41,7 @@
             <button class="filter-tab" data-track="h1b" type="button">H1B sponsors</button>
           </div>
           <div class="filter-row">
-            <select id="category" class="select" aria-label="Field"><option value="">All fields</option></select>
+            <select id="role" class="select" aria-label="Role"><option value="">All roles</option></select>
             <select id="state" class="select" aria-label="Location"><option value="">Anywhere</option></select>
             <select id="work" class="select" aria-label="Work model">
               <option value="">Remote, hybrid or on site</option><option value="remote">Remote</option>
@@ -57,10 +56,14 @@
               <option value="explicit">H1B stated in the posting</option>
               <option value="any">H1B stated or sponsored before</option>
             </select>
+            <label class="check"><input id="frontline" type="checkbox"> Show hourly &amp; retail jobs</label>
             <button id="reset" class="btn btn-quiet" type="button" hidden>Clear filters</button>
           </div>
         </div>
-        <div class="results-head"><span id="result-count" class="section-meta">Loading jobs…</span></div>
+        <div class="results-head">
+          <span id="result-count" class="section-meta">Loading jobs…</span>
+          <button id="export" class="btn btn-quiet" type="button" hidden>Download these results (CSV)</button>
+        </div>
         <ul class="job-list" id="jobs" aria-live="polite">
           <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
           <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
@@ -68,6 +71,21 @@
           <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
         </ul>
         <div class="list-footer"><span id="load-state"></span><button id="more" class="btn" type="button" hidden>Show more</button></div>
+      </section>
+
+      <section class="section" id="import" aria-label="Import this feed">
+        <div class="section-head"><h2 class="section-title">Import this feed</h2><span class="section-meta">live · rebuilt hourly</span></div>
+        <p class="section-description">Pull every open job into a spreadsheet, script or tracker. These addresses never change, and the files behind them update whenever new jobs appear.</p>
+        <ul class="import-list">
+          <li><div><strong>CSV</strong><span>All open jobs with role, field, location, work model, posting date, H1B sponsorship and apply link. Opens in Excel, Numbers and Google Sheets (<code>=IMPORTDATA("…")</code>).</span></div>
+            <div class="import-url"><code data-path="data/jobs.csv"></code><button class="btn copy" type="button">Copy</button></div></li>
+          <li><div><strong>JSON</strong><span>The same jobs, compact: a <code>columns</code> list plus one array per job, with <code>roles</code> and <code>categories</code> lookup tables.</span></div>
+            <div class="import-url"><code data-path="data/jobs.json"></code><button class="btn copy" type="button">Copy</button></div></li>
+          <li><div><strong>This view</strong><span>The filters you set are part of the page address. Share it, or download just these results as CSV.</span></div>
+            <div class="import-url"><button id="copy-view" class="btn" type="button">Copy link to this view</button><button id="export-2" class="btn" type="button">Download CSV</button></div></li>
+          <li><div><strong>Full history</strong><span>Every listing including recently removed ones, with sources and first/last-seen times: the versioned v1 feed on the <code>latest-feed</code> release. Read <code>manifest.json</code> first.</span></div>
+            <div class="import-url"><a class="btn" href="https://github.com/sanketmuchhala/jobboard/releases/tag/latest-feed" target="_blank" rel="noopener noreferrer">Open release</a></div></li>
+        </ul>
       </section>
     </main>
 

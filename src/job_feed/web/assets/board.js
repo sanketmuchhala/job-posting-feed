@@ -17,7 +17,7 @@
   var NAME_TO_CODE = {};
   Object.keys(STATES).forEach(function (k) { NAME_TO_CODE[STATES[k].toLowerCase()] = k; });
 
-  var JOBS = [], CATS = [], matches = [], shown = 0, PAGE = 60, track = "";
+  var JOBS = [], CATS = [], ROLES = [], FRONT = -1, matches = [], shown = 0, PAGE = 60, track = "", hiddenCount = 0;
   var today = new Date(); today.setHours(0, 0, 0, 0);
 
   function statesOf(loc, work) {
@@ -33,10 +33,12 @@
     var c = data.columns, at = {};
     c.forEach(function (name, i) { at[name] = i; });
     CATS = data.categories;
+    ROLES = data.roles;
+    ROLES.forEach(function (r, i) { if (data.hidden_by_default.indexOf(r[0]) >= 0) FRONT = i; });
     JOBS = data.jobs.map(function (r) {
       var j = { title: r[at.title], company: r[at.company], location: r[at.location], work: r[at.work_model],
         level: r[at.level], posted: r[at.posted], url: r[at.url], tracks: r[at.tracks], cat: r[at.category],
-        sponsor: r[at.sponsorship], first: r[at.first_seen], isNew: r[at.is_new] };
+        sponsor: r[at.sponsorship], first: r[at.first_seen], isNew: r[at.is_new], role: r[at.role] };
       var d = j.posted || j.first.slice(0, 10);
       j.days = Math.floor((today - new Date(d + "T00:00:00")) / 86400000);
       j.hay = (j.title + " " + j.company + " " + j.location).toLowerCase();
@@ -46,16 +48,18 @@
   }
 
   // ----- filters, mirrored in the URL so a filtered view is a shareable link -----
-  var FIELDS = ["q", "category", "state", "work", "posted", "sponsor", "sort"];
+  var FIELDS = ["q", "role", "state", "work", "posted", "sponsor", "sort"];
   function readUrl() {
     var p = new URLSearchParams(location.search);
     FIELDS.forEach(function (f) { if (p.has(f)) $(f).value = p.get(f); });
+    $("frontline").checked = p.get("hourly") === "1";
     setTrack(p.get("type") || "");
   }
   function writeUrl() {
     var p = new URLSearchParams();
     FIELDS.forEach(function (f) { var v = $(f).value; if (v && !(f === "sort" && v === "posted")) p.set(f, v); });
     if (track) p.set("type", track);
+    if ($("frontline").checked) p.set("hourly", "1");
     var qs = p.toString();
     history.replaceState(null, "", qs ? "?" + qs : location.pathname);
     $("reset").hidden = !qs;
@@ -71,7 +75,8 @@
     if (track === "internship" && !(j.tracks & 1)) return false;
     if (track === "new_grad" && !(j.tracks & 2)) return false;
     if (track === "h1b" && j.sponsor !== 1 && j.sponsor !== 2) return false;
-    if (f.cat !== "" && j.cat !== Number(f.cat)) return false;
+    if (f.role !== "") { if (ROLES[j.role][0] !== f.role) return false; }
+    else if (!f.frontline && j.role === FRONT) { f.hidden++; return false; }
     if (f.state && !j.states[f.state]) return false;
     if (f.work && j.work.toLowerCase() !== f.work) return false;
     if (f.posted && !(j.days <= f.posted)) return false;
@@ -83,7 +88,8 @@
 
   function apply() {
     var q = $("q").value.trim().toLowerCase();
-    var f = { terms: q ? q.split(/\s+/) : [], cat: $("category").value, state: $("state").value,
+    var f = { terms: q ? q.split(/\s+/) : [], role: $("role").value, frontline: $("frontline").checked, hidden: 0,
+      state: $("state").value,
       work: $("work").value, posted: Number($("posted").value) || 0, sponsor: $("sponsor").value };
     matches = JOBS.filter(function (j) { return passes(j, f); });
     if ($("sort").value === "company") {
@@ -92,8 +98,10 @@
     shown = 0;
     $("jobs").innerHTML = "";
     more();
+    hiddenCount = f.hidden;
     $("result-count").textContent = fmt(matches.length) + (matches.length === 1 ? " job" : " jobs")
-      + (matches.length !== JOBS.length ? " of " + fmt(JOBS.length) : "");
+      + (hiddenCount ? " · " + fmt(hiddenCount) + " hourly & retail hidden" : "");
+    $("export").hidden = !matches.length;
     writeUrl();
   }
 
@@ -116,7 +124,7 @@
     if (j.tracks & 2) tags.push('<span class="pill">New grad</span>');
     if (j.work) tags.push('<span class="pill">' + esc(j.work) + "</span>");
     if (j.level) tags.push('<span class="pill">' + esc(j.level) + "</span>");
-    if (j.cat >= 0) tags.push('<span class="pill pill-blue">' + esc(CATS[j.cat]) + "</span>");
+    if (j.role >= 0) tags.push('<span class="pill pill-blue">' + esc(ROLES[j.role][1]) + "</span>");
     return '<li class="job"><div><div class="job-title">' + title + '</div><div class="job-sub">' + esc(j.company)
       + (j.location ? '<span class="sep">/</span>' + esc(j.location.replace(/; /g, " · ")) : "") + "</div></div>"
       + '<div class="job-side">' + (url ? '<a class="btn apply" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Apply</a>' : "")
@@ -138,15 +146,14 @@
   }
 
   function fillSelects() {
-    var catCount = {}, stateCount = {};
+    var roleCount = {}, stateCount = {};
     JOBS.forEach(function (j) {
-      if (j.cat >= 0) catCount[j.cat] = (catCount[j.cat] || 0) + 1;
+      roleCount[j.role] = (roleCount[j.role] || 0) + 1;
       Object.keys(j.states).forEach(function (s) { stateCount[s] = (stateCount[s] || 0) + 1; });
     });
-    $("category").innerHTML = '<option value="">All fields</option>' + CATS.map(function (c, i) { return [c, i]; })
-      .filter(function (p) { return catCount[p[1]]; })
-      .sort(function (a, b) { return a[0].localeCompare(b[0]); })
-      .map(function (p) { return '<option value="' + p[1] + '">' + esc(p[0]) + " (" + fmt(catCount[p[1]]) + ")</option>"; }).join("");
+    $("role").innerHTML = '<option value="">All roles</option>' + ROLES.map(function (r, i) {
+      return roleCount[i] ? '<option value="' + esc(r[0]) + '">' + esc(r[1]) + " (" + fmt(roleCount[i]) + ")</option>" : "";
+    }).join("");
     var states = Object.keys(stateCount).filter(function (s) { return s !== "REMOTE"; })
       .sort(function (a, b) { return STATES[a].localeCompare(STATES[b]); });
     $("state").innerHTML = '<option value="">Anywhere</option>'
@@ -154,35 +161,53 @@
       + states.map(function (s) { return '<option value="' + s + '">' + esc(STATES[s]) + " (" + fmt(stateCount[s]) + ")</option>"; }).join("");
   }
 
-  function stats(data) {
-    var week = 0, intern = 0, grad = 0, h1b = 0;
-    JOBS.forEach(function (j) {
-      if (j.days <= 7) week++;
-      if (j.tracks & 1) intern++;
-      if (j.tracks & 2) grad++;
-      if (j.sponsor === 1 || j.sponsor === 2) h1b++;
-    });
-    var items = [["Open jobs", JOBS.length], ["Posted this week", week], ["Internships", intern], ["New grad", grad],
-                 ["H1B sponsors", h1b]];
-    $("stats").innerHTML = items.map(function (it) {
-      return '<div class="stat"><div class="stat-label">' + esc(it[0]) + '</div><div class="stat-value">'
-        + fmt(it[1]) + "</div></div>";
-    }).join("");
-    var gen = new Date(data.generated_at);
+  function header(data) {
+    var gen = new Date(data.generated_at), pro = JOBS.filter(function (j) { return j.role !== FRONT; }).length;
     $("updated").textContent = "Updated " + gen.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-    $("subtitle").textContent = fmt(JOBS.length) + " open internship, new-grad and H1B-sponsoring jobs from "
-      + data.counts.sources + " GitHub job lists, updated hourly";
+    $("subtitle").textContent = fmt(pro) + " open internship, new-grad and H1B jobs from " + data.counts.sources
+      + " GitHub job lists, sorted by role and refreshed hourly";
   }
+
+  // ----- export and import -----
+  function csvCell(v) { v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function exportCsv() {
+    var head = ["title", "company", "location", "role", "job_type", "work_model", "level", "posted_date", "h1b_sponsorship", "url"];
+    var lines = [head.join(",")].concat(matches.map(function (j) {
+      var type = [j.tracks & 1 ? "internship" : "", j.tracks & 2 ? "new grad" : ""].filter(Boolean).join("; ");
+      var sp = j.sponsor === 2 ? "stated in posting" : j.sponsor === 1 ? "sponsored before" : "";
+      return [j.title, j.company, j.location, ROLES[j.role][1], type, j.work, j.level, j.posted, sp, j.url].map(csvCell).join(",");
+    }));
+    var blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "jobs-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function copy(text, btn) {
+    var done = function () { var t = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = t; }, 1400); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { window.prompt("Copy this:", text); });
+    else window.prompt("Copy this:", text);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".import-url code[data-path]"), function (code) {
+    var url = new URL(code.getAttribute("data-path"), location.href.split(/[?#]/)[0]).href;
+    code.textContent = url;
+    code.parentNode.querySelector(".copy").addEventListener("click", function () { copy(url, this); });
+  });
+  $("copy-view").addEventListener("click", function () { copy(location.href.split("#")[0], this); });
+  $("export").addEventListener("click", exportCsv);
+  $("export-2").addEventListener("click", exportCsv);
 
   var timer;
   $("q").addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(apply, 120); });
-  ["sort", "category", "state", "work", "posted", "sponsor"].forEach(function (id) { $(id).addEventListener("change", apply); });
+  ["sort", "role", "state", "work", "posted", "sponsor", "frontline"].forEach(function (id) { $(id).addEventListener("change", apply); });
   $("track-tabs").addEventListener("click", function (e) {
     var b = e.target.closest(".filter-tab"); if (!b) return;
     setTrack(b.getAttribute("data-track")); apply();
   });
   $("reset").addEventListener("click", function () {
     FIELDS.forEach(function (f) { $(f).value = f === "sort" ? "posted" : ""; });
+    $("frontline").checked = false;
     setTrack(""); apply();
   });
   $("more").addEventListener("click", more);
@@ -198,7 +223,7 @@
     load(data);
     fillSelects();
     readUrl();
-    stats(data);
+    header(data);
     apply();
   }).catch(function () {
     $("jobs").innerHTML = '<li class="empty">The job list could not be loaded. Try again in a minute.</li>';

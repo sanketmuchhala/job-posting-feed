@@ -24,6 +24,11 @@ def test_board_has_only_open_jobs_newest_first(tmp_path):
     assert rows[0][col["tracks"]] == 2 and data["categories"][rows[0][col["category"]]] == "Widgets"
     assert (tmp_path / "site" / "index.html").is_file() and (tmp_path / "site" / ".nojekyll").exists()
     assert (tmp_path / "site" / "assets" / "board.js").is_file()
+    assert [r[0] for r in data["roles"]][-1] == "frontline" and data["hidden_by_default"] == ["frontline"]
+    assert all(0 <= r[col["role"]] < len(data["roles"]) for r in rows)
+    lines = (tmp_path / "site" / "data" / "jobs.csv").read_text().splitlines()
+    assert lines[0].startswith("title,company,location,role,field,job_type") and len(lines) == 30
+    assert "stated in posting" in lines[1] and "new grad" in lines[1]
 
 
 def test_board_carries_no_internal_fields(tmp_path):

@@ -179,6 +179,14 @@ code {
 .check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
 .check input { accent-color: var(--text); }
 
+/* ----- import ----- */
+.import-list { list-style: none; margin: 0; padding: 0; }
+.import-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.import-list strong { display: block; font-weight: 500; }
+.import-list span { display: block; color: var(--text-secondary); font-size: 13px; }
+.import-url { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.import-url code { font-size: 12px; max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* ----- job rows ----- */
 .job-list { list-style: none; margin: 0; padding: 0; }
 .job { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 14px 0; border-bottom: 1px solid var(--border); }
@@ -222,6 +230,8 @@ code {
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat:last-child { display: none; }
   .filter-row .select { flex: 1 1 100%; }
+  .import-list li { grid-template-columns: 1fr; }
+  .import-url { justify-content: flex-start; }
   .job { grid-template-columns: 1fr; }
   .job-side { justify-items: start; text-align: left; grid-auto-flow: column; justify-content: start; align-items: center; }
 }
