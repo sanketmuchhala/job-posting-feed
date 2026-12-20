@@ -1,16 +1,31 @@
+# Python / tooling
 .venv/
 __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+
+# Secrets: never commit
 .env
+.env.*
+!.env.example
+*.key
+*.pem
+.dev.vars
+
+# Data: databases live in the "data" release, not in git
 data/*
 !data/history/
+!data/companies.csv
 *.db
 *.db-journal
-public/
-
-node_modules/
+*.db.xz
+state/
 out/
 stored/
-*.db.xz
+public/
+
+# Node / Worker
+node_modules/
+worker/.wrangler/
+worker/dist/
