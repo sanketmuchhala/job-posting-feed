@@ -21,6 +21,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+from db import store
 from db.pack import unpack
 from ingest.cycle import run_cycle
 from ingest.github_store import GitHubStore, newest
@@ -58,6 +59,11 @@ class Loop:
         fresh = self.workdir / "serve" / "fresh.db"
         unpack(packed, fresh)
         packed.unlink(missing_ok=True)
+        # The API never migrates the database it serves, but this file is a local copy that is never uploaded:
+        # bring it to the code's schema (additive migrations), so a deploy with a new migration keeps serving
+        # instead of answering 503 until the next collection stores a migrated database.
+        served = store.connect(f"sqlite:///{fresh}")
+        served.close()
         self._swap_in(fresh, latest.name)
 
     def due_slot(self) -> str | None:

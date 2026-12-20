@@ -178,3 +178,30 @@ def test_railway_loop_without_token_only_serves(tmp_path, caplog):
 def _no_real_github(monkeypatch):
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     monkeypatch.delenv("JOBBOARD_GITHUB_TOKEN", raising=False)
+
+
+def test_railway_serves_a_stored_database_that_is_behind_the_code(tmp_path):
+    """A deploy that adds a migration must keep the API up: the served local copy is migrated, rows kept."""
+    from db.store import pending_migrations
+    fake = FakeGitHub()
+    _seed(tmp_path, fake)
+    old = DB(f"sqlite:///{tmp_path / 'seed.db'}")
+    last = old.query("SELECT MAX(version) FROM schema_migrations")[0][0]
+    old.execute("DELETE FROM schema_migrations WHERE version = ?", (last,))  # pretend the newest one is missing
+    for stmt in ("DROP INDEX IF EXISTS jobs_lineage", "DROP INDEX IF EXISTS jobs_lineage_pending",
+                 "DROP TABLE job_reopens", "DROP TABLE pipeline_meta"):
+        old.execute(stmt)
+    for col in ("lineage_id", "lineage_loc", "simhash", "missed_polls", "repost_count_90d", "stack_tags",
+                "ai_coding_tools"):
+        old.execute(f"ALTER TABLE jobs DROP COLUMN {col}")
+    old.commit()
+    assert pending_migrations(old)
+    old.close()
+    pack(tmp_path / "seed.db", tmp_path / "main-20270101T0100Z.db.xz")
+    fake.add("main-20270101T0100Z.db.xz", (tmp_path / "main-20270101T0100Z.db.xz").read_bytes())
+    serve = tmp_path / "serve.db"
+    loop = Loop(fake.store(token=""), tmp_path / "work", serve, {6}, 0, 600, None,
+                now=lambda: datetime(2027, 1, 1, 5, 0, tzinfo=UTC))
+    loop.tick(0)
+    served = DB(f"sqlite:///{serve}")
+    assert pending_migrations(served) == [] and served.query("SELECT COUNT(*) FROM jobs") == [(10,)]
