@@ -16,6 +16,7 @@ import argparse
 import csv
 import io
 import json
+import logging
 import os
 import re
 import shutil
@@ -27,6 +28,8 @@ from db import store
 from ingest.roles import FRONTLINE, LABELS, ROLES, classify_role
 from ingest.taxonomy import load as load_taxonomy
 from ingest.url_validator import is_direct, owner_slug
+
+log = logging.getLogger("export")
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 # The first 11 columns are the original contract and never move; new columns are only ever appended.
@@ -185,6 +188,10 @@ def export(db: store.DB, out: Path, now: datetime | None = None, with_site: bool
     (out / "data").mkdir(parents=True, exist_ok=True)
     (out / "data" / "jobs.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
     (out / "data" / "jobs.csv").write_text(board_csv(data))
+    if with_site:
+        from ingest import artifacts
+        summary = artifacts.build(db, out, now or datetime.now(UTC))
+        log.info("artifacts: %s", summary)
     return len(data["jobs"])
 
 
