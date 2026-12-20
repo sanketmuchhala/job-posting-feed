@@ -38,9 +38,12 @@ location, work mode, salary and visa signals, and you can filter by any of them.
 | `refresh/expiry.py` | nightly check: re-GET each `apply_url`; 404 or 410 marks the job expired |
 | `config/companies.yml` | the 77 verified boards to ingest (46 Greenhouse, 16 Ashby, 12 Workday, 3 Lever) |
 | `config/company_candidates.yml`, `reports/company_verification.{json,md}` | candidate list and the last live verification report |
-| `.github/workflows/collect-jobs.yml` | every 6 hours: download the databases from the `data` release, ingest, backfill, nightly expiry, archive, upload new copies, export and deploy Pages |
+| `.github/workflows/collect-jobs.yml` | GitHub scraper, 03/09/15/21 UTC: runs `ingest/cycle.py` |
+| `ingest/cycle.py`, `ingest/github_store.py` | one collection cycle against the GitHub store (release databases, history commits, Pages trigger) |
+| `ingest/railway_loop.py`, `Dockerfile.api` | Railway: the same cycle at 00/06/12/18 UTC, next to the live API |
 | `db/archive.py`, `db/pack.py` | move jobs closed over 30 days ago to the archive database; pack/unpack databases for the release |
-| `.github/workflows/jobboard.yml` | on `web/**` changes: frontend tests, deploy the site (keeps the published snapshot) |
+| `data/history/` | one row per collection run, committed by the scrapers |
+| `.github/workflows/jobboard.yml` | the only Pages publisher: newest stored data -> export -> deploy (after each stored run and on `web/**` changes) |
 | `.github/workflows/ci.yml` | every push and PR: ruff, pytest, frontend tests |
 
 ## Setup and run
@@ -179,13 +182,13 @@ curl 'http://127.0.0.1:8000/api/jobs?salary_min=120000&currency=USD&salary_perio
 On the 15,156-row SQLite database these took 2–160 ms each, facets included; the first request
 after start also checks the schema (about 0.6 s).
 
-**Production runs for $0 on GitHub alone** ([docs/costs.md](docs/costs.md)): no hosted database and
-no API server. The data lives in the repository's `data` release as two packed SQLite files: the main
-database (open jobs and anything closed in the last 30 days, ~12 MB) and the archive (everything
-older). The site filters the exported snapshot in the browser with the same semantics as the API.
-To serve the API somewhere, run `api.app:app` under a WSGI server (see `Dockerfile.api`) with a
-read-only database role (`db/readonly_role.sql`) and set `JOBBOARD_API_BASE`; see
-[docs/api-first.md](docs/api-first.md).
+**Production** is set up like rtx-tracker ([docs/api-first.md](docs/api-first.md)): two scrapers, on
+GitHub Actions and on Railway, run the same collection cycle every 3 hours between them and push to this
+repository. The data lives in its `data` release as two packed SQLite files, the main database (open jobs
+and anything closed in the last 30 days, ~12 MB) and the archive (everything older); each run commits a
+history row to `data/history/`. The live API runs on Railway at
+https://api-production-4b2d10a7.up.railway.app; the site falls back to the snapshot without it. Costs and
+the rules that keep them near $0: [docs/costs.md](docs/costs.md).
 
 Get the current data locally:
 

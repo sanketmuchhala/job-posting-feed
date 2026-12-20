@@ -12,28 +12,37 @@ def workflow(name):
     return yaml.load((WORKFLOWS / name).read_text(), Loader=yaml.BaseLoader)
 
 
-def test_ui_workflow_cannot_collect():
+def test_deploy_workflow_publishes_but_never_collects():
     deploy = workflow('jobboard.yml')
     assert set(deploy['on']) == {'push', 'workflow_dispatch'}
     source = (WORKFLOWS / 'jobboard.yml').read_text()
-    assert 'DATABASE_URL' not in source
-    assert 'python -m ingest.' not in source and 'python -m refresh.' not in source
+    for writer in ('ingest.collect', 'ingest.cycle', 'ingest.run', 'refresh.', 'release upload', 'delete-asset'):
+        assert writer not in source, writer
+    assert 'gh release download data' in source and 'python -m ingest.export' in source
     assert 'JOBBOARD_API_BASE' in source and 'if base:' in source  # the API is optional
 
 
-def test_collector_is_the_only_writer_and_stores_data_in_the_release():
+def test_github_scraper_runs_the_shared_cycle():
     collect = workflow('collect-jobs.yml')
     assert set(collect['on']) == {'schedule', 'workflow_dispatch'}
     source = (WORKFLOWS / 'collect-jobs.yml').read_text()
-    assert 'ingest.collect' in source and 'db.archive' in source
-    assert 'gh release download data' in source and 'gh release upload data' in source
-    assert '--baseline' in source  # shrink guard before replacing the stored copy
-    assert 'refusing to start empty' in source
-    # upload happens before pruning, so a failed upload never leaves the release without data
-    assert source.index('gh release upload') < source.index('delete-asset')
+    assert 'python -m ingest.cycle --source github' in source
     assert collect['concurrency']['cancel-in-progress'] == 'false'
-    writers = sorted(p.name for p in WORKFLOWS.glob('*.yml') if 'ingest.collect' in p.read_text())
+    writers = sorted(p.name for p in WORKFLOWS.glob('*.yml') if 'ingest.cycle' in p.read_text())
     assert writers == ['collect-jobs.yml']
+
+
+def test_railway_runs_the_same_cycle():
+    docker = (ROOT / 'Dockerfile.api').read_text()
+    loop = (ROOT / 'ingest/railway_loop.py').read_text()
+    assert 'ingest.railway_loop' in docker and 'from ingest.cycle import run_cycle' in loop
+    assert 'run_cycle(self.gh, self.workdir, "railway"' in loop
+
+
+def test_cycle_uploads_before_pruning_and_dispatches_the_publisher():
+    src = (ROOT / 'ingest/cycle.py').read_text()
+    assert src.index('gh.upload(out_main)') < src.index('gh.prune(') < src.index('gh.dispatch("jobboard.yml")')
+    assert 'superseded' in src and 'refusing to start empty' in src
 
 
 def test_no_workflow_needs_a_hosted_database():

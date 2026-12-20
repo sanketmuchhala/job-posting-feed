@@ -1,10 +1,9 @@
 name: Collect jobs
-# The only writer. Data lives in this repository's "data" release, not in a hosted database:
-#   main-<stamp>.db.xz     active jobs + anything closed in the last 30 days (~12 MB packed)
-#   archive-<stamp>.db.xz  closed jobs and logs older than 30 days (db/archive.py)
-# Each run: download the newest copies, collect, archive, pack, upload new copies under new names, prune
-# old copies (keeping the last few as backups), then export the static site and deploy it to Pages.
-# A failed run uploads nothing, so the stored copies stay as they were. See docs/costs.md.
+# GitHub's scraper. Railway runs the same cycle (ingest/cycle.py) at 00/06/12/18 UTC from its own network;
+# this one runs at 03/09/15/21, so the data refreshes every 3 hours. Both read and write the same store:
+# the databases in this repository's "data" release, and one history row per run committed to
+# data/history/YYYY-MM-DD.csv. After storing, the cycle triggers "Deploy jobboard" to rebuild Pages.
+# A failed run uploads nothing. See docs/costs.md.
 on:
   schedule:
     - cron: '23 3 * * *'
@@ -16,25 +15,15 @@ on:
         type: boolean
         default: false
 permissions:
-  contents: write   # upload and prune release assets
-  actions: write    # keep-alive: re-enable this schedule (see docs/costs.md)
-  pages: write
-  id-token: write
+  contents: write   # release assets and the run-history commit
+  actions: write    # trigger Deploy jobboard
 concurrency:
   group: jobboard-collector
   cancel-in-progress: false
-env:
-  DATABASE_URL: sqlite:///data/main.db
-  GH_TOKEN: ${{ github.token }}
-  KEEP_MAIN: '8'      # two days of backups
-  KEEP_ARCHIVE: '4'
 jobs:
   collect:
     runs-on: ubuntu-slim
     timeout-minutes: 15  # ubuntu-slim's hard limit; INGEST_BUDGET_SECONDS keeps a run inside it
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -42,61 +31,15 @@ jobs:
           python-version: '3.12'
           enable-cache: true
       - run: uv sync --frozen
-      - name: Download the stored databases
-        run: |
-          mkdir -p data stored
-          newest() { gh release view data --json assets --jq "[.assets[].name | select(startswith(\"$1-\"))] | sort | last // empty"; }
-          MAIN=$(newest main); ARCHIVE=$(newest archive)
-          if [ -z "$MAIN" ]; then echo "no stored main database in the data release; refusing to start empty"; exit 1; fi
-          gh release download data -p "$MAIN" -D stored
-          uv run python -m db.pack unpack "stored/$MAIN" data/main.db
-          cp data/main.db stored/baseline-main.db
-          if [ -n "$ARCHIVE" ]; then
-            gh release download data -p "$ARCHIVE" -D stored
-            uv run python -m db.pack unpack "stored/$ARCHIVE" data/archive.db
-            cp data/archive.db stored/baseline-archive.db
-          fi
-      - name: Collect, classify, and publish freshness
+      - name: Collect cycle (download, collect, archive, store, history, publish)
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           CHECK_EXPIRY: ${{ github.event.schedule == '23 3 * * *' || inputs.refresh == true }}
           INGEST_BUDGET_SECONDS: "360"  # documented APIs first; Workday boards past 6 min wait for the next run
         run: |
           if [ "$CHECK_EXPIRY" = "true" ]; then
             # expiry takes ~5 min; a 3-min ingest budget keeps the whole run inside 15 min (Workday waits)
-            INGEST_BUDGET_SECONDS=180 uv run python -m ingest.collect --refresh
+            INGEST_BUDGET_SECONDS=180 uv run python -m ingest.cycle --source github --refresh
           else
-            uv run python -m ingest.collect
+            uv run python -m ingest.cycle --source github
           fi
-      - name: Move old closed jobs to the archive
-        run: uv run python -m db.archive --main data/main.db --archive data/archive.db --days 30
-      - name: Pack and upload the databases
-        run: |
-          STAMP=$(date -u +%Y%m%dT%H%MZ)
-          mkdir -p out
-          BASE_MAIN=(); [ -f stored/baseline-main.db ] && BASE_MAIN=(--baseline stored/baseline-main.db)
-          BASE_ARC=(); [ -f stored/baseline-archive.db ] && BASE_ARC=(--baseline stored/baseline-archive.db)
-          uv run python -m db.pack pack data/main.db "out/main-$STAMP.db.xz" "${BASE_MAIN[@]}"
-          uv run python -m db.pack pack data/archive.db "out/archive-$STAMP.db.xz" "${BASE_ARC[@]}"
-          gh release upload data "out/main-$STAMP.db.xz" "out/archive-$STAMP.db.xz"
-      - name: Prune old copies
-        run: |
-          prune() {
-            gh release view data --json assets --jq "[.assets[].name | select(startswith(\"$1-\"))] | sort | reverse | .[$2:] | .[]" |
-              while read -r name; do gh release delete-asset data "$name" -y; done
-          }
-          prune main "$KEEP_MAIN"
-          prune archive "$KEEP_ARCHIVE"
-      - name: Keep the schedule alive
-        # GitHub disables schedules in public repos after 60 days without repository activity; release
-        # uploads are probably not "activity". Calling the enable endpoint each run is a common keep-alive
-        # (unverified that it resets the timer); if the schedule lapses anyway, re-enable it in the Actions tab.
-        continue-on-error: true
-        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/collect-jobs.yml/enable"
-      - name: Export the static site
-        run: uv run python -m ingest.export --out public
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: public
-      - id: deployment
-        uses: actions/deploy-pages@v4

@@ -1,11 +1,16 @@
+# Railway service: the read-only API plus the Railway scraper loop in one container, like rtx-tracker.
+# The API reads a local SQLite copy of the newest stored database (data/serve.db); the loop keeps that
+# copy current and runs Railway's collections (ingest/railway_loop.py). No database server is needed.
 FROM python:3.12-slim
 COPY --from=ghcr.io/astral-sh/uv:0.5 /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --extra postgres && uv pip install gunicorn==23.0.0
+RUN uv sync --frozen --no-dev && uv pip install gunicorn==23.0.0
 COPY api ./api
 COPY db ./db
 COPY ingest ./ingest
+COPY refresh ./refresh
 COPY config ./config
-ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
-CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 2 --threads 4 --timeout 30 api.app:app"]
+ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 WORKDIR=/app/data
+# DATABASE_URL is set here on purpose: it overrides any older service variable (the retired Postgres).
+CMD ["sh", "-c", "mkdir -p /app/data && export DATABASE_URL=sqlite:////app/data/serve.db && python -m ingest.railway_loop & export DATABASE_URL=sqlite:////app/data/serve.db && exec gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 2 --threads 4 --timeout 30 api.app:app"]

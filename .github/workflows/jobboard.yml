@@ -1,4 +1,7 @@
 name: Deploy jobboard
+# The only Pages publisher. Runs on site changes, by hand, and when either scraper (GitHub or Railway)
+# has stored new data (ingest/cycle.py dispatches it). Reads the newest stored database from the "data"
+# release and exports the snapshot; it never contacts employers and never writes data.
 on:
   push:
     branches: [main]
@@ -16,24 +19,37 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-slim
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+          enable-cache: true
+      - run: uv sync --frozen
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm test
-      - name: Assemble website without collecting jobs
+      - name: Export the newest stored data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p stored data
+          NAME=$(gh release view data --json assets --jq '[.assets[].name | select(startswith("main-"))] | sort | last // empty')
+          if [ -z "$NAME" ]; then echo "no stored database in the data release"; exit 1; fi
+          gh release download data -p "$NAME" -D stored
+          uv run python -m db.pack unpack "stored/$NAME" data/main.db
+          DATABASE_URL=sqlite:///data/main.db uv run python -m ingest.export --out public
+      - name: Point the board at the live API (optional)
         env:
           API_BASE: ${{ vars.JOBBOARD_API_BASE }}
         run: |
-          mkdir -p public
-          cp -R web/. public/
-          rm -rf public/tests
           python - <<'PY'
           import json, os
           from pathlib import Path
@@ -45,14 +61,6 @@ jobs:
                   raise SystemExit('JOBBOARD_API_BASE must be an https URL, or unset for the static board.')
           Path('public/config.js').write_text('export const API_BASE = ' + json.dumps(base) + ';\n')
           PY
-      - name: Restore optional saved snapshot from the currently published site
-        env:
-          SNAPSHOT_BASE: https://jobsboard.dev
-        run: |
-          mkdir -p public/data
-          # A fallback snapshot is optional; never fetch employers during UI deployment.
-          curl --fail --location --max-time 30 "$SNAPSHOT_BASE/data/jobs.json" -o public/data/jobs.json || rm -f public/data/jobs.json
-          curl --fail --location --max-time 30 "$SNAPSHOT_BASE/data/jobs.csv" -o public/data/jobs.csv || rm -f public/data/jobs.csv
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

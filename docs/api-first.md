@@ -61,16 +61,21 @@ serving path. Dated Release snapshots/backups and API export URLs are later
 roadmap work; they are not a dependency of these reads. Existing Import-page
 static feeds may be old until that later export work is configured.
 
-## Production setup
+## Production setup (2026-12-20)
 
-**Current (since 2026-12-20): everything on GitHub, $0.** See [costs.md](costs.md). The data lives in the
-repository's `data` release (main database + archive, packed SQLite), `Collect jobs` is the only writer,
-and the site runs in static mode (`API_BASE` empty): the browser filters the saved snapshot with the same
-semantics as the API. The live-API path, freshness polling and failover described above stay in the code
-and switch on again if `JOBBOARD_API_BASE` is set to a hosted API.
+Set up like rtx-tracker: a scraper on GitHub Actions and one on Railway, both pushing to this repository.
 
-**Earlier the same day** the API and a Postgres database ran on Railway (project `jobboard`). That was
-dropped to keep the board free; nothing uses it now.
+| Piece | Where |
+|---|---|
+| Data | release `data`: `main-<stamp>.db.xz` (open jobs + closed in the last 30 days) and `archive-<stamp>.db.xz` |
+| GitHub scraper | `collect-jobs.yml`, 03/09/15/21 UTC: `python -m ingest.cycle --source github` |
+| Railway scraper + API | service `api` (`Dockerfile.api`): `ingest.railway_loop` runs the same cycle at 00/06/12/18 UTC and keeps the API's SQLite copy at the newest stored data; gunicorn serves https://api-production-4b2d10a7.up.railway.app |
+| Run history | `data/history/YYYY-MM-DD.csv`, one row per run (source, outcome, boards, new/updated/closed, active) |
+| Site | `jobboard.yml` exports the newest stored data and deploys Pages; triggered by either scraper |
+
+If both scrapers overlap, the one that finishes second sees a newer stored copy and stores nothing
+("superseded" in the history); no write is ever lost. Railway needs `JOBBOARD_GITHUB_TOKEN` (fine-grained,
+this repository, Contents and Actions read/write) to store data; without it, it only serves the API.
 
 ## Validation
 
