@@ -44,9 +44,14 @@ def copy(src: DB, dst: DB, batch: int = 1000) -> dict[str, int]:
         names = ", ".join(cols)
         marks = ", ".join("?" * len(cols))
         rows = src.query(f"SELECT {names} FROM {table}")
+        sql = f"INSERT INTO {table} ({names}) VALUES ({marks})"
+        if dst.dialect == "postgres":
+            sql = sql.replace("?", "%s")
+        cur = dst.conn.cursor()
         for i in range(0, len(rows), batch):
-            for r in rows[i:i + batch]:
-                dst.execute(f"INSERT INTO {table} ({names}) VALUES ({marks})", r)
+            # executemany: psycopg 3 pipelines the batch, so a remote database costs one round trip per batch
+            # instead of one per row (row by row, 60k rows over the internet took longer than a CI job may run)
+            cur.executemany(sql, [tuple(r) for r in rows[i:i + batch]])
         counts[table] = len(rows)
     dst.commit()
     for table, n in counts.items():
