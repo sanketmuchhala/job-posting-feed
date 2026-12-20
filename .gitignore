@@ -10,3 +10,6 @@ data/
 public/
 
 node_modules/
+out/
+stored/
+*.db.xz

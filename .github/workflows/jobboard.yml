@@ -33,14 +33,16 @@ jobs:
         run: |
           mkdir -p public
           cp -R web/. public/
+          rm -rf public/tests
           python - <<'PY'
           import json, os
           from pathlib import Path
           from urllib.parse import urlsplit
           base = os.environ.get('API_BASE', '').rstrip('/')
-          parts = urlsplit(base)
-          if parts.scheme != 'https' or not parts.hostname or parts.username or parts.password or parts.query or parts.fragment:
-              raise SystemExit('Set JOBBOARD_API_BASE to the public HTTPS jobboard API URL before deploying.')
+          if base:  # optional: with no API the board filters the saved snapshot in the browser (free)
+              parts = urlsplit(base)
+              if parts.scheme != 'https' or not parts.hostname or parts.username or parts.password or parts.query or parts.fragment:
+                  raise SystemExit('JOBBOARD_API_BASE must be an https URL, or unset for the static board.')
           Path('public/config.js').write_text('export const API_BASE = ' + json.dumps(base) + ';\n')
           PY
       - name: Restore optional saved snapshot from the currently published site

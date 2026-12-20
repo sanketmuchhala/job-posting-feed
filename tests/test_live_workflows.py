@@ -1,49 +1,46 @@
-"""Keep UI deployment and employer collection independent."""
+"""Workflow guarantees: one writer (Collect jobs) storing data in the repository's release, a UI deploy that
+never collects, and nothing that needs a paid service or a database credential."""
 from pathlib import Path
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+WORKFLOWS = ROOT / '.github/workflows'
 
 
 def workflow(name):
-    return yaml.load((ROOT / '.github/workflows' / name).read_text(), Loader=yaml.BaseLoader)
+    return yaml.load((WORKFLOWS / name).read_text(), Loader=yaml.BaseLoader)
 
 
-def test_ui_workflow_cannot_collect_or_read_production_database():
+def test_ui_workflow_cannot_collect():
     deploy = workflow('jobboard.yml')
     assert set(deploy['on']) == {'push', 'workflow_dispatch'}
-    source = (ROOT / '.github/workflows/jobboard.yml').read_text()
-    assert 'COLLECTOR_DATABASE_URL' not in source
-    assert 'DATABASE_URL:' not in source
+    source = (WORKFLOWS / 'jobboard.yml').read_text()
+    assert 'DATABASE_URL' not in source
     assert 'python -m ingest.' not in source and 'python -m refresh.' not in source
-    assert 'workflow_run' not in deploy['on']
-    assert 'JOBBOARD_API_BASE' in source
+    assert 'JOBBOARD_API_BASE' in source and 'if base:' in source  # the API is optional
 
 
-def test_collection_does_not_deploy_site():
+def test_collector_is_the_only_writer_and_stores_data_in_the_release():
     collect = workflow('collect-jobs.yml')
     assert set(collect['on']) == {'schedule', 'workflow_dispatch'}
-    source = (ROOT / '.github/workflows/collect-jobs.yml').read_text()
-    assert 'actions/deploy-pages' not in source and 'pages: write' not in source
-    assert 'COLLECTOR_DATABASE_URL' in source and 'ingest.collect' in source
-    assert len(collect['on']['schedule']) == 2
+    source = (WORKFLOWS / 'collect-jobs.yml').read_text()
+    assert 'ingest.collect' in source and 'db.archive' in source
+    assert 'gh release download data' in source and 'gh release upload data' in source
+    assert '--baseline' in source  # shrink guard before replacing the stored copy
+    assert 'refusing to start empty' in source
+    # upload happens before pruning, so a failed upload never leaves the release without data
+    assert source.index('gh release upload') < source.index('delete-asset')
+    assert collect['concurrency']['cancel-in-progress'] == 'false'
+    writers = sorted(p.name for p in WORKFLOWS.glob('*.yml') if 'ingest.collect' in p.read_text())
+    assert writers == ['collect-jobs.yml']
 
 
-def test_snapshot_reads_only_as_the_read_only_role():
-    snap = workflow('snapshot.yml')
-    assert set(snap['on']) == {'schedule', 'workflow_dispatch'}
-    source = (ROOT / '.github/workflows/snapshot.yml').read_text()
-    assert 'SNAPSHOT_DATABASE_URL' in source and 'COLLECTOR_DATABASE_URL' not in source
-    assert 'python -m ingest.export' in source and '--data-only' in source  # keeps the injected config.js
-    for writer in ('ingest.run', 'ingest.collect', 'ingest.backfill', 'refresh.', 'db.migrate', 'db.copy_to_postgres'):
-        assert writer not in source
-
-
-def test_bootstrap_is_manual_only():
-    boot = workflow('bootstrap-postgres.yml')
-    assert set(boot['on']) == {'workflow_dispatch'}
-    assert 'db.copy_to_postgres' in (ROOT / '.github/workflows/bootstrap-postgres.yml').read_text()
+def test_no_workflow_needs_a_hosted_database():
+    for path in WORKFLOWS.glob('*.yml'):
+        text = path.read_text()
+        for word in ('COLLECTOR_DATABASE_URL', 'SNAPSHOT_DATABASE_URL', 'postgresql://', 'railway'):
+            assert word not in text, (path.name, word)
 
 
 def test_export_never_migrates(tmp_path):

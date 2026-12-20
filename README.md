@@ -38,8 +38,8 @@ location, work mode, salary and visa signals, and you can filter by any of them.
 | `refresh/expiry.py` | nightly check: re-GET each `apply_url`; 404 or 410 marks the job expired |
 | `config/companies.yml` | the 77 verified boards to ingest (46 Greenhouse, 16 Ashby, 12 Workday, 3 Lever) |
 | `config/company_candidates.yml`, `reports/company_verification.{json,md}` | candidate list and the last live verification report |
-| `.github/workflows/collect-jobs.yml` | every 6 hours: pull Railway Postgres to a SQLite working copy, ingest, backfill, nightly expiry, publish back in one transaction |
-| `.github/workflows/snapshot.yml` | 30 min after each collection: export the saved snapshot (read-only role), deploy Pages |
+| `.github/workflows/collect-jobs.yml` | every 6 hours: download the databases from the `data` release, ingest, backfill, nightly expiry, archive, upload new copies, export and deploy Pages |
+| `db/archive.py`, `db/pack.py` | move jobs closed over 30 days ago to the archive database; pack/unpack databases for the release |
 | `.github/workflows/jobboard.yml` | on `web/**` changes: frontend tests, deploy the site (keeps the published snapshot) |
 | `.github/workflows/ci.yml` | every push and PR: ruff, pytest, frontend tests |
 
@@ -179,13 +179,20 @@ curl 'http://127.0.0.1:8000/api/jobs?salary_min=120000&currency=USD&salary_perio
 On the 15,156-row SQLite database these took 2–160 ms each, facets included; the first request
 after start also checks the schema (about 0.6 s).
 
-**Production:** the API runs on Railway at https://api-production-4b2d10a7.up.railway.app
-(`/api/jobs`, `/api/status`, `/api/health`) over Railway Postgres, and the site uses it first, falling
-back to a labelled saved snapshot. Setup, workflows and credentials (names only) are in
+**Production runs for $0 on GitHub alone** ([docs/costs.md](docs/costs.md)): no hosted database and
+no API server. The data lives in the repository's `data` release as two packed SQLite files: the main
+database (open jobs and anything closed in the last 30 days, ~12 MB) and the archive (everything
+older). The site filters the exported snapshot in the browser with the same semantics as the API.
+To serve the API somewhere, run `api.app:app` under a WSGI server (see `Dockerfile.api`) with a
+read-only database role (`db/readonly_role.sql`) and set `JOBBOARD_API_BASE`; see
 [docs/api-first.md](docs/api-first.md).
 
-To run it elsewhere: `api.app:app` under a production WSGI server (see `Dockerfile.api`) behind HTTPS
-with a read-only database role (`db/readonly_role.sql`); Pages gets the URL from `JOBBOARD_API_BASE`.
+Get the current data locally:
+
+```bash
+gh release download data -p 'main-*' -D stored   # newest copies are last by name
+uv run python -m db.pack unpack "$(ls stored/main-*.db.xz | tail -1)" data/jobs.db
+```
 
 ## Frontend
 

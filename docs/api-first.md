@@ -61,28 +61,16 @@ serving path. Dated Release snapshots/backups and API export URLs are later
 roadmap work; they are not a dependency of these reads. Existing Import-page
 static feeds may be old until that later export work is configured.
 
-## Production setup (done 2026-12-20)
+## Production setup
 
-| Piece | Where | Credential |
-|---|---|---|
-| Postgres 18 | Railway project `jobboard`, service `Postgres` (TCP proxy for GitHub Actions) | owner role, migrations only via `python -m db.migrate` |
-| API | Railway service `api` (`Dockerfile.api`, Gunicorn), auto-deploys from main: https://api-production-4b2d10a7.up.railway.app | `api_reader` (SELECT only, `db/readonly_role.sql`) |
-| Collection | GitHub Actions `Collect jobs` (03:23, 09:23, 15:23, 21:23 UTC; expiry at 03:23): pulls Postgres into a local SQLite working copy, collects there, publishes it back in one transaction (`db/copy_to_postgres.py --replace`) | secret `COLLECTOR_DATABASE_URL` in environment `collector` (database owner) |
-| Snapshot | GitHub Actions `Publish snapshot`, 30 min after each collection: exports `data/jobs.json`/`jobs.csv` and deploys Pages | secret `SNAPSHOT_DATABASE_URL` (`api_reader`) |
-| Site | GitHub Pages at https://jobsboard.dev, `Deploy jobboard` on `web/**` pushes | repository variable `JOBBOARD_API_BASE` |
+**Current (since 2026-12-20): everything on GitHub, $0.** See [costs.md](costs.md). The data lives in the
+repository's `data` release (main database + archive, packed SQLite), `Collect jobs` is the only writer,
+and the site runs in static mode (`API_BASE` empty): the browser filters the saved snapshot with the same
+semantics as the API. The live-API path, freshness polling and failover described above stay in the code
+and switch on again if `JOBBOARD_API_BASE` is set to a hosted API.
 
-The job history was copied once from the old pipeline's SQLite cache by the manual `Bootstrap Postgres
-(one-time)` workflow (`db/copy_to_postgres.py`: refuses a non-empty target, checks row counts and an
-(id, apply_url) fingerprint, then runs ANALYZE).
-
-Why the working copy: the collector issues ~15 queries per job; straight into Railway from a GitHub
-runner that took over an hour (the first attempt was cancelled and rolled back), locally it takes seconds
-and each bulk copy about a minute. Edits made directly in Postgres during a run (for example with the
-review CLI) would be overwritten by that run's publish; make them between runs.
-
-Collection runs on GitHub's runners, whose IPs several Workday tenants answer with 429. Those boards
-fail for that run without closing any jobs. Running the collector from Railway as a cron service
-would likely avoid that; it was not set up.
+**Earlier the same day** the API and a Postgres database ran on Railway (project `jobboard`). That was
+dropped to keep the board free; nothing uses it now.
 
 ## Validation
 
