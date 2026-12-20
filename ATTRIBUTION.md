@@ -50,8 +50,9 @@ provider changes its API.
   endpoint anyway, knowing that, on 2026-12-20.
 - Auth: none. No cookies, sessions or browser automation. robots.txt is checked for every URL, so a
   company whose robots.txt disallows the endpoint is skipped, never worked around.
-- Load: the same 2 requests/second per host, at most 600 listed jobs and 100 detail requests per company
-  per run.
+- Load: the same 2 requests/second per host, at most 600 listed jobs and 30 detail requests per company
+  per run. A 429 is respected: a refused list fails the board for that run (its jobs stay open), and a
+  refused detail request stops detail requests for that company until the next run.
 - Apply link: the job's page on the company's own career site, `https://{tenant}.{wdN}.myworkdayjobs.com/{site}/job/...`.
   The gate accepts it only when the host's tenant is that company.
 - If Workday or a company objects, or the endpoint changes, switch the source off in `ingest/sources.py`.

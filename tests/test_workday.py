@@ -108,3 +108,38 @@ def test_ingest_end_to_end_and_rerun_keeps_details(db, monkeypatch):
     assert len([c for c in web.calls if c.method == "GET" and "/job/" in c.url.path]) == 5
     assert db.query("SELECT COUNT(*), SUM(description <> ''), SUM(work_mode <> 'unknown') FROM jobs") == [(25, 25, 25)]
     assert db.query("SELECT COUNT(DISTINCT category) FROM jobs WHERE classification_status = 'classified'") == [(1,)]
+
+
+def test_list_429_fails_board_and_closes_nothing(db, monkeypatch):
+    monkeypatch.setattr(workday, "DETAIL_CAP", 25)
+    ingest(db, FakeWeb(routes(10)).client(), [CO], now=lambda: NOW)
+    refused = {f"{API}/jobs": (429, {"error": "slow down"})}
+    report = ingest(db, FakeWeb(refused).client(), [CO], now=lambda: NOW + timedelta(hours=6))
+    assert report.boards_failed == 1 and report.closed == 0
+    assert db.query("SELECT COUNT(*) FROM jobs WHERE status = 'active'") == [(10,)]
+
+
+def test_detail_429_stops_detail_calls_for_the_run():
+    r = routes(8)
+    first = postings(8)[0]["externalPath"]
+    r[f"{API}{first}"] = (429, {})
+    web = FakeWeb(r)
+    raw = workday.fetch(web.client(), CO, now=NOW)
+    assert len(raw) == 8 and not any(x["description"] for x in raw)  # all listed jobs kept, without details
+    detail_paths = {c.url.path for c in web.calls if c.method == "GET" and "/job/" in c.url.path}
+    assert detail_paths == {f"/wday/cxs/acme/AcmeCareers{first}"}
+
+
+def test_budget_defers_slow_boards_and_rotates_them(db):
+    from ingest.run import run_order
+
+    other = Company("workday", "beta", "Beta", board="wd1/BetaJobs")
+    gh = Company("greenhouse", "gamma", "Gamma")
+    ticks = iter([0, 0, 0, 10_000, 10_000])  # start, gamma, acme, beta
+    web = FakeWeb({**routes(3), "boards-api.greenhouse.io/v1/boards/gamma/jobs": {"jobs": []}})
+    report = ingest(db, web.client(), [CO, other, gh], now=lambda: NOW, budget_seconds=60, clock=lambda: next(ticks))
+    # greenhouse (fast) ran first, then acme; beta was deferred and nothing of beta's was touched
+    assert report.deferred == ["workday/beta"] and report.boards_ok == 2
+    assert not any("beta" in c.url.host for c in web.calls)
+    # next run starts with the board that has gone longest without a successful fetch
+    assert [c.slug for c in run_order(db, [CO, other, gh])] == ["gamma", "beta", "acme"]

@@ -11,13 +11,14 @@ GET  https://{host}/wday/cxs/{tenant}/{site}{externalPath}
     -> {"jobPostingInfo": {"jobDescription" (HTML), "startDate", "location", "remoteType", "externalUrl"}}
 
 The list has no description or exact date, so each job without a stored description gets one detail
-call, at most DETAIL_CAP (100) per company per run, in list order; the rest are fetched on later runs. Until
+call, at most DETAIL_CAP (30) per company per run, in list order; the rest are fetched on later runs. Until
 then a job keeps the list's relative date ("Posted 3 Days Ago"), counted back from the fetch time.
 The apply URL is the job's page on the company's own career site: https://{host}/{site}{externalPath}.
 """
 
 from __future__ import annotations
 
+import logging
 import re
 from datetime import UTC, datetime, timedelta
 
@@ -25,10 +26,12 @@ from ingest.base import BoardNotFound, Company
 from ingest.http import PoliteClient
 from ingest.normalize import html_to_text
 
+log = logging.getLogger(__name__)
+
 ATS = "workday"
 PAGE = 20  # Workday's maximum page size
 DEFAULT_MAX = 600
-DETAIL_CAP = 100
+DETAIL_CAP = 30
 POSTED = re.compile(r"posted\s+(today|yesterday|(\d+)\+?\s+days?\s+ago)", re.I)
 
 
@@ -84,6 +87,9 @@ def fetch(client: PoliteClient, company: Company, known: dict[str, str] | None =
             d = client.get(f"{api}{path}")
             if d.status_code == 200:
                 info = (d.json() or {}).get("jobPostingInfo") or {}
+            elif d.status_code == 429:  # still refused after the client's backoff: no more detail calls this run
+                log.warning("workday/%s: detail requests rate-limited; the rest wait for the next run", company.slug)
+                details = detail_cap
         out.append(parse_item(item, company, url, info, fetched))
     return out
 

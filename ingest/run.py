@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -43,6 +45,7 @@ class IngestReport:
     skipped: list[str] = field(default_factory=list)
     reasons: dict[str, int] = field(default_factory=dict)
     held_open: list[str] = field(default_factory=list)  # boards whose jobs were not closed this run
+    deferred: list[str] = field(default_factory=list)  # boards not fetched: the run's time budget was spent
 
 
 # A board that suddenly returns nothing, or a small fraction of what it had, is more likely an employer-side
@@ -63,10 +66,26 @@ def close_guard(active_before: int, seen: int) -> str | None:
     return None
 
 
+SLOW_SOURCES = ("workday",)  # many requests per board and rate-limited: run last, least recently fetched first
+
+
+def run_order(db: store.DB, companies: list[Company]) -> list[Company]:
+    """Documented-API boards first, in config order; then slow sources, least recently fetched first, so a
+    time budget that cuts a run short reaches different boards next time instead of starving the same ones."""
+    fast = [c for c in companies if c.ats not in SLOW_SOURCES]
+    slow = [c for c in companies if c.ats in SLOW_SOURCES]
+    last = {(a, s): r for a, s, r in db.query(
+        "SELECT ats, company_slug, MAX(run_at) FROM ingest_log WHERE outcome = 'ok' GROUP BY ats, company_slug")}
+    return fast + sorted(slow, key=lambda c: last.get((c.ats, c.slug)) or "")
+
+
 def ingest(db: store.DB, client: PoliteClient, companies: list[Company],
-           now: Callable[[], datetime] = lambda: datetime.now(UTC)) -> IngestReport:
+           now: Callable[[], datetime] = lambda: datetime.now(UTC), budget_seconds: float | None = None,
+           clock: Callable[[], float] = time.monotonic) -> IngestReport:
     run_at = stamp(now())
     report = IngestReport(run_at=run_at)
+    started = clock()
+    companies = run_order(db, companies)
     for ats in sorted({c.ats for c in companies}):
         src = SOURCES.get(ats)
         if src is None or not src.enabled or src.worker is None:
@@ -78,6 +97,11 @@ def ingest(db: store.DB, client: PoliteClient, companies: list[Company],
     ok: set[tuple[str, str]] = set()
     for company in companies:
         if company.ats in report.skipped:
+            continue
+        if budget_seconds is not None and clock() - started >= budget_seconds:
+            # Not fetched, so not in `ok`: none of its jobs can be closed this run.
+            report.deferred.append(f"{company.ats}/{company.slug}")
+            store.log_ingest(db, run_at, company.ats, company.slug, "deferred", message="run time budget spent")
             continue
         worker = SOURCES[company.ats].worker
         try:
@@ -133,6 +157,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--database-url")
     ap.add_argument("--ats")
     ap.add_argument("--company")
+    ap.add_argument("--budget-seconds", type=float, default=float(os.environ.get("INGEST_BUDGET_SECONDS") or 0) or None,
+                    help="stop starting new boards after this long (default: env INGEST_BUDGET_SECONDS, else no limit)")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     companies = [c for c in load_companies(args.config)
@@ -140,13 +166,14 @@ def main(argv: list[str] | None = None) -> int:
     db = store.connect(args.database_url)
     client = PoliteClient()
     try:
-        r = ingest(db, client, companies)
+        r = ingest(db, client, companies, budget_seconds=args.budget_seconds)
     finally:
         client.close()
         db.close()
     print(f"boards ok {r.boards_ok}, failed {r.boards_failed}; fetched {r.fetched}, quarantined {r.quarantined} "
           f"{r.reasons or ''}; new {r.new}, updated {r.updated}, closed {r.closed}; "
-          f"held open {r.held_open or 'none'}; skipped {r.skipped or 'none'}; {client.requests} requests")
+          f"held open {r.held_open or 'none'}; skipped {r.skipped or 'none'}; "
+          f"deferred {r.deferred or 'none'}; {client.requests} requests")
     return 0 if r.boards_ok or not companies else 1
 
 

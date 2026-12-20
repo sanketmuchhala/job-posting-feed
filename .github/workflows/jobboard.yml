@@ -34,7 +34,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-slim
-    timeout-minutes: 45  # Workday boards add up to ~130 polite requests each
+    timeout-minutes: 30  # ubuntu-slim jobs stop at 15 minutes regardless; the ingest budget below fits in that
     steps:
       - uses: actions/checkout@v4
 
@@ -72,6 +72,8 @@ jobs:
 
       - name: Ingest
         run: uv run python -m ingest.run
+        env:
+          INGEST_BUDGET_SECONDS: "360"  # documented APIs first; Workday boards past 6 min wait for the next run
 
       - name: Backfill classification and enrichment
         run: uv run python -m ingest.backfill   # idempotent: only rows never processed or from an older version
