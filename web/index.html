@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Job board · Jobs straight from employers</title>
+  <title>Job board · Computer science jobs straight from employers</title>
   <meta name="description" content="Open jobs pulled from employers' own public job boards, with Apply links that go straight to the employer. No sign-up, no middlemen.">
   <script src="assets/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
-  <div class="page">
+  <div class="page page-wide">
     <header class="site-header">
       <div class="site-brand">
         <h1 class="site-title">Job board</h1>
@@ -24,60 +24,57 @@
       </nav>
     </header>
 
-    <main>
-      <section class="section" aria-label="Jobs">
-        <div class="filters">
-          <div class="filter-row">
-            <input id="q" class="search" type="search" placeholder="Search title, company or location   ( / )" autocomplete="off" aria-label="Search jobs">
-            <select id="sort" class="select" aria-label="Sort">
-              <option value="posted">Newest first</option>
-              <option value="company">Company A–Z</option>
-            </select>
+    <main class="board">
+      <div class="board-top">
+        <input id="q" class="search" type="search" placeholder="Search roles, companies, skills   ( / )" autocomplete="off" aria-label="Search jobs" maxlength="200">
+        <select id="sort" class="select" aria-label="Sort">
+          <option value="relevance">Best match</option>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="company">Company A–Z</option>
+          <option value="salary_desc">Highest pay</option>
+          <option value="salary_asc">Lowest pay</option>
+        </select>
+        <button id="filters-toggle" class="btn filters-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Filters <span id="filter-count" class="mono"></span></button>
+      </div>
+      <div class="board-body">
+        <aside id="sidebar" class="sidebar" aria-label="Filters">
+          <div class="sidebar-head">
+            <span class="eyebrow">Filters</span>
+            <button id="filters-close" class="btn btn-quiet sidebar-close" type="button">Done</button>
           </div>
-          <div class="filter-tabs" id="track-tabs" role="tablist" aria-label="Job type">
-            <button class="filter-tab active" data-track="" type="button">All jobs</button>
-            <button class="filter-tab" data-track="internship" type="button">Internships</button>
-            <button class="filter-tab" data-track="new_grad" type="button">New grad</button>
-            <button class="filter-tab" data-track="experienced" type="button">Experienced</button>
+          <label class="status-select">Show
+            <select id="status" class="select" aria-label="Which jobs to show"></select>
+          </label>
+          <div id="facets"></div>
+        </aside>
+        <section class="results" aria-label="Jobs">
+          <div class="chips-row">
+            <div id="chips" class="chips" hidden></div>
+            <button id="clear-all" class="btn btn-quiet" type="button" hidden>Clear all</button>
           </div>
-          <div class="filter-row">
-            <select id="role" class="select" aria-label="Role"><option value="">All roles</option></select>
-            <select id="company" class="select" aria-label="Company"><option value="">All companies</option></select>
-            <select id="state" class="select" aria-label="Location"><option value="">Anywhere</option></select>
-            <select id="work" class="select" aria-label="Work model">
-              <option value="">Remote, hybrid or on site</option><option value="remote">Remote</option>
-              <option value="hybrid">Hybrid</option><option value="on site">On site</option>
-            </select>
-            <select id="posted" class="select" aria-label="Posted within">
-              <option value="">Posted any time</option><option value="1">Past 24 hours</option>
-              <option value="3">Past 3 days</option><option value="7">Past week</option><option value="30">Past month</option>
-            </select>
-            <label class="check"><input id="frontline" type="checkbox"> Show hourly &amp; retail jobs</label>
-            <button id="reset" class="btn btn-quiet" type="button" hidden>Clear filters</button>
+          <div class="results-head">
+            <span id="result-count" class="section-meta" role="status">Loading jobs…</span>
+            <div class="results-actions">
+              <button id="copy-view" class="btn btn-quiet" type="button">Copy view link</button>
+              <button id="export" class="btn btn-quiet" type="button" hidden>Download CSV</button>
+            </div>
           </div>
-        </div>
-        <div class="results-head">
-          <span id="result-count" class="section-meta">Loading jobs…</span>
-          <div class="results-actions">
-          <button id="copy-view" class="btn btn-quiet" type="button">Copy view link</button>
-          <button id="export" class="btn btn-quiet" type="button" hidden>Download CSV</button>
-          </div>
-        </div>
-        <ul class="job-list" id="jobs" aria-live="polite">
-          <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
-          <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
-          <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
-          <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
-        </ul>
-        <nav class="pager" id="pager" aria-label="Pages" hidden>
-          <button id="prev" class="btn" type="button" aria-label="Previous page">&larr; Prev</button>
-          <input id="page" class="page-slider" type="range" min="1" max="1" value="1" step="1" aria-label="Page">
-          <span id="page-label" class="page-label mono"></span>
-          <button id="next" class="btn" type="button" aria-label="Next page">Next &rarr;</button>
-        </nav>
-      </section>
-
-
+          <p id="source-note" class="source-note" hidden></p>
+          <ul class="job-list" id="jobs" aria-live="polite">
+            <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
+            <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
+            <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
+            <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
+          </ul>
+          <nav class="pager" id="pager" aria-label="Pages" hidden>
+            <button id="prev" class="btn" type="button" aria-label="Previous page">&larr; Prev</button>
+            <input id="page" class="page-slider" type="range" min="1" max="1" value="1" step="1" aria-label="Page">
+            <span id="page-label" class="page-label mono"></span>
+            <button id="next" class="btn" type="button" aria-label="Next page">Next &rarr;</button>
+          </nav>
+        </section>
+      </div>
     </main>
 
     <footer class="site-footer">
@@ -85,6 +82,7 @@
       <div class="footer-meta"><span id="summary"></span><span id="updated"></span></div>
     </footer>
   </div>
-  <script src="assets/board.js"></script>
+  <script type="module" src="assets/js/main.js"></script>
+  <noscript><p class="empty">The job board needs JavaScript. The full list is also available as <a href="data/jobs.csv">CSV</a>.</p></noscript>
 </body>
 </html>

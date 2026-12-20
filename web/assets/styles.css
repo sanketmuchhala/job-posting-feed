@@ -283,3 +283,67 @@ code {
   .results-head { align-items: flex-start; }
   .import-page .feed-url { flex-basis: 100%; }
 }
+
+/* ----- CS board: sidebar filters (desktop), drawer (mobile) ----- */
+.page-wide { max-width: 1180px; }
+.board-top { display: flex; gap: 8px; align-items: center; margin-bottom: 20px; }
+.board-top .search { flex: 1 1 auto; }
+.filters-toggle { display: none; }
+.board-body { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 32px; align-items: start; }
+.sidebar { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; padding-right: 6px;
+  scrollbar-width: thin; }
+.sidebar-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.sidebar-close { display: none; }
+.status-select { display: grid; gap: 6px; font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+.status-select .select { width: 100%; }
+.facet { border-top: 1px solid var(--border); padding: 10px 0; }
+.facet summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none;
+  font-size: 13px; font-weight: 500; color: var(--text); padding: 2px 0; }
+.facet summary::-webkit-details-marker { display: none; }
+.facet summary::after { content: "+"; font-family: var(--font-mono); color: var(--text-faint); margin-left: 8px; }
+.facet[open] summary::after { content: "−"; }
+.facet-selected { margin-left: auto; font-size: 11px; color: var(--accent); }
+.facet-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 1px; }
+.facet-option { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center;
+  font-size: 13px; color: var(--text-secondary); padding: 3px 4px; border-radius: var(--radius-sm); cursor: pointer; }
+.facet-option:hover { background: var(--surface-hover); color: var(--text); }
+.facet-option input { margin: 0; accent-color: var(--text); }
+.facet-option.is-empty { color: var(--text-faint); cursor: default; }
+.facet-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.facet-count { font-size: 11px; color: var(--text-faint); }
+.facet-search { width: 100%; margin-top: 8px; padding: 6px 8px; font: inherit; font-size: 12px; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.facet-search:focus { outline: none; border-color: var(--border-strong); }
+.facet-hint { margin: 6px 0 0; font-size: 12px; color: var(--text-faint); }
+.btn-link { background: none; border: 0; padding: 4px; margin-top: 2px; font: inherit; font-size: 12px; color: var(--accent);
+  cursor: pointer; }
+.btn-link:hover { text-decoration: underline; }
+.salary-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 6px; }
+.salary-row .select, .facet #salary_min { width: 100%; min-width: 0; font-size: 12px; }
+.facet #salary_min:disabled { opacity: .55; }
+.chips-row { display: flex; gap: 8px; align-items: flex-start; }
+.chips-row:has(#chips[hidden]):has(#clear-all[hidden]) { display: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; margin-bottom: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px 3px 10px; font: inherit; font-size: 12px;
+  color: var(--text); background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+.chip:hover { border-color: var(--border-strong); }
+.chip-x { color: var(--text-faint); font-size: 14px; line-height: 1; }
+.source-note { margin: 0 0 8px; font-size: 12px; color: var(--text-faint); }
+.job-list[aria-busy="true"] { opacity: .6; transition: opacity .15s; }
+
+@media (max-width: 900px) {
+  .board-body { grid-template-columns: 1fr; }
+  .filters-toggle { display: inline-flex; gap: 6px; }
+  .sidebar { position: fixed; inset: 0 auto 0 0; width: min(340px, 88vw); max-height: none; z-index: 20;
+    background: var(--bg); padding: 20px 18px; border-right: 1px solid var(--border);
+    transform: translateX(-102%); transition: transform .2s ease; visibility: hidden; }
+  .drawer-open .sidebar { transform: none; visibility: visible; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .35); }
+  .sidebar-close { display: inline-flex; }
+  .drawer-open { overflow: hidden; }
+}
+@media (max-width: 680px) {
+  .board-top { flex-wrap: wrap; }
+  .board-top .search { flex-basis: 100%; }
+  .board-top .select { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }

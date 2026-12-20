@@ -1,0 +1,234 @@
+// Board controller: URL state -> source.search() -> render. The URL is the only state that persists.
+// Filter clicks push a history entry (Back undoes them); typing in search replaces it (debounced).
+// Requests carry a sequence number and an AbortController, so a slow, older response never overwrites
+// a newer one.
+
+import { MULTI, activeCount, effectiveSort, parseState, toQuery, toggle, update } from "./state.js";
+import { STATUS_LABELS, buildSidebar, chipsFor, el, fmt, renderChips, renderFacet, renderMessage,
+  renderResults } from "./render.js";
+
+const SEARCH_DELAY = 250;
+
+export function start({ doc = document, win = window, source, now = () => new Date() }) {
+  const $ = (id) => doc.getElementById(id);
+  let state = parseState(win.location.search);
+  let seq = 0, controller = null, lastBody = null, timer = null, idle = Promise.resolve();
+  const expanded = new Set();
+  const filterText = {};
+
+  buildSidebar(doc, $("facets"));
+  $("status").replaceChildren(...Object.entries(STATUS_LABELS).map(([v, t]) => el(doc, "option", { value: v, text: t })));
+  if (source.kind === "static") {
+    $("source-note").textContent = "Filtering in your browser from the latest export. Search covers titles, "
+      + "companies and locations.";
+    $("source-note").hidden = false;
+  }
+  $("export").hidden = typeof source.allMatches !== "function";
+
+  function writeUrl(push) {
+    const qs = toQuery(state);
+    const url = (qs ? "?" + qs : win.location.pathname) + win.location.hash;
+    if (push) win.history.pushState(null, "", url); else win.history.replaceState(null, "", url);
+  }
+
+  function syncControls() {
+    if (doc.activeElement !== $("q")) $("q").value = state.q;
+    const sort = effectiveSort(state);
+    const relevance = $("sort").querySelector('option[value="relevance"]');
+    relevance.disabled = !state.q.trim();
+    const salaryOk = !!(state.salary_currency && state.salary_period);
+    $("sort").querySelectorAll('option[value^="salary_"]').forEach((o) => { o.disabled = !salaryOk; });
+    $("sort").value = sort;
+    $("status").value = state.status;
+    doc.querySelectorAll('input[name="posted_within"]').forEach((r) => {
+      r.checked = r.value === String(state.posted_within || "");
+    });
+    $("has_salary").checked = state.has_salary === true;
+    $("salary_currency").value = state.salary_currency || "";
+    $("salary_period").value = state.salary_period || "";
+    if (doc.activeElement !== $("salary_min")) $("salary_min").value = state.salary_min != null ? state.salary_min : "";
+    $("salary_min").disabled = !salaryOk;
+    const n = activeCount(state);
+    $("filter-count").textContent = n ? String(n) : "";
+    $("clear-all").hidden = !(n || state.q.trim());
+  }
+
+  function renderFacets() {
+    if (!lastBody || !lastBody.facets) return;
+    doc.querySelectorAll("#facets details[data-group]").forEach((g) => {
+      const group = g.dataset.group;
+      if (!MULTI.includes(group)) return;
+      renderFacet(doc, g, group, lastBody.facets[group] || [], { filterText: filterText[group] || "",
+        expanded: expanded.has(group), state });
+    });
+    const sal = [state.has_salary === true ? "pay" : "", state.salary_currency || ""].filter(Boolean).length;
+    doc.querySelector('details[data-group="salary"] .facet-selected').textContent = sal ? String(sal) : "";
+    doc.querySelector('details[data-group="posted_within"] .facet-selected').textContent = state.posted_within ? "1" : "";
+  }
+
+  function renderBody(body) {
+    lastBody = body;
+    const m = body.meta;
+    renderResults(doc, $("jobs"), body.results, now());
+    renderFacets();
+    renderChips(doc, $("chips"), chipsFor(state, body.facets));
+    $("result-count").textContent = `${fmt(m.total)} ${m.total === 1 ? "job" : "jobs"}`;
+    const pages = Math.max(1, m.pages);
+    if (state.page > pages) { state = update(state, { page: pages }); writeUrl(false); }
+    $("pager").hidden = pages <= 1;
+    $("page").max = String(pages);
+    $("page").value = String(m.page);
+    $("page").style.setProperty("--fill", `${pages > 1 ? ((m.page - 1) / (pages - 1)) * 100 : 0}%`);
+    $("page-label").textContent = `Page ${fmt(m.page)} of ${fmt(pages)}`;
+    $("prev").disabled = m.page <= 1;
+    $("next").disabled = m.page >= pages;
+    if (m.generated_at) {
+      $("updated").textContent = "Updated " + new Date(m.generated_at).toLocaleString(undefined,
+        { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    }
+    if (source.counts) $("summary").textContent = `${fmt(source.counts.open)} open jobs · ${fmt(source.counts.companies)} companies`;
+  }
+
+  function run() {
+    const my = ++seq;
+    if (controller) controller.abort();
+    controller = typeof AbortController === "function" ? new AbortController() : null;
+    $("jobs").setAttribute("aria-busy", "true");
+    idle = Promise.resolve().then(() => source.search(state, controller && controller.signal)).then((body) => {
+      if (my !== seq) return;
+      renderBody(body);
+    }, (err) => {
+      if (my !== seq || (err && err.name === "AbortError")) return;
+      const detail = err && err.details && err.details.length ? ` (${err.details.join("; ")})` : "";
+      renderMessage(doc, $("jobs"), `Jobs could not be loaded${detail}. Try again in a minute.`);
+      $("result-count").textContent = "";
+    }).finally(() => {
+      if (my === seq) $("jobs").removeAttribute("aria-busy");
+    });
+    return idle;
+  }
+
+  function commit(next, { push = true, scroll = false } = {}) {
+    state = next;
+    writeUrl(push);
+    syncControls();
+    const p = run();
+    if (scroll) {
+      const top = $("result-count").getBoundingClientRect().top + win.scrollY - 16;
+      if (win.scrollY > top) win.scrollTo({ top });
+    }
+    return p;
+  }
+
+  // ----- events -----
+  $("facets").addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.matches('input[type="checkbox"][data-group]')) commit(toggle(state, t.dataset.group, t.value));
+    else if (t.name === "posted_within") commit(update(state, { posted_within: t.value ? Number(t.value) : null }));
+    else if (t.id === "has_salary") commit(update(state, { has_salary: t.checked ? true : null }));
+    else if (t.id === "salary_currency" || t.id === "salary_period") commit(update(state, { [t.id]: t.value || null }));
+    else if (t.id === "salary_min") {
+      const v = t.value === "" ? null : Number(t.value);
+      commit(update(state, { salary_min: Number.isFinite(v) && v >= 0 ? v : null }));
+    }
+  });
+  $("facets").addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.dataset && t.dataset.filterFor) { filterText[t.dataset.filterFor] = t.value; renderFacets(); }
+  });
+  $("facets").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-more-for]");
+    if (!b) return;
+    const g = b.dataset.moreFor;
+    if (expanded.has(g)) expanded.delete(g); else expanded.add(g);
+    renderFacets();
+  });
+  $("chips").addEventListener("click", (e) => {
+    const c = e.target.closest(".chip");
+    if (!c) return;
+    const k = c.dataset.kind;
+    if (k === "filter") commit(toggle(state, c.dataset.group, c.dataset.value));
+    else if (k === "q") { $("q").value = ""; commit(update(state, { q: "", sort: null })); }
+    else if (k === "salary") commit(update(state, { salary_currency: null, salary_period: null, salary_min: null }));
+    else if (k === "status") commit(update(state, { status: "classified" }));
+    else commit(update(state, { [k]: null }));
+  });
+  $("clear-all").addEventListener("click", () => {
+    $("q").value = "";
+    commit(parseState(""));
+  });
+  $("q").addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => commit(update(state, { q: $("q").value.slice(0, 200) }), { push: false }), SEARCH_DELAY);
+  });
+  $("q").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { clearTimeout(timer); commit(update(state, { q: $("q").value.slice(0, 200) }), { push: false }); }
+  });
+  $("sort").addEventListener("change", () => commit(update(state, { sort: $("sort").value })));
+  $("status").addEventListener("change", () => commit(update(state, { status: $("status").value })));
+  const goPage = (n, scroll) => {
+    const pages = lastBody ? Math.max(1, lastBody.meta.pages) : 1;
+    n = Math.min(Math.max(1, n), pages);
+    if (n !== state.page) commit(update(state, { page: n }), { scroll });
+  };
+  $("prev").addEventListener("click", () => goPage(state.page - 1, true));
+  $("next").addEventListener("click", () => goPage(state.page + 1, true));
+  $("page").addEventListener("change", () => goPage(Number($("page").value), true));
+  $("page").addEventListener("input", () => {
+    $("page-label").textContent = `Page ${fmt(Number($("page").value))} of ${fmt(Number($("page").max))}`;
+  });
+
+  // mobile drawer
+  const setDrawer = (open) => {
+    doc.body.classList.toggle("drawer-open", open);
+    $("filters-toggle").setAttribute("aria-expanded", String(open));
+    if (open) $("filters-close").focus(); else $("filters-toggle").focus();
+  };
+  $("filters-toggle").addEventListener("click", () => setDrawer(!doc.body.classList.contains("drawer-open")));
+  $("filters-close").addEventListener("click", () => setDrawer(false));
+  doc.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && doc.body.classList.contains("drawer-open")) setDrawer(false);
+    const a = doc.activeElement;
+    const typing = a && /^(input|textarea|select)$/i.test(a.tagName);
+    if (e.key === "/" && !typing) { e.preventDefault(); $("q").focus(); }
+    if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.key === "ArrowRight") goPage(state.page + 1, true);
+      if (e.key === "ArrowLeft") goPage(state.page - 1, true);
+    }
+  });
+
+  win.addEventListener("popstate", () => {
+    state = parseState(win.location.search);
+    $("q").value = state.q;
+    syncControls();
+    run();
+  });
+
+  $("copy-view").addEventListener("click", function () {
+    const text = win.location.href.split("#")[0];
+    const btn = this;
+    const done = () => { const t = btn.textContent; btn.textContent = "Copied"; setTimeout(() => { btn.textContent = t; }, 1400); };
+    if (win.navigator.clipboard) win.navigator.clipboard.writeText(text).then(done, () => win.prompt("Copy this:", text));
+    else win.prompt("Copy this:", text);
+  });
+  $("export").addEventListener("click", async () => {
+    const rows = await source.allMatches(state);
+    const cell = (v) => { v = String(v == null ? "" : v); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+    const head = ["title", "company", "location", "category", "specialty", "seniority", "work_mode", "salary_min",
+      "salary_max", "salary_currency", "salary_period", "visa_sponsorship", "posted_date", "apply_url"];
+    const lines = [head.join(",")].concat(rows.map((j) => [j.title, j.company, j.location, j.category_label,
+      j.subcategory_label, j.seniority, j.work_mode, j.salary && j.salary.min, j.salary && j.salary.max,
+      j.salary && j.salary.currency, j.salary && j.salary.period, j.visa_sponsorship, j.posted_at, j.apply_url]
+      .map(cell).join(",")));
+    const a = doc.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/csv" }));
+    a.download = `jobs-${new Date().toISOString().slice(0, 10)}.csv`;
+    doc.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  writeUrl(false); // canonical form (also rewrites links shared before the CS filters)
+  syncControls();
+  run();
+  return { getState: () => state, whenIdle: () => idle, rerun: run };
+}

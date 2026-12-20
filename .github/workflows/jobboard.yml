@@ -51,6 +51,16 @@ jobs:
           uv run ruff check .
           uv run pytest
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Frontend tests (jsdom, no browser)
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
       # The SQLite database carries first-seen dates and expiry checks between runs.
       # The first run starts from an empty database.
       - name: Restore database

@@ -1,0 +1,15 @@
+{
+  "name": "jobboard-web",
+  "private": true,
+  "type": "module",
+  "description": "Frontend tests for the job board (no build step; the site ships the files in web/ as-is).",
+  "scripts": {
+    "test": "node --test web/tests/"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

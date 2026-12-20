@@ -54,3 +54,14 @@ def test_export_drops_expired_jobs(db, tmp_path):
     data = json.loads((tmp_path / "data" / "jobs.json").read_text())
     assert all(r[data["columns"].index("ats")] != "ashby" for r in data["jobs"])
     assert (tmp_path / "index.html").is_file() and (tmp_path / "data" / "jobs.csv").read_text().startswith("title,")
+
+
+def test_export_keeps_legacy_columns_and_appends_cs_columns(db, tmp_path):
+    """Existing consumers read the first 11 columns by position; they must never move."""
+    from ingest import export as E
+
+    assert E.COLUMNS[:11] == ["id", "title", "company", "location", "work_model", "posted", "url", "tracks",
+                              "first_seen", "role", "ats"]
+    assert E.COLUMNS[11:] == E.CS_COLUMNS
+    assert E.CSV_COLUMNS[:10] == ["title", "company", "location", "role", "job_type", "work_model", "posted_date",
+                                  "apply_url", "ats", "first_seen_at"]

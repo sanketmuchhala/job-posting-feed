@@ -1,7 +1,11 @@
 """`make export`: write the public feed for the board, active jobs only.
 
-Writes OUT/data/jobs.json (compact: a column list plus one array per job, the format web/assets/board.js
-reads) and OUT/data/jobs.csv. Expired, closed and quarantined records never appear.
+Writes OUT/data/jobs.json (compact: a column list plus one array per job, read by the board's static
+fallback) and OUT/data/jobs.csv. Expired, closed and quarantined records never appear.
+
+Compatibility: schema stays "jobboard/direct-v1". The original 11 columns keep their names and positions;
+the CS columns (category ... company_slug) are appended after them, and a "taxonomy" lookup is added.
+Read columns by name from "columns". CSV columns are likewise only appended.
 
 Usage: python -m ingest.export [--database-url URL] [--out public]
 """
@@ -20,10 +24,16 @@ from pathlib import Path
 
 from db import store
 from ingest.roles import FRONTLINE, LABELS, ROLES, classify_role
+from ingest.taxonomy import load as load_taxonomy
 from ingest.url_validator import is_direct
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-COLUMNS = ["id", "title", "company", "location", "work_model", "posted", "url", "tracks", "first_seen", "role", "ats"]
+# The first 11 columns are the original contract and never move; new columns are only ever appended.
+LEGACY_COLUMNS = ["id", "title", "company", "location", "work_model", "posted", "url", "tracks", "first_seen", "role",
+                  "ats"]
+CS_COLUMNS = ["category", "subcategory", "seniority", "work_mode", "countries", "remote_scope", "salary_min",
+              "salary_max", "salary_currency", "salary_period", "visa", "classification", "company_slug"]
+COLUMNS = LEGACY_COLUMNS + CS_COLUMNS
 ROLE_INDEX = {rid: i for i, (rid, _) in enumerate(ROLES)}
 CSV_COLUMNS = [
     "title",
@@ -36,6 +46,16 @@ CSV_COLUMNS = [
     "apply_url",
     "ats",
     "first_seen_at",
+    "category",
+    "subcategory",
+    "seniority",
+    "work_mode",
+    "countries",
+    "salary_min",
+    "salary_max",
+    "salary_currency",
+    "salary_period",
+    "visa_sponsorship",
 ]
 INTERN = re.compile(r"\b(?:intern|interns|internship|co-?op|summer analyst|summer associate|apprentice\w*)\b", re.I)
 NEW_GRAD = re.compile(
@@ -57,10 +77,20 @@ def tracks(title: str) -> int:
 def board_data(db: store.DB, now: datetime) -> dict:
     rows = db.query(
         "SELECT id, title, company, location, work_model, posted_at, apply_url, company_slug, first_seen_at, "
-        "ats FROM jobs WHERE status = 'active' ORDER BY COALESCE(posted_at, first_seen_at) DESC, id"
+        "ats, category, subcategory, seniority, work_mode, remote_scope, salary_min, salary_max, salary_currency, "
+        "salary_period, visa_sponsorship, classification_status "
+        "FROM jobs WHERE status = 'active' ORDER BY COALESCE(posted_at, first_seen_at) DESC, id"
     )
+    countries: dict[str, list[str]] = {}
+    for jid, country in db.query(
+        "SELECT l.job_id, l.country FROM job_locations l JOIN jobs j ON j.id = l.job_id "
+        "WHERE j.status = 'active' AND l.country IS NOT NULL ORDER BY l.job_id, l.position"
+    ):
+        if country not in countries.setdefault(jid, []):
+            countries[jid].append(country)
     jobs = []
-    for jid, title, company, location, work, posted, url, slug, first, ats in rows:
+    for (jid, title, company, location, work, posted, url, slug, first, ats, cat, sub, level, mode, scope, smin,
+         smax, cur, period, visa, cstatus) in rows:
         if not is_direct(url, slug):  # belt and braces: the gate already ran at ingest
             continue
         jobs.append(
@@ -76,14 +106,33 @@ def board_data(db: store.DB, now: datetime) -> dict:
                 first,
                 ROLE_INDEX[classify_role(title)],
                 ats,
+                cat,
+                sub,
+                level or "unknown",
+                mode or "unknown",
+                countries.get(jid, []),
+                scope,
+                smin,
+                smax,
+                cur,
+                period,
+                visa or "unknown",
+                cstatus or "pending",
+                slug,
             ]
         )
+    tax = load_taxonomy()
     return {
         "schema": "jobboard/direct-v1",
         "generated_at": now.astimezone(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "columns": COLUMNS,
         "roles": [list(r) for r in ROLES],
         "hidden_by_default": [FRONTLINE],
+        "taxonomy": {
+            "version": tax.version,
+            "categories": [[c.slug, c.label] for c in tax.categories.values()],
+            "subcategories": [[s.slug, s.label, s.category] for s in tax.subcategories.values()],
+        },
         "jobs": jobs,
         "counts": {"open": len(jobs), "companies": len({(r[2]) for r in jobs})},
     }
@@ -108,6 +157,16 @@ def board_csv(data: dict) -> str:
                 r[at["url"]],
                 r[at["ats"]],
                 r[at["first_seen"]],
+                r[at["category"]] or "",
+                r[at["subcategory"]] or "",
+                r[at["seniority"]],
+                r[at["work_mode"]],
+                " ".join(r[at["countries"]]),
+                "" if r[at["salary_min"]] is None else r[at["salary_min"]],
+                "" if r[at["salary_max"]] is None else r[at["salary_max"]],
+                r[at["salary_currency"]] or "",
+                r[at["salary_period"]] or "",
+                r[at["visa"]],
             ]
         )
     return buf.getvalue()
@@ -116,7 +175,7 @@ def board_csv(data: dict) -> str:
 def export(db: store.DB, out: Path, now: datetime | None = None, with_site: bool = True) -> int:
     data = board_data(db, now or datetime.now(UTC))
     if with_site:
-        shutil.copytree(WEB, out, dirs_exist_ok=True)
+        shutil.copytree(WEB, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns("tests"))  # site files only
         (out / ".nojekyll").write_text("")
     (out / "data").mkdir(parents=True, exist_ok=True)
     (out / "data" / "jobs.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
