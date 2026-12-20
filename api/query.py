@@ -19,6 +19,8 @@ from datetime import UTC, datetime, timedelta
 
 from api.params import Params
 from db.store import DB
+from ingest.public import canonical_id
+from ingest.seo import job_path
 from ingest.taxonomy import Taxonomy, load
 from ingest.url_validator import is_direct, owner_slug
 
@@ -39,7 +41,7 @@ SELECT = (
     "j.work_mode, j.category, j.subcategory, j.seniority, j.salary_min, j.salary_max, j.salary_currency, "
     "j.salary_period, j.salary_source, j.visa_sponsorship, j.posted_at, j.first_seen_at, j.apply_url, "
     "j.apply_url_kind, j.ats, j.classification_status, j.classification_confidence, j.classification_source, "
-    "j.repost_count_90d"
+    "j.repost_count_90d, j.external_id"
 )
 # When the role was first visible: the ATS publish date when it is earlier than our first sighting (as in
 # ingest/lineage.py days_open). ISO-8601 UTC text compares correctly as strings on both dialects.
@@ -142,7 +144,11 @@ def _order(db: DB, p: Params) -> tuple[str, list]:
 
 def _row(r: tuple, tax: Taxonomy) -> dict:
     (jid, title, company, slug, location, city, region, country, scope, mode, cat, sub, level, smin, smax, cur,
-     period, ssrc, visa, posted, first_seen, url, kind, ats, cstatus, conf, csrc, reposts) = r
+     period, ssrc, visa, posted, first_seen, url, kind, ats, cstatus, conf, csrc, reposts, ext) = r
+    # The role's own page on the site, which ingest.seo writes for every active classified role. Same function,
+    # so the path always matches the file name.
+    page = (job_path({"canonical_id": canonical_id(ats, slug, ext), "company_slug": slug, "title": title})
+            if cstatus == "classified" and ext else "")
     return {
         "id": jid, "title": title, "company": company, "company_slug": slug, "location": location,
         "city": city, "region": region, "country": country, "remote_scope": scope, "work_mode": mode,
@@ -155,6 +161,7 @@ def _row(r: tuple, tax: Taxonomy) -> dict:
         "apply_url_kind": kind, "ats": ats,
         "classification": {"status": cstatus, "confidence": conf, "source": csrc},
         "repost_count_90d": reposts or 0,
+        "page": page,
     }
 
 

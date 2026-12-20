@@ -348,3 +348,16 @@ def test_hide_stalled_leaves_out_long_open_and_recycled_roles(seeded):
     assert rows["Data Scientist"]["repost_count_90d"] == 3
     with pytest.raises(P.ParamError):
         P.parse("hide_stalled=maybe")
+
+
+def test_rows_carry_the_path_of_the_roles_own_page(seeded):
+    from ingest.public import canonical_id
+    from ingest.seo import job_path
+    for r in run(seeded, "")["results"]:
+        ((ext, cstatus),) = seeded.query("SELECT external_id, classification_status FROM jobs WHERE id = ?", [r["id"]])
+        if cstatus == "classified":
+            expected = job_path({"canonical_id": canonical_id(r["ats"], r["company_slug"], ext),
+                                 "company_slug": r["company_slug"], "title": r["title"]})
+            assert r["page"] == expected and expected.startswith(f"/jobs/{r['company_slug']}/")
+        else:
+            assert r["page"] == ""
