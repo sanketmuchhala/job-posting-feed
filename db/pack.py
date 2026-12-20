@@ -21,7 +21,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-PRESET = 6
+PRESET = 3  # 3.5x faster than 6 on the 15-minute runner (300 MB: 10 s vs 34 s locally), ~30% larger file
 MIN_RATIO = 0.5
 
 

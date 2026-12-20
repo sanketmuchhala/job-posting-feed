@@ -51,6 +51,10 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
   2026-07-28 specifics (Mcp-Method/Mcp-Name headers, ttlMs on tools/list) follow the master prompt; check them
   against the published spec text when deploying. index-compact gained `h` (hours since first seen) for
   list_fresh_jobs' hour window: 328,688 B gzipped with all 7,396 roles.
+- fix 2: the next run also timed out. Local repro on a live-DB copy: one hourly shard (319 boards) brought
+  18,843 new jobs from the grown roster; post-fetch stages took 11 s, the fetch overran its budget while inserting,
+  and the fixed overhead (download, archive, VACUUM, integrity check, xz, upload) was already ~5.5 min. Fixes: xz
+  preset 6 -> 3 (300 MB DB: 34 s -> 10 s locally), fetch budget 360 -> 240 s (hourly runs), per-stage timing logs.
 - fix: the first live run with the 1.3 pipeline (run 50611980855) hit the 15-minute runner limit after fetching:
   re-enriching all ~18k jobs for stack tags plus the first lineage pass. Nothing was stored (failed runs upload
   nothing). Fixes: word-set prefilter in stack_tags (identical output on 1,500 real jobs, 15 → 0.78 ms/job),
