@@ -16,6 +16,7 @@ import argparse
 import csv
 import io
 import json
+import os
 import re
 import shutil
 import sys
@@ -193,7 +194,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=Path("public"))
     ap.add_argument("--data-only", action="store_true", help="write data/ only, without copying web/")
     args = ap.parse_args(argv)
-    db = store.connect(args.database_url)
+    # Read-only: never migrates, so it can run as the SELECT-only api_reader role.
+    db = store.DB(args.database_url or os.environ.get("DATABASE_URL") or store.DEFAULT_URL)
+    pending = store.pending_migrations(db)
+    if pending:
+        db.close()
+        print(f"database not migrated (pending: {', '.join(pending)}); run python -m db.migrate", file=sys.stderr)
+        return 1
     n = export(db, args.out, with_site=not args.data_only)
     db.close()
     print(f"exported {n} active jobs to {args.out}/data/jobs.json and jobs.csv")

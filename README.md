@@ -38,7 +38,10 @@ location, work mode, salary and visa signals, and you can filter by any of them.
 | `refresh/expiry.py` | nightly check: re-GET each `apply_url`; 404 or 410 marks the job expired |
 | `config/companies.yml` | the 77 verified boards to ingest (46 Greenhouse, 16 Ashby, 12 Workday, 3 Lever) |
 | `config/company_candidates.yml`, `reports/company_verification.{json,md}` | candidate list and the last live verification report |
-| `.github/workflows/jobboard.yml` | every 6 hours: tests (Python and JS), ingest, backfill, nightly expiry, export, deploy to Pages |
+| `.github/workflows/collect-jobs.yml` | every 6 hours: ingest, backfill, nightly expiry into Railway Postgres |
+| `.github/workflows/snapshot.yml` | 30 min after each collection: export the saved snapshot (read-only role), deploy Pages |
+| `.github/workflows/jobboard.yml` | on `web/**` changes: frontend tests, deploy the site (keeps the published snapshot) |
+| `.github/workflows/ci.yml` | every push and PR: ruff, pytest, frontend tests |
 
 ## Setup and run
 
@@ -176,10 +179,13 @@ curl 'http://127.0.0.1:8000/api/jobs?salary_min=120000&currency=USD&salary_perio
 On the 15,156-row SQLite database these took 2–160 ms each, facets included; the first request
 after start also checks the schema (about 0.6 s).
 
-**Hosting is not set up yet**, so the API is not public; `IMPLEMENTATION_ROADMAP.md` has the
-proposed plan. To deploy, run `api.app:app` under a production WSGI server behind HTTPS with a
-read-only database role. Then set `API_BASE` in `web/config.js` to the https URL, or to
-`/jobboard` if a Cloudflare route forwards `/jobboard/api/*` to it.
+**Production:** the API runs on Railway at https://api-production-4b2d10a7.up.railway.app
+(`/api/jobs`, `/api/status`, `/api/health`) over Railway Postgres, and the site uses it first, falling
+back to a labelled saved snapshot. Setup, workflows and credentials (names only) are in
+[docs/api-first.md](docs/api-first.md).
+
+To run it elsewhere: `api.app:app` under a production WSGI server (see `Dockerfile.api`) behind HTTPS
+with a read-only database role (`db/readonly_role.sql`); Pages gets the URL from `JOBBOARD_API_BASE`.
 
 ## Frontend
 

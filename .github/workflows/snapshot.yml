@@ -1,0 +1,55 @@
+name: Publish snapshot
+# Refreshes the saved snapshot (data/jobs.json, jobs.csv) that the site falls back to when the live API
+# is unreachable. Reads Postgres only as the SELECT-only api_reader role; never collects or writes.
+on:
+  schedule:
+    - cron: '53 3,9,15,21 * * *'   # 30 minutes after each collection
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: jobboard-pages
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+          enable-cache: true
+      - run: uv sync --frozen --extra postgres
+      - name: Assemble website with a fresh snapshot
+        env:
+          API_BASE: ${{ vars.JOBBOARD_API_BASE }}
+          SNAPSHOT_DATABASE_URL: ${{ secrets.SNAPSHOT_DATABASE_URL }}
+        run: |
+          mkdir -p public
+          cp -R web/. public/
+          rm -rf public/tests
+          uv run python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          base = os.environ.get('API_BASE', '').rstrip('/')
+          parts = urlsplit(base)
+          if parts.scheme != 'https' or not parts.hostname or parts.username or parts.password or parts.query or parts.fragment:
+              raise SystemExit('Set JOBBOARD_API_BASE to the public HTTPS jobboard API URL before deploying.')
+          if not os.environ.get('SNAPSHOT_DATABASE_URL', '').startswith(('postgresql://', 'postgres://')):
+              raise SystemExit('Set SNAPSHOT_DATABASE_URL (read-only api_reader role) before publishing a snapshot.')
+          Path('public/config.js').write_text('export const API_BASE = ' + json.dumps(base) + ';\n')
+          PY
+          DATABASE_URL="$SNAPSHOT_DATABASE_URL" uv run python -m ingest.export --out public --data-only
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4

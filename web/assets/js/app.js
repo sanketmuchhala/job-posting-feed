@@ -69,7 +69,19 @@ export function start({ doc = document, win = window, source, now = () => new Da
     doc.querySelector('details[data-group="posted_within"] .facet-selected').textContent = state.posted_within ? "1" : "";
   }
 
+  function sourceNote() {
+    const note = $("source-note");
+    const unhealthy = ["failed", "degraded"].includes(source.statusInfo?.health);
+    note.hidden = source.kind !== "static" && !source.statusInfo?.stale && !unhealthy;
+    if (source.kind === "static") note.textContent = source.fallbackReason ||
+      "Saved repository snapshot. These results may be stale; live API is not configured.";
+    else if (unhealthy) note.textContent = "Live API connected; the latest collection had source failures. Previously collected jobs remain available.";
+    else if (source.statusInfo?.stale) note.textContent = "Live API connected, but its last collection is stale or unknown.";
+    $("export").hidden = typeof source.allMatches !== "function";
+  }
+
   function renderBody(body) {
+    sourceNote();
     lastBody = body;
     const m = body.meta;
     renderResults(doc, $("jobs"), body.results, now());
@@ -85,24 +97,37 @@ export function start({ doc = document, win = window, source, now = () => new Da
     $("page-label").textContent = `Page ${fmt(m.page)} of ${fmt(pages)}`;
     $("prev").disabled = m.page <= 1;
     $("next").disabled = m.page >= pages;
-    if (m.generated_at) {
-      $("updated").textContent = "Updated " + new Date(m.generated_at).toLocaleString(undefined,
+    const updatedAt = source.kind === "static" ? (source.generatedAt || m.generated_at) : source.statusInfo?.data_updated_at;
+    if (updatedAt) {
+      $("updated").textContent = (source.kind === "static" ? "Snapshot " : "Data updated ") + new Date(updatedAt).toLocaleString(undefined,
         { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
     }
-    if (source.counts) $("summary").textContent = `${fmt(source.counts.open)} open jobs · ${fmt(source.counts.companies)} companies`;
+    if (!updatedAt) $("updated").textContent = source.kind === "server" ? "Live API · collection time unavailable" : "Snapshot date unavailable";
+    if (source.kind === "server") $("summary").textContent = `${fmt(m.total)} matching jobs · Live API`;
+    if (source.counts && source.kind === "static") $("summary").textContent = `${fmt(source.counts.open)} open jobs · ${fmt(source.counts.companies)} companies`;
   }
 
-  function run() {
+  function run({ background = false } = {}) {
     const my = ++seq;
     if (controller) controller.abort();
     controller = typeof AbortController === "function" ? new AbortController() : null;
     $("jobs").setAttribute("aria-busy", "true");
     idle = Promise.resolve().then(() => source.search(state, controller && controller.signal)).then((body) => {
       if (my !== seq) return;
+      const pages = Math.max(1, body.meta.pages);
+      if (state.page > pages) {
+        state = update(state, { page: pages }); writeUrl(false); syncControls();
+        return run({ background });
+      }
       renderBody(body);
     }, (err) => {
       if (my !== seq || (err && err.name === "AbortError")) return;
       const detail = err && err.details && err.details.length ? ` (${err.details.join("; ")})` : "";
+      if (lastBody && background) {
+        $("source-note").hidden = false;
+        $("source-note").textContent = "Refresh failed. Keeping previously loaded results; they may be stale.";
+        return;
+      }
       renderMessage(doc, $("jobs"), `Jobs could not be loaded${detail}.`, () => run());
       $("result-count").textContent = "Could not load jobs";
     }).finally(() => {
@@ -232,8 +257,36 @@ export function start({ doc = document, win = window, source, now = () => new Da
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
 
+  // Poll metadata only; request job rows when the revision changes or recovering
+  // from a snapshot. Hidden tabs do no background work.
+  let polling = false, disposed = false, revision = null;
+  async function checkFreshness() {
+    if (disposed || polling || doc.hidden || typeof source.status !== "function") return;
+    polling = true;
+    try {
+      const status = await source.status(AbortSignal.timeout(8000));
+      if (disposed) return;
+      const seenRevision = lastBody?.meta?.data_revision ?? revision;
+      const changed = seenRevision !== null && seenRevision !== status.revision;
+      revision = status.revision;
+      sourceNote();
+      if (changed || source.kind === "static") await run({ background: true });
+      else if (lastBody) renderBody(lastBody);
+    } catch { /* Failed status requests must not discard visible jobs. */ }
+    finally { polling = false; }
+  }
+  const refreshButton = $("refresh-jobs");
+  refreshButton?.addEventListener("click", async () => {
+    await checkFreshness(); await run({ background: true });
+  });
+  const visible = () => { if (!doc.hidden) checkFreshness(); };
+  doc.addEventListener("visibilitychange", visible);
+  const refreshTimer = typeof source.status === "function" ? win.setInterval(checkFreshness, 60000) : null;
   writeUrl(false); // canonical form (also rewrites links shared before the CS filters)
   syncControls();
-  run();
-  return { getState: () => state, whenIdle: () => idle, rerun: run };
+  run().then(checkFreshness);
+  return { getState: () => state, whenIdle: () => idle, rerun: run, checkFreshness,
+    dispose() { disposed = true; controller?.abort(); clearTimeout(timer);
+      if (refreshTimer !== null) win.clearInterval(refreshTimer);
+      doc.removeEventListener("visibilitychange", visible); } };
 }

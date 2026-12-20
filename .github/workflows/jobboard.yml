@@ -1,111 +1,59 @@
-name: Job board
-
+name: Deploy jobboard
 on:
   push:
     branches: [main]
     paths:
-      - "web/**"
-      - ".github/workflows/jobboard.yml"
-  schedule:
-    - cron: "23 3,9,15,21 * * *"   # ingest every 6 hours; the 03:23 UTC run also does the expiry check
-  workflow_dispatch:
-    inputs:
-      refresh:
-        description: "Also run the expiry check now"
-        type: boolean
-        default: false
-
+      - 'web/**'
+      - '.github/workflows/jobboard.yml'
+  workflow_dispatch: {}
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
-  group: jobboard
-  cancel-in-progress: false
-
-defaults:
-  run:
-    shell: bash
-
-env:
-  DATABASE_URL: sqlite:///data/jobs.db
-
+  group: jobboard-pages
+  cancel-in-progress: true
 jobs:
-  build:
-    runs-on: ubuntu-slim
-    timeout-minutes: 30  # ubuntu-slim jobs stop at 15 minutes regardless; the ingest budget below fits in that
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: astral-sh/setup-uv@v6
-        with:
-          python-version: "3.12"
-          enable-cache: true
-
-      - name: Install
-        run: uv sync --frozen
-
-      - name: Lint and test
-        run: |
-          uv run ruff check .
-          uv run pytest
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-
-      - name: Frontend tests (jsdom, no browser)
-        run: |
-          npm ci --no-audit --no-fund
-          npm test
-
-      # The SQLite database carries first-seen dates and expiry checks between runs.
-      # The first run starts from an empty database.
-      - name: Restore database
-        uses: actions/cache/restore@v4
-        with:
-          path: data/jobs.db
-          key: jobs-db-${{ github.run_id }}
-          restore-keys: jobs-db-
-
-      - name: Ingest
-        run: uv run python -m ingest.run
-        env:
-          INGEST_BUDGET_SECONDS: "360"  # documented APIs first; Workday boards past 6 min wait for the next run
-
-      - name: Backfill classification and enrichment
-        run: uv run python -m ingest.backfill   # idempotent: only rows never processed or from an older version
-
-      - name: Expiry check
-        run: |
-          if [ "${{ inputs.refresh }}" = "true" ] || [ "$(date -u +%H)" = "03" ] || [ "$(date -u +%H)" = "04" ]; then  # schedules can start late
-            uv run python -m refresh.expiry --limit 800
-          else
-            echo "not the nightly run"
-          fi
-
-      - name: Export
-        run: uv run python -m ingest.export --out public
-
-      - name: Save database
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: data/jobs.db
-          key: jobs-db-${{ github.run_id }}
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: public
-
   deploy:
-    needs: build
     runs-on: ubuntu-slim
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - name: Assemble website without collecting jobs
+        env:
+          API_BASE: ${{ vars.JOBBOARD_API_BASE }}
+        run: |
+          mkdir -p public
+          cp -R web/. public/
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          base = os.environ.get('API_BASE', '').rstrip('/')
+          parts = urlsplit(base)
+          if parts.scheme != 'https' or not parts.hostname or parts.username or parts.password or parts.query or parts.fragment:
+              raise SystemExit('Set JOBBOARD_API_BASE to the public HTTPS jobboard API URL before deploying.')
+          Path('public/config.js').write_text('export const API_BASE = ' + json.dumps(base) + ';\n')
+          PY
+      - name: Restore optional saved snapshot from the currently published site
+        env:
+          SNAPSHOT_BASE: https://jobsboard.dev
+        run: |
+          mkdir -p public/data
+          # A fallback snapshot is optional; never fetch employers during UI deployment.
+          curl --fail --location --max-time 30 "$SNAPSHOT_BASE/data/jobs.json" -o public/data/jobs.json || rm -f public/data/jobs.json
+          curl --fail --location --max-time 30 "$SNAPSHOT_BASE/data/jobs.csv" -o public/data/jobs.csv || rm -f public/data/jobs.csv
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
       - id: deployment
         uses: actions/deploy-pages@v4
