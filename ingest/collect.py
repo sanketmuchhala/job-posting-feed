@@ -5,7 +5,7 @@ import os
 from datetime import UTC, datetime
 
 from db import store
-from ingest import hn, state
+from ingest import hn, lineage, state
 from ingest.backfill import backfill_classify, backfill_enrich
 from ingest.config import load_companies
 from ingest.http import PoliteClient
@@ -25,6 +25,7 @@ def collect(db, client, companies, check_expiry=False, budget_seconds=None):
         if report.boards_ok:
             backfill_classify(db)
             backfill_enrich(db)
+            lineage.run(db)
             if check_expiry:
                 refresh(db, client, limit=800)
             if any(c.ats == hn.ATS for c in companies):

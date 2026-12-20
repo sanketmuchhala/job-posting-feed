@@ -57,7 +57,7 @@ class IngestReport:
 SUSPECT_MIN_ACTIVE = 20
 SUSPECT_RATIO = 0.2
 CONFIRM_RUNS = 3
-HELD = ("empty", "suspect_drop")
+HELD = ("empty", "suspect_drop", "empty_confirmed", "suspect_drop_confirmed")
 
 
 def close_guard(active_before: int, seen: int) -> str | None:
@@ -72,13 +72,16 @@ SLOW_SOURCES = ("workday",)  # many requests per board and rate-limited: run las
 
 
 def run_order(db: store.DB, companies: list[Company]) -> list[Company]:
-    """Documented-API boards first, in config order; then slow sources, least recently fetched first, so a
-    time budget that cuts a run short reaches different boards next time instead of starving the same ones."""
-    fast = [c for c in companies if c.ats not in SLOW_SOURCES]
-    slow = [c for c in companies if c.ats in SLOW_SOURCES]
+    """Documented-API boards first (tier A before tier B), then slow sources; within each group the least
+    recently fetched board goes first, so a time budget that cuts a run short reaches different boards next
+    time instead of starving the same ones."""
     last = {(a, s): r for a, s, r in db.query(
-        "SELECT ats, company_slug, MAX(run_at) FROM ingest_log WHERE outcome = 'ok' GROUP BY ats, company_slug")}
-    return fast + sorted(slow, key=lambda c: last.get((c.ats, c.slug)) or "")
+        "SELECT ats, company_slug, MAX(run_at) FROM ingest_log WHERE outcome IN ('ok', 'not_modified') "
+        "GROUP BY ats, company_slug")}
+    stale = lambda c: last.get((c.ats, c.slug)) or ""  # noqa: E731
+    fast = sorted((c for c in companies if c.ats not in SLOW_SOURCES), key=lambda c: (c.tier != "A", stale(c)))
+    slow = sorted((c for c in companies if c.ats in SLOW_SOURCES), key=stale)
+    return fast + slow
 
 
 def ingest(db: store.DB, client: PoliteClient, companies: list[Company],
@@ -140,6 +143,7 @@ def ingest(db: store.DB, client: PoliteClient, companies: list[Company],
             "SELECT COUNT(DISTINCT j.id) FROM jobs j JOIN job_postings p ON p.job_id = j.id "
             "WHERE j.status = 'active' AND p.ats = ? AND p.company_slug = ?", (company.ats, company.slug))
         guard = close_guard(active_before, len(raw))
+        confirmed = None
         if guard:
             recent = [o for (o,) in db.query(
                 "SELECT outcome FROM ingest_log WHERE ats = ? AND company_slug = ? ORDER BY run_at DESC LIMIT ?",
@@ -147,14 +151,15 @@ def ingest(db: store.DB, client: PoliteClient, companies: list[Company],
             if len(recent) == CONFIRM_RUNS - 1 and all(o in HELD for o in recent):
                 log.warning("%s/%s %s confirmed on %d consecutive runs; closing its missing jobs",
                             company.ats, company.slug, guard, CONFIRM_RUNS)
-                guard = None
+                confirmed, guard = f"{guard}_confirmed", None
         if guard:
             report.held_open.append(f"{company.ats}/{company.slug}")
             log.warning("%s/%s %s: %d jobs now vs %d active; not closing any of its jobs this run",
                         company.ats, company.slug, guard, len(raw), active_before)
         else:
             ok.add((company.ats, company.slug))
-        store.log_ingest(db, run_at, company.ats, company.slug, guard or "ok", seen=len(raw), quarantined=bad)
+        store.log_ingest(db, run_at, company.ats, company.slug, guard or confirmed or "ok", seen=len(raw),
+                         quarantined=bad)
         log.info("%s/%s: %d jobs, %d quarantined", company.ats, company.slug, len(raw), bad)
     counts = store.upsert_groups(db, dedupe(jobs), run_at)
     store.save_validators(db, client.validators, run_at)

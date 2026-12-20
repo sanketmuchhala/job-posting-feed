@@ -274,9 +274,13 @@ def _update(db: DB, jid: str, job: Job, now: str) -> None:
         # its publish date (Greenhouse then falls back to updated_at) must not make an old job look new.
         if posted_at and (not job.posted_at or job.posted_at > posted_at):
             db.execute("UPDATE jobs SET posted_at = ? WHERE id = ?", (posted_at, jid))
-    db.execute("UPDATE jobs SET last_seen_at = ?, status = 'active' WHERE id = ?", (now, jid))
     if status != "active":
+        ((closed_at,),) = db.query("SELECT status_changed_at FROM jobs WHERE id = ?", (jid,))
+        if closed_at:
+            db.execute("INSERT INTO job_reopens (job_id, closed_at, reopened_at) VALUES (?, ?, ?)",
+                       (jid, closed_at, now))
         db.execute("UPDATE jobs SET status_changed_at = ? WHERE id = ?", (now, jid))
+    db.execute("UPDATE jobs SET last_seen_at = ?, status = 'active', missed_polls = 0 WHERE id = ?", (now, jid))
 
 
 def quarantine(db: DB, ats: str, company_slug: str, raw: dict, reason: str, now: str) -> None:
@@ -297,22 +301,31 @@ def quarantine(db: DB, ats: str, company_slug: str, raw: dict, reason: str, now:
     )
 
 
+CLOSE_AFTER_MISSES = 2  # consecutive clean fetches of all of a job's boards without it
+
+
 def close_missing(db: DB, boards: set[tuple[str, str]], run_started: str, now: str) -> int:
-    """A job whose every posting sits on a board fetched successfully this run, none of them seen
-    this run, was taken down by the employer: mark it closed (it leaves the feed)."""
+    """A job whose every posting sits on a board fetched successfully this run, none of them seen this run,
+    has missed a poll. After CLOSE_AFTER_MISSES consecutive misses it was taken down by the employer: mark it
+    closed (it leaves the feed). One clean miss alone never closes a job."""
     if not boards:
         return 0
     rows = db.query(
-        "SELECT j.id FROM jobs j WHERE j.status = 'active' AND NOT EXISTS ("
+        "SELECT j.id, j.missed_polls FROM jobs j WHERE j.status = 'active' AND NOT EXISTS ("
         "SELECT 1 FROM job_postings p WHERE p.job_id = j.id AND p.last_seen_at >= ?)",
         (run_started,),
     )
     closed = 0
-    for (jid,) in rows:
+    for jid, missed in rows:
         on = set(db.query("SELECT ats, company_slug FROM job_postings WHERE job_id = ?", (jid,)))
-        if on and on <= boards:
-            db.execute("UPDATE jobs SET status = 'closed', status_changed_at = ? WHERE id = ?", (now, jid))
+        if not on or not on <= boards:
+            continue
+        if missed + 1 >= CLOSE_AFTER_MISSES:
+            db.execute("UPDATE jobs SET status = 'closed', status_changed_at = ?, missed_polls = ? WHERE id = ?",
+                       (now, missed + 1, jid))
             closed += 1
+        else:
+            db.execute("UPDATE jobs SET missed_polls = ? WHERE id = ?", (missed + 1, jid))
     db.commit()
     return closed
 
@@ -320,7 +333,7 @@ def close_missing(db: DB, boards: set[tuple[str, str]], run_started: str, now: s
 def touch_board(db: DB, ats: str, company_slug: str, now: str) -> None:
     """A board answered 304: mark every posting on it (and its active jobs) as seen now."""
     db.execute("UPDATE job_postings SET last_seen_at = ? WHERE ats = ? AND company_slug = ?", (now, ats, company_slug))
-    db.execute("UPDATE jobs SET last_seen_at = ? WHERE status = 'active' AND id IN "
+    db.execute("UPDATE jobs SET last_seen_at = ?, missed_polls = 0 WHERE status = 'active' AND id IN "
                "(SELECT job_id FROM job_postings WHERE ats = ? AND company_slug = ?)", (now, ats, company_slug))
 
 

@@ -180,8 +180,8 @@ def test_board_that_stays_empty_closes_after_confirmation(db):
     routes = ats_routes()
     routes["boards-api.greenhouse.io/v1/boards/acme/jobs"] = {"jobs": []}
     closed = [ingest(db, FakeWeb(routes).client(), companies, now=lambda h=h: NOW + timedelta(hours=h)).closed
-              for h in (6, 12, 18)]
-    assert closed[:2] == [0, 0] and closed[2] > 0
+              for h in (6, 12, 18, 24)]
+    assert closed[:3] == [0, 0, 0] and closed[3] > 0  # confirmed on run 3 (first miss), closed on run 4
     assert db.query("SELECT COUNT(*) FROM jobs WHERE status = 'active'") == [(0,)]
 
 

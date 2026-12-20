@@ -7,9 +7,9 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
 | Phase | Milestone | Status | Verification | Commit |
 |---|---|---|---|---|
 | 0 | Audit, PROGRESS, MANUAL_STEPS, architecture plan | done | baseline: pytest 409 passed / 3 skipped; npm 39/39; ruff clean | 352818e |
-| 1.1 | `data/companies.csv` roster + bootstrap/validate | in progress: tooling done, live bootstrap running | pytest 426 passed / 3 skipped; ruff clean; validate: 77 rows, 0 errors | 778f650 |
+| 1.1 | `data/companies.csv` roster + bootstrap/validate | done | bootstrap probed 1,021 candidates: 723 verified and added, 124 needs_review, 174 invalid (not added); roster 800 rows, 160 tier A; validate: 0 errors | 778f650 |
 | 1.2 | Fetchers: ETag cache, Lever HTML guard, Recruitee, Pinpoint, HN | done | pytest 446 passed / 3 skipped; live smoke: HN 108, Recruitee 763, Pinpoint 805 records through the gate in 7 requests | 851a4e5 |
-| 1.3 | Lineage, SimHash, repost ledger, staleness, stack/AI-tool tags | pending | | |
+| 1.3 | Lineage, SimHash, repost ledger, staleness, stack/AI-tool tags | done | pytest 515 passed / 3 skipped; `scripts/ingest.py --limit-boards 15 --dry-run`: 15/15 boards, 393 jobs, 18 requests, 0 quarantined | (1.3 commit) |
 | 2.1 | Static artifacts: /v1, Markdown, CLI txt, Atom, badges | pending | | |
 | 2.2 | Workflows: hourly ingest, PR company check, CI | pending | | |
 | 3 | Discovery manifests, LICENSE, AGENTS.md, registry files | pending | | |
@@ -33,3 +33,15 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
   locally: `rsvg-convert` (CI installs `librsvg2-bin`) and `duckdb` (not needed: SQLite + pyarrow).
 - Commands: `uv run ruff check .`, `uv run pytest` (409 passed, 3 skipped: Postgres tests need
   `TEST_POSTGRES_URL`), `npm test` (39 passed).
+
+## Phase 1 log
+
+- 1.1: `scripts/bootstrap_companies.py --target 800 --db <live main db>` probed 1,021 boards from tolara-atlas,
+  state-of-ats-2026, pupila and jobclaw (ingest.verify_companies.verify: HTTP 200, ≥1 job, ≥1 direct URL,
+  ≥1 CS job, Greenhouse name match). Only "verified" boards were added. Tiers: the 160 boards with the most
+  open CS jobs are tier A.
+- 1.2: conditional GET, Lever HTML guard, Recruitee / Pinpoint / HN workers, HN link liveness buckets.
+- 1.3: migration 0008 (lineage_id, lineage_loc, simhash, missed_polls, repost_count_90d, stack_tags,
+  ai_coding_tools, job_reopens, pipeline_meta). Closures need two consecutive clean misses (was one).
+  ENRICH_VERSION 1.3 re-enriches every job once (stack and AI-tool tags). Lineage backfill of the live
+  database: ~3 ms per job, about a minute for 18k jobs, once.

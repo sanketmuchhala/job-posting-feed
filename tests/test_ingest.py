@@ -64,7 +64,10 @@ def test_rerun_is_idempotent_and_closes_removed_jobs(db):
     for hours in (12, 18):
         report = run(db, FakeWeb(routes), now=NOW + timedelta(hours=hours))
         assert report.closed == 0 and report.held_open == ["ashby/acme"]
+    # Confirmed on the 3rd run: that counts as the job's first clean miss. Closing needs two (store.close_missing).
     report = run(db, FakeWeb(routes), now=NOW + timedelta(hours=24))
+    assert report.closed == 0
+    report = run(db, FakeWeb(routes), now=NOW + timedelta(hours=30))
     assert report.closed == 1
     assert db.query("SELECT status FROM jobs WHERE ats = 'ashby'") == [("closed",)]
 

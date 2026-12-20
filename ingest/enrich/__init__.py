@@ -4,12 +4,15 @@ output for the same input can change, so `python -m ingest.backfill` knows what 
 
 from __future__ import annotations
 
+import json
+
 from ingest.enrich.location import parse_locations
 from ingest.enrich.salary import salary
+from ingest.enrich.stack import ai_coding_tools, stack_tags
 from ingest.enrich.visa import visa
 from ingest.enrich.work_mode import work_mode
 
-ENRICH_VERSION = "1.2"  # 1.1: canonical city names; 1.2: "150,000 USD - 190,000 USD" salary form
+ENRICH_VERSION = "1.3"  # 1.1: canonical city names; 1.2: "150,000 USD - 190,000 USD"; 1.3: stack/AI tags
 
 
 def enrich(title: str, location: str, description: str, structured: dict | None) -> dict:
@@ -35,6 +38,8 @@ def enrich(title: str, location: str, description: str, structured: dict | None)
         "salary_source": pay.source if pay else None,
         "visa_sponsorship": v.status,
         "visa_evidence": " | ".join(v.evidence) or None,
+        "stack_tags": json.dumps(stack_tags(title, description)),
+        "ai_coding_tools": json.dumps(ai_coding_tools(title, description)),
         "enrich_version": ENRICH_VERSION,
         "locations": [
             {"position": i, "raw": p.raw[:300], "city": p.city, "region": p.region, "country": p.country,

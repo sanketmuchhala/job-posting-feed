@@ -9,7 +9,7 @@ from ingest.enrich import ENRICH_VERSION, enrich
 
 COLUMNS = ("city", "region", "country", "remote_scope", "work_mode", "work_mode_evidence", "salary_min",
            "salary_max", "salary_currency", "salary_period", "salary_text", "salary_source", "visa_sponsorship",
-           "visa_evidence", "enrich_version")
+           "visa_evidence", "stack_tags", "ai_coding_tools", "enrich_version")
 
 
 def compute(row: tuple) -> dict:

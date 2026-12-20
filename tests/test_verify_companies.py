@@ -117,8 +117,14 @@ def test_reports_and_additions(tmp_path):
     assert vc.add_verified(results, cfg) == []  # idempotent
 
 
-def test_committed_companies_are_all_in_the_verification_report():
-    from ingest.config import load_companies
+def test_committed_companies_were_all_verified():
+    """Every roster board was verified live: in the verification report, or by scripts/bootstrap_companies.py
+    (which adds only boards verify() marks verified and records that in the row's notes)."""
+    from ingest import roster
+    from ingest.config import DEFAULT_PATH, load_companies
     report = json.loads((vc.REPORTS / "company_verification.json").read_text())
     ok = {(r["ats"], r["slug"]) for r in report["results"] if r["status"] == "verified"}
-    assert {(c.ats, c.slug) for c in load_companies()} <= ok
+    assert {(c.ats, c.slug) for c in load_companies(DEFAULT_PATH)} <= ok
+    for row in roster.read(roster.DEFAULT_CSV):
+        c = roster.to_company(row)
+        assert (c.ats, c.slug) in ok or row.notes.startswith(("bootstrap ", "from config/companies.yml")), row
