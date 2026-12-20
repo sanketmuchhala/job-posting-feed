@@ -13,6 +13,7 @@ from api.query import search
 from db import store
 from ingest.dedupe import dedupe
 from ingest.normalize import normalize
+from ingest.url_validator import is_direct
 
 NOW = datetime(2027, 1, 10, 12, 0, tzinfo=UTC)
 
@@ -225,3 +226,73 @@ def test_api_on_postgres(monkeypatch):
     assert body["meta"]["total"] == 3
     assert run(db, "q=machine learning")["results"][-1]["title"] == "Data Scientist"
     db.close()
+
+
+def test_api_never_migrates_and_reports_503_until_migrated(tmp_path):
+    from db.migrate import main as migrate_main
+
+    url = f"sqlite:///{tmp_path / 'fresh.db'}"
+    app = make_app(database_url=url)
+    status, _, body = call(app, "/api/jobs")
+    assert status.startswith("503") and body == {"error": "database not migrated"}
+    probe = store.DB(url)
+    assert probe.query("SELECT name FROM sqlite_master WHERE type = 'table'") == []  # nothing was created
+    probe.close()
+    assert migrate_main(["--database-url", url, "--check"]) == 1
+    assert migrate_main(["--database-url", url]) == 0
+    assert migrate_main(["--database-url", url, "--check"]) == 0
+    assert call(make_app(database_url=url), "/api/jobs")[0].startswith("200")
+
+
+BRIEF_URLS = [  # the example requests from the original brief, verbatim
+    "category=ai&remote=true&posted_within=7d",
+    "category=cybersecurity&posted_within=24h",
+    "category=data&subcategory=data-scientist&seniority=new-grad",
+    "category=software-engineering&country=US&visa_sponsorship=yes",
+    "q=python&work_mode=hybrid&city=New%20York",
+    "salary_min=120000&currency=USD&salary_period=annual",
+]
+
+
+def test_brief_aliases_map_to_canonical_params():
+    p = P.parse(BRIEF_URLS[0])
+    assert p.filters == {"category": ["ai"], "work_mode": ["remote"]} and p.posted_within_hours == 168
+    assert P.parse(BRIEF_URLS[1]).posted_within_hours == 24
+    assert P.parse(BRIEF_URLS[2]).filters["seniority"] == ["entry"]
+    assert P.parse(BRIEF_URLS[3]).filters["visa"] == ["yes"]
+    assert P.parse(BRIEF_URLS[4]).filters["city"] == ["New York"]
+    p = P.parse(BRIEF_URLS[5])
+    assert (p.salary_min, p.salary_currency, p.salary_period) == (120000, "USD", "year")
+    assert P.parse("remote=false").filters["work_mode"] == ["hybrid", "onsite"]
+    with pytest.raises(P.ParamError):
+        P.parse("remote=true&work_mode=hybrid")
+
+
+@pytest.mark.parametrize("qs", BRIEF_URLS)
+def test_brief_example_requests_return_only_matching_jobs(seeded, qs):
+    p = P.parse(qs)
+    body = search(seeded, p, now=NOW)
+    cols = "id, category, subcategory, seniority, work_mode, visa_sponsorship, salary_currency, salary_period, " \
+           "COALESCE(salary_max, salary_min), COALESCE(posted_at, first_seen_at), status, classification_status"
+    for r in body["results"]:
+        (_, cat, sub, level, mode, visa, cur, per, pay, posted, status, cstatus), = seeded.query(
+            f"SELECT {cols} FROM jobs WHERE id = ?", (r["id"],))
+        f = p.filters
+        assert status == "active" and cstatus == "classified" and is_direct(r["apply_url"], r["company_slug"])
+        assert cat in f.get("category", [cat]) and sub in f.get("subcategory", [sub])
+        assert level in f.get("seniority", [level]) and mode in f.get("work_mode", [mode])
+        assert visa in f.get("visa", [visa])
+        if p.posted_within_hours:
+            assert posted >= (NOW - timedelta(hours=p.posted_within_hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        if p.salary_min is not None:
+            assert (cur, per) == (p.salary_currency, p.salary_period) and pay >= p.salary_min
+        for key, col in (("country", "country"), ("city", "city")):
+            if key in f:
+                vals = {v for (v,) in seeded.query(f"SELECT lower({col}) FROM job_locations WHERE job_id = ?",
+                                                     (r["id"],))}
+                assert vals & {v.lower() for v in f[key]}
+
+
+def test_city_filter(seeded):
+    assert titles(run(seeded, "city=new%20york")) == ["Data Scientist"]
+    assert titles(run(seeded, "city=London")) == ["Inference Engineer"]

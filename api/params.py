@@ -11,10 +11,11 @@ Multi-select groups accept repeated keys and/or commas (?work_mode=remote&work_m
   country         ISO 3166-1 alpha-2 codes, e.g. US GB        (multi)
   remote_scope    e.g. US, EMEA, global, unspecified          (multi)
   company         company board slugs, e.g. stripe            (multi)
+  city            city names as parsed from locations, case-insensitive, e.g. New York (multi)
   ats             greenhouse lever ashby                      (multi)
   visa            yes no conditional unknown                  (multi)
   status          classified uncategorized non_cs pending all (default classified: CS roles only)
-  posted_within   days, 1..365
+  posted_within   7, 7d (days) or 24h (hours); 1 hour .. 365 days
   salary_min      number; needs salary_currency and salary_period (currencies are never converted)
   salary_currency ISO 4217 code, e.g. USD
   salary_period   year month week day hour
@@ -23,6 +24,13 @@ Multi-select groups accept repeated keys and/or commas (?work_mode=remote&work_m
                   salary_desc salary_asc (salary sorts need salary_currency and salary_period)
   page            >= 1 (default 1)
   page_size       1..100 (default 25)
+
+Aliases accepted for the spellings used in the original brief (the canonical names above are preferred):
+  remote=true -> work_mode=remote; remote=false -> work_mode=hybrid,onsite
+  visa_sponsorship -> visa; currency -> salary_currency
+  seniority=new-grad|new_grad|entry-level|junior -> entry; internship -> intern
+  salary_period=annual|yearly -> year, hourly -> hour, monthly -> month, weekly -> week, daily -> day
+  work_mode=on-site|on_site -> onsite
 """
 
 from __future__ import annotations
@@ -35,10 +43,19 @@ from ingest.enrich.salary import PERIODS
 from ingest.enrich.seniority import LEVELS
 from ingest.taxonomy import Taxonomy, load
 
-MULTI = ("category", "subcategory", "seniority", "work_mode", "country", "remote_scope", "company", "ats", "visa")
+MULTI = ("category", "subcategory", "seniority", "work_mode", "country", "remote_scope", "company", "ats", "visa",
+         "city")
 SINGLE = ("q", "status", "posted_within", "salary_min", "salary_currency", "salary_period", "has_salary", "sort",
-          "page", "page_size")
-ALLOWED = set(MULTI) | set(SINGLE)
+          "page", "page_size", "remote")
+KEY_ALIASES = {"visa_sponsorship": "visa", "currency": "salary_currency"}
+VALUE_ALIASES = {
+    "seniority": {"new-grad": "entry", "new_grad": "entry", "newgrad": "entry", "entry-level": "entry",
+                  "entry_level": "entry", "junior": "entry", "internship": "intern"},
+    "work_mode": {"on-site": "onsite", "on_site": "onsite"},
+    "salary_period": {"annual": "year", "annually": "year", "yearly": "year", "hourly": "hour", "monthly": "month",
+                      "weekly": "week", "daily": "day"},
+}
+ALLOWED = set(MULTI) | set(SINGLE) | set(KEY_ALIASES)
 SORTS = ("relevance", "newest", "oldest", "company", "salary_desc", "salary_asc")
 STATUSES = ("classified", "uncategorized", "non_cs", "pending", "all")
 WORK_MODES = ("remote", "hybrid", "onsite", "unknown")
@@ -59,7 +76,7 @@ class Params:
     q: str = ""
     filters: dict[str, list[str]] = field(default_factory=dict)
     status: str = "classified"
-    posted_within: int | None = None
+    posted_within_hours: int | None = None
     salary_min: float | None = None
     salary_currency: str | None = None
     salary_period: str | None = None
@@ -93,6 +110,9 @@ def parse(query_string: str, tax: Taxonomy | None = None) -> Params:
         if key not in ALLOWED:
             errors.append(f"unknown parameter {key!r}")
             continue
+        key = KEY_ALIASES.get(key, key)
+        if key in VALUE_ALIASES:
+            value = ",".join(VALUE_ALIASES[key].get(v.strip().lower(), v.strip()) for v in value.split(","))
         if key in MULTI:
             vals = [v.strip() for v in value.split(",") if v.strip()]
             multi.setdefault(key, [])
@@ -123,6 +143,11 @@ def parse(query_string: str, tax: Taxonomy | None = None) -> Params:
                 if not re.fullmatch(r"[a-z0-9][a-z0-9_.-]{0,99}", v):
                     errors.append(f"company {v!r} is not a valid board slug")
                     continue
+            elif key == "city":
+                v = " ".join(v.split())
+                if not re.fullmatch(r"[^\W\d_][\w .'-]{0,59}", v):
+                    errors.append(f"city {v!r} is not valid")
+                    continue
             elif key == "remote_scope":
                 if not re.fullmatch(r"[A-Za-z&]{2,20}", v):
                     errors.append(f"remote_scope {v!r} is not valid")
@@ -146,8 +171,22 @@ def parse(query_string: str, tax: Taxonomy | None = None) -> Params:
             errors.append(f"status must be one of {', '.join(STATUSES)}")
         else:
             p.status = single["status"]
+    if "remote" in single:
+        r = single["remote"].lower()
+        if r not in ("true", "false", "1", "0"):
+            errors.append("remote must be true or false")
+        else:
+            modes = ["remote"] if r in ("true", "1") else ["hybrid", "onsite"]
+            if "work_mode" in filters and set(filters["work_mode"]) != set(modes):
+                errors.append("remote conflicts with work_mode; use one of them")
+            filters["work_mode"] = modes
     if "posted_within" in single:
-        p.posted_within = _int("posted_within", single["posted_within"], 1, 365, errors)
+        m = re.fullmatch(r"(\d{1,4})([dh]?)", single["posted_within"].lower())
+        hours = (int(m.group(1)) * (1 if m.group(2) == "h" else 24)) if m else None
+        if hours is None or not 1 <= hours <= 365 * 24:
+            errors.append("posted_within must be days (7 or 7d) or hours (24h), between 1 hour and 365 days")
+        else:
+            p.posted_within_hours = hours
     if "page" in single:
         p.page = _int("page", single["page"], 1, 100000, errors) or 1
     if "page_size" in single:

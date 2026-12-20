@@ -85,6 +85,16 @@ def migration_files(dialect: str) -> list[tuple[str, Path]]:
     return out
 
 
+def pending_migrations(db: DB) -> list[str]:
+    """Versions not yet applied, without changing anything (safe for a read-only role)."""
+    try:
+        done = {r[0] for r in db.query("SELECT version FROM schema_migrations")}
+    except Exception:  # no schema_migrations table yet
+        db.conn.rollback()
+        done = set()
+    return [v for v, _ in migration_files(db.dialect) if v not in done]
+
+
 def migrate(db: DB) -> list[str]:
     """Apply pending migrations, each in order and recorded in schema_migrations. Migrations are additive."""
     db.execute("CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL)")

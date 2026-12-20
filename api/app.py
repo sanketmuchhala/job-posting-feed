@@ -18,10 +18,16 @@ from collections.abc import Callable, Iterable
 
 from api.params import ParamError, parse
 from api.query import search
-from db.store import DB, DEFAULT_URL, connect
+from db.store import DB, DEFAULT_URL, pending_migrations
 from ingest.taxonomy import load
 
 log = logging.getLogger("api")
+
+
+class SchemaNotReady(RuntimeError):
+    def __init__(self, missing: list[str]):
+        super().__init__(f"{len(missing)} migration(s) pending")
+        self.missing = missing
 PREFIXES = ("/api", "/jobboard/api")
 
 
@@ -48,14 +54,19 @@ def _taxonomy() -> dict:
 
 
 def make_app(database_url: str | None = None, open_db: Callable[[], DB] | None = None):
-    url = database_url or os.environ.get("DATABASE_URL")
-    state = {"migrated": False}
+    url = database_url or os.environ.get("DATABASE_URL") or DEFAULT_URL
+    state = {"schema_ok": False}
 
     def default_open() -> DB:
-        if not state["migrated"]:  # migrate once per process, not on every request
-            connect(url).close()
-            state["migrated"] = True
-        return DB(url or DEFAULT_URL)
+        # The API never migrates (production uses a read-only role): run `python -m db.migrate` first.
+        db = DB(url)
+        if not state["schema_ok"]:
+            missing = pending_migrations(db)
+            if missing:
+                db.close()
+                raise SchemaNotReady(missing)
+            state["schema_ok"] = True
+        return db
 
     opener = open_db or default_open
 
@@ -88,6 +99,9 @@ def make_app(database_url: str | None = None, open_db: Callable[[], DB] | None =
                     db.close()
                 return _json(start_response, "200 OK", {"ok": True, "jobs": n}, cache=0)
             return _json(start_response, "404 Not Found", {"error": "not found"})
+        except SchemaNotReady as e:
+            log.error("database schema is behind (%s); run python -m db.migrate", ", ".join(e.missing))
+            return _json(start_response, "503 Service Unavailable", {"error": "database not migrated"})
         except ParamError as e:
             return _json(start_response, "400 Bad Request", {"error": "invalid parameters", "details": e.errors})
         except Exception:

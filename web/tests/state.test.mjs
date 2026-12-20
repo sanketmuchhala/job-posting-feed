@@ -44,3 +44,12 @@ test("toggling and other changes reset to page 1; paging does not", () => {
   assert.deepEqual(off.filters.category, []);
   assert.equal(activeCount(toggle(s, "visa", "yes")), 2);
 });
+
+test("the API brief's spellings open the same view", () => {
+  assert.equal(toQuery(parseState("?category=ai&remote=true&posted_within=7d")),
+    "category=ai&work_mode=remote&posted_within=7");
+  assert.equal(toQuery(parseState("?category=cybersecurity&posted_within=24h")), "category=cybersecurity&posted_within=1");
+  assert.equal(toQuery(parseState("?seniority=new-grad&visa_sponsorship=yes")), "seniority=entry&visa=yes");
+  assert.equal(toQuery(parseState("?salary_min=120000&currency=USD&salary_period=annual")),
+    "salary_currency=USD&salary_period=year&salary_min=120000");
+});

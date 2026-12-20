@@ -65,11 +65,14 @@ def build_where(db: DB, p: Params, now: datetime, exclude: str | None = None) ->
         marks = ", ".join("?" * len(values))
         if group == "country":
             w.sql.append(f"EXISTS (SELECT 1 FROM job_locations l WHERE l.job_id = j.id AND l.country IN ({marks}))")
+        elif group == "city":
+            marks = ", ".join(["lower(?)"] * len(values))
+            w.sql.append(f"EXISTS (SELECT 1 FROM job_locations l WHERE l.job_id = j.id AND lower(l.city) IN ({marks}))")
         else:
             w.sql.append(f"{COLUMN[group]} IN ({marks})")
         w.args += values
-    if p.posted_within:
-        cutoff = (now - timedelta(days=p.posted_within)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if p.posted_within_hours:
+        cutoff = (now - timedelta(hours=p.posted_within_hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
         w.sql.append(f"{POSTED} >= ?")
         w.args.append(cutoff)
     if p.salary_currency:

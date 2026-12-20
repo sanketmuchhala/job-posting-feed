@@ -48,8 +48,37 @@ function legacy(p, s) {
   if (!p.has("posted_within") && /^\d+$/.test(p.get("posted") || "")) s.posted_within = Number(p.get("posted"));
 }
 
+// Spellings from the API brief (see api/params.py), accepted so those links open the same view.
+const KEY_ALIASES = { visa_sponsorship: "visa", currency: "salary_currency" };
+const VALUE_ALIASES = {
+  seniority: { "new-grad": "entry", new_grad: "entry", newgrad: "entry", "entry-level": "entry", junior: "entry",
+    internship: "intern" },
+  work_mode: { "on-site": "onsite", on_site: "onsite" },
+  salary_period: { annual: "year", annually: "year", yearly: "year", hourly: "hour", monthly: "month",
+    weekly: "week", daily: "day" },
+};
+
+function aliases(raw) {
+  const p = new URLSearchParams();
+  for (const [k0, v0] of raw) {
+    const k = KEY_ALIASES[k0] || k0;
+    const map = VALUE_ALIASES[k];
+    const v = map ? v0.split(",").map((x) => map[x.trim().toLowerCase()] || x.trim()).join(",") : v0;
+    if (k === "remote") {
+      if (v === "true" || v === "1") p.append("work_mode", "remote");
+      if (v === "false" || v === "0") p.append("work_mode", "hybrid,onsite");
+    } else if (k === "posted_within") {
+      const m = /^(\d{1,4})([dh]?)$/.exec(v.toLowerCase());
+      if (m) p.set(k, String(m[2] === "h" ? Math.max(1, Math.ceil(Number(m[1]) / 24)) : Number(m[1])));
+    } else {
+      p.append(k, v);
+    }
+  }
+  return p;
+}
+
 export function parseState(search) {
-  const p = new URLSearchParams(search || "");
+  const p = aliases(new URLSearchParams(search || ""));
   const s = emptyState();
   legacy(p, s);
   MULTI.forEach((g) => {
