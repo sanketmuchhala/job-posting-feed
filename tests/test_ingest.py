@@ -59,7 +59,12 @@ def test_rerun_is_idempotent_and_closes_removed_jobs(db):
     assert db.query("SELECT COUNT(*) FROM jobs WHERE status = 'active'")[0][0] == before
     routes = ats_routes()
     routes["api.ashbyhq.com/posting-api/job-board/acme"] = {"jobs": []}
-    report = run(db, FakeWeb(routes), now=NOW + timedelta(hours=12))
+    # An emptied board is held open until it stays empty on 3 consecutive runs (see ingest.run.close_guard);
+    # before that rule this closed on the first empty run.
+    for hours in (12, 18):
+        report = run(db, FakeWeb(routes), now=NOW + timedelta(hours=hours))
+        assert report.closed == 0 and report.held_open == ["ashby/acme"]
+    report = run(db, FakeWeb(routes), now=NOW + timedelta(hours=24))
     assert report.closed == 1
     assert db.query("SELECT status FROM jobs WHERE ats = 'ashby'") == [("closed",)]
 

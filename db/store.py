@@ -250,6 +250,10 @@ def _update(db: DB, jid: str, job: Job, now: str) -> None:
         db.execute(f"UPDATE jobs SET ({_FIELDS}) = ({', '.join(['?'] * _NFIELDS)}) WHERE id = ?", (*_values(job), jid))
         if not job.description and description:  # SmartRecruiters re-runs skip the detail call
             db.execute("UPDATE jobs SET description = ? WHERE id = ?", (description, jid))
+        # posted_at is the original posting time: keep the earliest known value. A board that later drops
+        # its publish date (Greenhouse then falls back to updated_at) must not make an old job look new.
+        if posted_at and (not job.posted_at or job.posted_at > posted_at):
+            db.execute("UPDATE jobs SET posted_at = ? WHERE id = ?", (posted_at, jid))
     db.execute("UPDATE jobs SET last_seen_at = ?, status = 'active' WHERE id = ?", (now, jid))
     if status != "active":
         db.execute("UPDATE jobs SET status_changed_at = ? WHERE id = ?", (now, jid))

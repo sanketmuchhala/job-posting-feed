@@ -8,7 +8,9 @@ Accepted:
 
 Rejected (the record is quarantined, never stored as a job): aggregators and job sites,
 redirectors, link shorteners, tracking hosts, non-https links, credentials in the URL,
-IP-address hosts, and ATS pages that belong to a different company.
+IP-address hosts, ATS pages that belong to a different company, lookalike hosts that embed a
+known ATS/aggregator domain in front of another domain (boards.greenhouse.io.example.com), and
+URLs whose query carries another absolute URL (example.com/redirect?url=https://...).
 """
 
 from __future__ import annotations
@@ -52,6 +54,11 @@ TRACKING_PARAMS = {"ref", "source", "src", "gh_src", "lever-source", "lever-orig
                    "mc_cid", "mc_eid", "oga"}
 
 
+# Domains that must only ever appear as the registrable end of a host; seeing one earlier in a host
+# (boards.greenhouse.io.example.com, indeed.com-jobs.example) means a lookalike.
+BRAND_DOMAINS = {"greenhouse.io", "lever.co", "ashbyhq.com", "smartrecruiters.com"} | AGGREGATORS | SHORTENERS
+
+
 class UrlRejected(ValueError):
     pass
 
@@ -66,6 +73,25 @@ def _is_ip(host: str) -> bool:
     except ValueError:
         return False
     return True
+
+
+def _lookalike(host: str) -> str | None:
+    for d in BRAND_DOMAINS:
+        if host == d or host.endswith("." + d):
+            continue
+        h = "." + host
+        if f".{d}." in h or f".{d}-" in h:
+            return d
+    return None
+
+
+def _embedded_url(query: str) -> str | None:
+    """Return a query value that is itself an absolute URL (a redirect target), if any."""
+    for _, value in parse_qsl(query, keep_blank_values=True):
+        v = value.strip().lower()
+        if v.startswith(("http://", "https://", "//")) or v.startswith(("http%3a", "https%3a")):
+            return value[:120]
+    return None
 
 
 def clean_url(url: str) -> str:
@@ -92,6 +118,12 @@ def classify_url(url: str, company_slug: str = "") -> UrlKind:
         raise UrlRejected(f"link shortener: {host}")
     if _host_in(host, AGGREGATORS) or host.startswith(AGGREGATOR_PREFIXES) or ".adzuna." in host:
         raise UrlRejected(f"aggregator or redirector: {host}")
+    brand = _lookalike(host)
+    if brand:
+        raise UrlRejected(f"lookalike host embeds {brand}: {host}")
+    target = _embedded_url(parts.query)
+    if target:
+        raise UrlRejected(f"redirect target in query: {target}")
     if host in ATS_NON_PAGES:
         raise UrlRejected(f"ATS API or app host, not a job page: {host}")
     if host in ATS_HOSTS:

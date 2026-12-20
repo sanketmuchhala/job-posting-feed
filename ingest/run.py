@@ -42,6 +42,25 @@ class IngestReport:
     closed: int = 0
     skipped: list[str] = field(default_factory=list)
     reasons: dict[str, int] = field(default_factory=dict)
+    held_open: list[str] = field(default_factory=list)  # boards whose jobs were not closed this run
+
+
+# A board that suddenly returns nothing, or a small fraction of what it had, is more likely an employer-side
+# hiccup than a mass takedown. New jobs are still stored, but nothing on that board is closed this run.
+# If the board looks the same on CONFIRM_RUNS consecutive runs (18 h at the 6-hourly cadence), the drop is
+# taken as real and its missing jobs close normally. The nightly expiry check still expires 404/410 links.
+SUSPECT_MIN_ACTIVE = 20
+SUSPECT_RATIO = 0.2
+CONFIRM_RUNS = 3
+HELD = ("empty", "suspect_drop")
+
+
+def close_guard(active_before: int, seen: int) -> str | None:
+    if active_before > 0 and seen == 0:
+        return "empty"
+    if active_before >= SUSPECT_MIN_ACTIVE and seen < active_before * SUSPECT_RATIO:
+        return "suspect_drop"
+    return None
 
 
 def ingest(db: store.DB, client: PoliteClient, companies: list[Company],
@@ -82,8 +101,25 @@ def ingest(db: store.DB, client: PoliteClient, companies: list[Company],
         report.boards_ok += 1
         report.fetched += len(raw)
         report.quarantined += bad
-        ok.add((company.ats, company.slug))
-        store.log_ingest(db, run_at, company.ats, company.slug, "ok", seen=len(raw), quarantined=bad)
+        ((active_before,),) = db.query(
+            "SELECT COUNT(DISTINCT j.id) FROM jobs j JOIN job_postings p ON p.job_id = j.id "
+            "WHERE j.status = 'active' AND p.ats = ? AND p.company_slug = ?", (company.ats, company.slug))
+        guard = close_guard(active_before, len(raw))
+        if guard:
+            recent = [o for (o,) in db.query(
+                "SELECT outcome FROM ingest_log WHERE ats = ? AND company_slug = ? ORDER BY run_at DESC LIMIT ?",
+                (company.ats, company.slug, CONFIRM_RUNS - 1))]
+            if len(recent) == CONFIRM_RUNS - 1 and all(o in HELD for o in recent):
+                log.warning("%s/%s %s confirmed on %d consecutive runs; closing its missing jobs",
+                            company.ats, company.slug, guard, CONFIRM_RUNS)
+                guard = None
+        if guard:
+            report.held_open.append(f"{company.ats}/{company.slug}")
+            log.warning("%s/%s %s: %d jobs now vs %d active; not closing any of its jobs this run",
+                        company.ats, company.slug, guard, len(raw), active_before)
+        else:
+            ok.add((company.ats, company.slug))
+        store.log_ingest(db, run_at, company.ats, company.slug, guard or "ok", seen=len(raw), quarantined=bad)
         log.info("%s/%s: %d jobs, %d quarantined", company.ats, company.slug, len(raw), bad)
     counts = store.upsert_groups(db, dedupe(jobs), run_at)
     report.new, report.updated = counts["new"], counts["updated"]
@@ -110,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
         db.close()
     print(f"boards ok {r.boards_ok}, failed {r.boards_failed}; fetched {r.fetched}, quarantined {r.quarantined} "
           f"{r.reasons or ''}; new {r.new}, updated {r.updated}, closed {r.closed}; "
-          f"skipped {r.skipped or 'none'}; {client.requests} requests")
+          f"held open {r.held_open or 'none'}; skipped {r.skipped or 'none'}; {client.requests} requests")
     return 0 if r.boards_ok or not companies else 1
 
 
