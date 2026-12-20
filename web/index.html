@@ -16,10 +16,10 @@
     <header class="site-header">
       <div class="site-brand">
         <h1 class="site-title">Job board</h1>
-        <p class="site-subtitle">Jobs straight from employers' career sites. Apply links go directly to the company.</p>
       </div>
       <nav class="header-actions" aria-label="Links">
-        <a class="nav-link" href="#import">Import</a>
+        <a class="nav-link" href="./" aria-current="page">Jobs</a>
+        <a class="nav-link" href="import.html">Import</a>
         <a class="nav-link" href="https://github.com/sanketmuchhala/jobboard" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </header>
@@ -58,7 +58,10 @@
         </div>
         <div class="results-head">
           <span id="result-count" class="section-meta">Loading jobs…</span>
-          <button id="export" class="btn btn-quiet" type="button" hidden>Download these results (CSV)</button>
+          <div class="results-actions">
+          <button id="copy-view" class="btn btn-quiet" type="button">Copy view link</button>
+          <button id="export" class="btn btn-quiet" type="button" hidden>Download CSV</button>
+          </div>
         </div>
         <ul class="job-list" id="jobs" aria-live="polite">
           <li class="skeleton-row" aria-hidden="true"><i></i><i></i></li>
@@ -74,24 +77,12 @@
         </nav>
       </section>
 
-      <section class="section" id="import" aria-label="Import this feed">
-        <div class="section-head"><h2 class="section-title">Import this feed</h2><span class="section-meta">live · rebuilt every 6 hours</span></div>
-        <p class="section-description">Pull every open job into a spreadsheet, script or tracker. These addresses never change, and the files behind them update whenever new jobs appear.</p>
-        <ul class="import-list">
-          <li><div><strong>CSV</strong><span>All open jobs with role, job type, location, work model, posting date and the employer's apply link. Opens in Excel, Numbers and Google Sheets (<code>=IMPORTDATA("…")</code>).</span></div>
-            <div class="import-url"><code data-path="data/jobs.csv"></code><button class="btn copy" type="button">Copy</button></div></li>
-          <li><div><strong>JSON</strong><span>The same jobs, compact: a <code>columns</code> list plus one array per job, with a <code>roles</code> lookup table.</span></div>
-            <div class="import-url"><code data-path="data/jobs.json"></code><button class="btn copy" type="button">Copy</button></div></li>
-          <li><div><strong>This view</strong><span>The filters you set are part of the page address. Share it, or download just these results as CSV.</span></div>
-            <div class="import-url"><button id="copy-view" class="btn" type="button">Copy link to this view</button><button id="export-2" class="btn" type="button">Download CSV</button></div></li>
-        </ul>
-      </section>
+
     </main>
 
     <footer class="site-footer">
-      <span id="summary" class="footer-summary"></span>
-      <span>Collected from employers' public Greenhouse, Lever and Ashby job boards. Every Apply link opens the employer's own posting; links to job aggregators, redirectors and shorteners are filtered out. Postings that close or return "not found" are removed.</span>
-      <span class="mono" id="updated"></span>
+      <p class="footer-message">Jobs straight from employers' career sites. Apply links go directly to the company.</p>
+      <div class="footer-meta"><span id="summary"></span><span id="updated"></span></div>
     </footer>
   </div>
   <script src="assets/board.js"></script>

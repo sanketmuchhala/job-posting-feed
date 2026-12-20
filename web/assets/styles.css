@@ -100,17 +100,17 @@ code {
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
 /* ----- page frame ----- */
-.page { max-width: 880px; margin: 0 auto; padding: 40px 24px 48px; animation: page-enter .25s ease-out both; }
+.page { max-width: 940px; margin: 0 auto; padding: 40px 24px 48px; animation: page-enter .25s ease-out both; }
 @keyframes page-enter { from { opacity: 0; } }
 
 .site-header {
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap;
   padding-bottom: 20px; margin-bottom: 32px; border-bottom: 1px solid var(--border);
 }
-.site-brand { display: flex; flex-direction: column; gap: 2px; }
-.site-title { margin: 0; font-size: 15px; font-weight: 500; letter-spacing: -.01em; }
+.site-brand { flex-shrink: 0; }
+.site-title { margin: 0; font-size: 17px; font-weight: 600; text-decoration: none; white-space: nowrap; letter-spacing: -.01em; }
 .site-subtitle { margin: 6px 0 0; font-size: 13px; line-height: 1.55; color: var(--text-muted); }
-.header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; }
+.header-actions { display: flex; align-items: center; flex-wrap: nowrap; gap: 4px 16px; }
 .header-actions .nav-link { font-size: 14px; color: var(--text-secondary); text-decoration: none; }
 .header-actions .nav-link:hover, .header-actions .nav-link[aria-current="page"] { color: var(--text); }
 
@@ -189,8 +189,8 @@ code {
 
 /* ----- job rows ----- */
 .job-list { list-style: none; margin: 0; padding: 0; }
-.job { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 14px 0; border-bottom: 1px solid var(--border); }
-.job-title { font-weight: 500; font-size: 14px; }
+.job { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 20px 0; border-bottom: 1px solid var(--border); }
+.job-title { font-weight: 500; font-size: 15px; line-height: 1.5; }
 .job-title a { text-decoration: none; }
 .job-title a:hover { text-decoration: underline; text-decoration-color: var(--border-strong); }
 .job-sub { color: var(--text-secondary); font-size: 13px; }
@@ -253,3 +253,33 @@ code {
   .job-side { justify-items: start; text-align: left; grid-auto-flow: column; justify-content: start; align-items: center; }
 }
 @media (prefers-reduced-motion: reduce) { .page { animation: none; } }
+
+/* Compact navigation and a separate, quiet import page. */
+.header-actions .nav-link { white-space: nowrap; }
+.header-actions .nav-link[aria-current="page"] { font-weight: 600; }
+.results-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.results-head { gap: 12px; flex-wrap: wrap; padding-top: 18px; }
+.site-footer { display: grid; gap: 12px; line-height: 1.7; }
+.footer-message { margin: 0; max-width: 560px; color: var(--text-secondary); }
+.footer-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 11px; }
+.page-intro { max-width: 600px; margin: 8px 0 28px; }
+.eyebrow { margin: 0 0 8px; font: 11px var(--font-mono); color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; }
+.page-intro h1 { margin: 0 0 10px; font-size: 28px; font-weight: 500; letter-spacing: -.035em; line-height: 1.2; }
+.page-intro > p:last-child { margin: 0; color: var(--text-secondary); }
+.import-page .import-list { border-top: 1px solid var(--border); }
+.import-page .import-list li { grid-template-columns: 1fr; gap: 16px; padding: 24px 0; }
+.import-list h2 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.import-list p { margin: 0; color: var(--text-secondary); font-size: 13px; max-width: 620px; }
+.import-page .import-url { justify-content: flex-start; }
+.feed-url { flex: 1 1 240px; min-width: 0; width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-secondary); font: 12px var(--font-mono); }
+.import-page .btn { min-height: 38px; }
+.import-hint { margin-top: 24px; color: var(--text-muted); font-size: 13px; }
+.copy-status { min-height: 24px; color: var(--text-secondary); font-size: 13px; }
+@media (max-width: 480px) {
+  .header-actions { gap: 10px; }
+  .header-actions .nav-link { font-size: 12px; }
+  .site-title { font-size: 16px; }
+  .results-actions { justify-content: flex-start; }
+  .results-head { align-items: flex-start; }
+  .import-page .feed-url { flex-basis: 100%; }
+}

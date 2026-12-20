@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Import · Job board</title>
+  <meta name="description" content="Open jobs pulled from employers' own public job boards, with Apply links that go straight to the employer. No sign-up, no middlemen.">
+  <script src="assets/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="site-brand">
+        <a class="site-title" href="./">Job board</a>
+      </div>
+      <nav class="header-actions" aria-label="Links">
+        <a class="nav-link" href="./">Jobs</a>
+        <a class="nav-link" href="import.html" aria-current="page">Import</a>
+        <a class="nav-link" href="https://github.com/sanketmuchhala/jobboard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="section import-page" aria-labelledby="import-title">
+        <div class="page-intro">
+          <p class="eyebrow">Take the jobs with you</p>
+          <h1 id="import-title">Import the feed</h1>
+          <p>Use a spreadsheet, script or your own tracker. These links stay the same as the feed updates.</p>
+        </div>
+        <ul class="import-list">
+          <li>
+            <div><h2>CSV</h2><p>Open in Excel, Numbers or Google Sheets. Includes the company, role, location, posting date and direct apply link.</p></div>
+            <div class="import-url"><input class="feed-url" data-path="data/jobs.csv" aria-label="CSV feed URL" readonly><button class="btn copy" type="button" aria-label="Copy CSV feed URL">Copy link</button><a class="btn" data-download="data/jobs.csv" download>Download CSV</a></div>
+          </li>
+          <li>
+            <div><h2>JSON</h2><p>For scripts and trackers. A compact columns list, one array per job, and a roles lookup table.</p></div>
+            <div class="import-url"><input class="feed-url" data-path="data/jobs.json" aria-label="JSON feed URL" readonly><button class="btn copy" type="button" aria-label="Copy JSON feed URL">Copy link</button><a class="btn" data-download="data/jobs.json" download>Download JSON</a></div>
+          </li>
+        </ul>
+        <p class="import-hint">For a filtered CSV, <a href="./">browse jobs</a>, choose your filters and select Download CSV.</p>
+        <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p class="footer-message">Jobs straight from employers' career sites. Apply links go directly to the company.</p>
+      <a href="./">Back to jobs &rarr;</a>
+    </footer>
+  </div>
+  <script src="assets/import.js"></script>
+</body>
+</html>

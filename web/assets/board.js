@@ -179,8 +179,7 @@
   function header(data) {
     var gen = new Date(data.generated_at), pro = JOBS.filter(function (j) { return j.role !== FRONT; }).length;
     $("updated").textContent = "Updated " + gen.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-    $("summary").textContent = fmt(pro) + " open jobs from " + data.counts.companies
-      + " employers' own career sites, sorted by role. Every Apply link goes straight to the employer.";
+    $("summary").textContent = fmt(pro) + " open jobs · " + fmt(data.counts.companies) + " companies";
   }
 
   // ----- export and import -----
@@ -203,14 +202,8 @@
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { window.prompt("Copy this:", text); });
     else window.prompt("Copy this:", text);
   }
-  Array.prototype.forEach.call(document.querySelectorAll(".import-url code[data-path]"), function (code) {
-    var url = new URL(code.getAttribute("data-path"), location.href.split(/[?#]/)[0]).href;
-    code.textContent = url;
-    code.parentNode.querySelector(".copy").addEventListener("click", function () { copy(url, this); });
-  });
   $("copy-view").addEventListener("click", function () { copy(location.href.split("#")[0], this); });
   $("export").addEventListener("click", exportCsv);
-  $("export-2").addEventListener("click", exportCsv);
 
   var timer;
   $("q").addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(apply, 120); });
