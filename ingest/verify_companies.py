@@ -198,12 +198,28 @@ def write_reports(results: list[Result], out: Path, now: str) -> tuple[Path, Pat
 
 
 def add_verified(results: list[Result], path: Path = DEFAULT_PATH) -> list[Result]:
-    """Append verified candidates to companies.yml (text append keeps existing comments). Never removes."""
+    """Append verified candidates to the roster (YAML: text append keeps comments; CSV: new rows). Never removes."""
     current = {(c.ats, c.slug.lower()) for c in _load(path)}
     adds = [r for r in results if r.origin == "candidate" and r.status == "verified"
             and (r.ats, r.slug.lower()) not in current]
     if not adds:
         return []
+    if path.suffix == ".csv":
+        from ingest import roster
+
+        rows = roster.read(path)
+        taken = {r.company_slug for r in rows}
+        for r in adds:
+            row = roster.to_row(Company(r.ats, r.slug, r.name, board=r.board, tier="B",
+                                        sector=roster.sector_for(r.industry)),
+                                notes=f"verified {r.checked_at[:10]}; {r.cs_jobs} CS jobs")
+            base, n = row.company_slug, 2
+            while row.company_slug in taken:
+                row.company_slug, n = f"{base}-{n}", n + 1
+            taken.add(row.company_slug)
+            rows.append(row)
+        roster.write(rows, path)
+        return adds
     text = path.read_text()
     for ats in ("greenhouse", "lever", "ashby", "workday"):
         group = [r for r in adds if r.ats == ats]
