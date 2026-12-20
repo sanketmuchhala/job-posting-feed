@@ -1,0 +1,427 @@
+# HELD-OUT check set 2: 60 titles drawn at random (seed 4242) from the live pool, excluding the proposed
+# benchmark and holdout 1, de-duplicated by title. Labelled by the assistant BEFORE the classifier was run
+# on them and committed before evaluation. Do not tune against it; if it is used to fix misses, mark it
+# used-for-development and draw a new one. Pending owner review.
+status: holdout-assistant-labelled
+taxonomy_version: "1.0"
+titles:
+  - title: "Software Engineer - Driving Behavior"
+    company: "Zoox"
+    ats: lever
+    external_id: "71a2b465-11fb-49fa-b5f8-29757bc6bba6"
+    fetched_at: 2026-12-20T01:32:44Z
+    expected_category: software-engineering
+    expected_subcategory: software-engineer
+  - title: "Principal, LATAM Tax"
+    company: "Airbnb"
+    ats: greenhouse
+    external_id: "8477985"
+    fetched_at: 2026-12-20T01:32:31Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Full Stack Engineer, Enterprise Engineering"
+    company: "Stripe"
+    ats: greenhouse
+    external_id: "8214618"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: software-engineering
+    expected_subcategory: full-stack-engineer
+  - title: "Talent Strategist"
+    company: "Palantir"
+    ats: lever
+    external_id: "484658a9-d6da-4d5f-9ab3-7c9f6ae3cd71"
+    fetched_at: 2026-12-20T01:32:41Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Forward Deployed Software Engineer - US Government"
+    company: "Palantir"
+    ats: lever
+    external_id: "289ad049-7b4e-41e3-8a39-146fbeb6fb64"
+    fetched_at: 2026-12-20T01:32:41Z
+    expected_category: software-engineering
+    expected_subcategory: software-engineer
+  - title: "Senior Account Executive App Dev, APAC"
+    company: "Reddit"
+    ats: greenhouse
+    external_id: "8446490"
+    fetched_at: 2026-12-20T01:32:34Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Senior Strategic Account Executive, Central Eastern Europe"
+    company: "Cloudflare"
+    ats: greenhouse
+    external_id: "8414218"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Sales Specialist - Lakebase"
+    company: "Databricks"
+    ats: greenhouse
+    external_id: "8477547002"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Account Director, Large Enterprise (AMER - East)"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "8c95db0d-982e-43cf-95e4-e30cb09e6c9c"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Agent Post-Training, Computer Use Research"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "34c2ed3f-840f-4a68-9a00-0a0606660abf"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: ai
+    expected_subcategory: ai-researcher
+  - title: "Enterprise Account Executive,  Hunter"
+    company: "Stripe"
+    ats: greenhouse
+    external_id: "8330801"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Software Engineer, Collective Communication"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "340c0c22-8d8f-4232-b17e-f642b64c25c3"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: software-engineering
+    expected_subcategory: software-engineer
+  - title: "Software Engineer - C++"
+    company: "Figma"
+    ats: greenhouse
+    external_id: "5552530004"
+    fetched_at: 2026-12-20T01:32:32Z
+    expected_category: software-engineering
+    expected_subcategory: software-engineer
+  - title: "Senior Account Executive, SMB"
+    company: "Figma"
+    ats: greenhouse
+    external_id: "5565447004"
+    fetched_at: 2026-12-20T01:32:32Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Security Engineer, Agent Security"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "e9bea775-7eb6-438a-ab96-27d5f941e69d"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: cybersecurity
+    expected_subcategory: ai-security-engineer
+  - title: "Staff Machine Learning Engineer"
+    company: "Coinbase"
+    ats: greenhouse
+    external_id: "8267151"
+    fetched_at: 2026-12-20T01:32:31Z
+    expected_category: ai
+    expected_subcategory: machine-learning-engineer
+  - title: "Forward Deployed Engineer, Privy"
+    company: "Stripe"
+    ats: greenhouse
+    external_id: "7230452"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: technical-product
+    expected_subcategory: implementation-engineer
+  - title: "Engineering Manager, Machine Learning"
+    company: "Airbnb"
+    ats: greenhouse
+    external_id: "8393726"
+    fetched_at: 2026-12-20T01:32:31Z
+    expected_category: engineering-leadership
+    expected_subcategory: ai-engineering-manager
+  - title: "Manager, Deployment Lead, Forward Deployed Engineering (FDE) - Singapore"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "1ddf1fcf-a647-4016-92c3-2da4b45d1b15"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: engineering-leadership
+    expected_subcategory: engineering-manager
+  - title: "Tax Senior Principal, New Business Initiatives"
+    company: "Airbnb"
+    ats: greenhouse
+    external_id: "8411290"
+    fetched_at: 2026-12-20T01:32:31Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Manager, Field Engineering - Strategic Digital Native Business"
+    company: "Databricks"
+    ats: greenhouse
+    external_id: "8859577002"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: engineering-leadership
+    expected_subcategory: engineering-manager
+  - title: "Marketing Operations Manager (tvScientific)"
+    company: "Pinterest"
+    ats: greenhouse
+    external_id: "8130614"
+    fetched_at: 2026-12-20T01:32:34Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Staff Software Engineer, Data Platform"
+    company: "Coinbase"
+    ats: greenhouse
+    external_id: "8243697"
+    fetched_at: 2026-12-20T01:32:31Z
+    expected_category: data
+    expected_subcategory: data-platform-engineer
+  - title: "Enterprise Hunter Account Executive, FSI/ DIB"
+    company: "Databricks"
+    ats: greenhouse
+    external_id: "8870726002"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Finance Business Partner, G&A"
+    company: "Cloudflare"
+    ats: greenhouse
+    external_id: "7997341"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Data Center Operations Engineer"
+    company: "Cloudflare"
+    ats: greenhouse
+    external_id: "8369401"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: cloud-devops
+    expected_subcategory: infrastructure-engineer
+  - title: "Senior Engineer, Backend, Bill Pay"
+    company: "Ramp"
+    ats: ashby
+    external_id: "26855617-1697-4fd2-8c33-a5fb11fc4c77"
+    fetched_at: 2026-12-20T01:32:45Z
+    expected_category: software-engineering
+    expected_subcategory: backend-engineer
+  - title: "Senior Staff Engineer, Big Data Infrastructure"
+    company: "Stripe"
+    ats: greenhouse
+    external_id: "8317306"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: data
+    expected_subcategory: data-platform-engineer
+  - title: "Senior Solutions Architect, Cloudflare Developer Platform"
+    company: "Cloudflare"
+    ats: greenhouse
+    external_id: "8485412"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: technical-product
+    expected_subcategory: solutions-architect
+  - title: "Manager II, Engineering \u2013 Conversion Ingestion"
+    company: "Pinterest"
+    ats: greenhouse
+    external_id: "8470797"
+    fetched_at: 2026-12-20T01:32:34Z
+    expected_category: engineering-leadership
+    expected_subcategory: engineering-manager
+  - title: "Account Executive, Large Users Platforms (China Market)"
+    company: "Stripe"
+    ats: greenhouse
+    external_id: "8349777"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Lower Funnel Product Adoption Strategist"
+    company: "Reddit"
+    ats: greenhouse
+    external_id: "8414836"
+    fetched_at: 2026-12-20T01:32:34Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Director, Strategic Partnerships"
+    company: "Databricks"
+    ats: greenhouse
+    external_id: "7795026002"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Applied AI Engineer, Startups (Mandarin-speaking)"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "502fcf97-75b2-4e54-9957-a29cee8eb1ca"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: ai
+    expected_subcategory: applied-ai-engineer
+  - title: "Machine Learning Intern 2027 (Zurich)"
+    company: "Pinterest"
+    ats: greenhouse
+    external_id: "8214757"
+    fetched_at: 2026-12-20T01:32:34Z
+    expected_category: ai
+    expected_subcategory: machine-learning-engineer
+  - title: "Senior Actuarial Analyst"
+    company: "Oscar Health"
+    ats: greenhouse
+    external_id: "8286945"
+    fetched_at: 2026-12-20T01:32:35Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Embedded Software Engineer"
+    company: "Zoox"
+    ats: lever
+    external_id: "ea3fbfaf-588b-434a-9a5a-c61edc731a40"
+    fetched_at: 2026-12-20T01:32:44Z
+    expected_category: software-engineering
+    expected_subcategory: embedded-software-engineer
+  - title: "Senior Digital Modeler, Robot Industrial Design"
+    company: "Zoox"
+    ats: lever
+    external_id: "b2b98b5f-e2c9-47b4-9683-a14c102a83bd"
+    fetched_at: 2026-12-20T01:32:44Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Revenue Strategy & Operations Lead"
+    company: "Reddit"
+    ats: greenhouse
+    external_id: "8498140"
+    fetched_at: 2026-12-20T01:32:34Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Senior Solutions Architect (Australia)"
+    company: "GitLab"
+    ats: greenhouse
+    external_id: "8980289002"
+    fetched_at: 2026-12-20T01:32:34Z
+    expected_category: technical-product
+    expected_subcategory: solutions-architect
+  - title: "Director, Order to Revenue Compliance"
+    company: "Databricks"
+    ats: greenhouse
+    external_id: "8604585002"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Staff Machine Learning Engineer, Content Understanding"
+    company: "Pinterest"
+    ats: greenhouse
+    external_id: "8268923"
+    fetched_at: 2026-12-20T01:32:34Z
+    expected_category: ai
+    expected_subcategory: machine-learning-engineer
+  - title: "Applied AI Architect, Cyber | Korea"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "f9c0b8a4-d62f-417d-9650-9cb36dd18ed2"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: ai
+    expected_subcategory: applied-ai-engineer
+  - title: "Operating Systems Engineer | Consumer Devices"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "efed424b-e025-400f-8ac3-73e962b85751"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: software-engineering
+    expected_subcategory: systems-engineer
+  - title: "Senior Named Account Executive ( Northern VA/DC Metro)"
+    company: "Cloudflare"
+    ats: greenhouse
+    external_id: "8112200"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Software Engineer, Tech Lead, Travel"
+    company: "Ramp"
+    ats: ashby
+    external_id: "3c43dea1-3cd7-45ab-96f1-4054cfa875ff"
+    fetched_at: 2026-12-20T01:32:45Z
+    expected_category: engineering-leadership
+    expected_subcategory: technical-lead
+  - title: "Accounts Receivable Operations Analyst"
+    company: "Robinhood"
+    ats: greenhouse
+    external_id: "8379685"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Hardware Strategic Sourcing Manager, Optics"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "23014bc8-37d4-4fd9-9a77-d95fdd33437f"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Senior Customer Engineer, Named - Seattle"
+    company: "Cloudflare"
+    ats: greenhouse
+    external_id: "8172023"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: technical-product
+    expected_subcategory: customer-engineer
+  - title: "Director, Field Engineering"
+    company: "Databricks"
+    ats: greenhouse
+    external_id: "8397552002"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: engineering-leadership
+    expected_subcategory: director-of-engineering
+  - title: "Deployment Strategist - AMER Industries"
+    company: "Databricks"
+    ats: greenhouse
+    external_id: "8968108002"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Software Engineer, Agentic Discovery"
+    company: "Cloudflare"
+    ats: greenhouse
+    external_id: "8264687"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: software-engineering
+    expected_subcategory: software-engineer
+  - title: "Firmware Engineer, RTOS, Consumer Devices"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "2710d0c7-8f1c-4e1a-bf7a-4000fc5a8d68"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: software-engineering
+    expected_subcategory: firmware-engineer
+  - title: "Senior Talent Acquisition Business Partner - APAC"
+    company: "Cloudflare"
+    ats: greenhouse
+    external_id: "8234073"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Education Lead"
+    company: "Robinhood"
+    ats: greenhouse
+    external_id: "8404475"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Accounting Intern"
+    company: "Coinbase"
+    ats: greenhouse
+    external_id: "8173991"
+    fetched_at: 2026-12-20T01:32:31Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Forward Deployed Software Engineer - Commercial"
+    company: "Palantir"
+    ats: lever
+    external_id: "a20e5085-3a36-497e-bf09-11de7f3cb87e"
+    fetched_at: 2026-12-20T01:32:41Z
+    expected_category: software-engineering
+    expected_subcategory: software-engineer
+  - title: "Partner Development Representative | Accounting"
+    company: "Ramp"
+    ats: ashby
+    external_id: "b55447c0-4adc-42eb-9ca2-f88fd44e0e5b"
+    fetched_at: 2026-12-20T01:32:45Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Internal Communications Lead, EPD"
+    company: "Notion"
+    ats: ashby
+    external_id: "fa8774a1-cf25-4837-913f-a295d1aa93da"
+    fetched_at: 2026-12-20T01:32:46Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Research Program Manager, Data Acquisition"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "71004494-9a55-4ed5-b458-2ff475f0d881"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: null
+    expected_subcategory: null

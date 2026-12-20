@@ -2,7 +2,7 @@
 # proposed benchmark, de-duplicated by title. Labelled by the assistant BEFORE the classifier was run on
 # them, and committed before evaluation. Not tuned against: if the classifier is changed to fix a miss
 # here, this set stops being held out and a new one must be drawn. Pending owner review.
-status: holdout-assistant-labelled
+status: used-for-development  # first blind evaluation at commit 7f61019 scored 36/60 category, 36/60 exact; later classifier changes were informed by its misses, so it is no longer held out
 taxonomy_version: "1.0"
 titles:
   - title: "Sr. Client Partner, Restaurant"
