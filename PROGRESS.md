@@ -19,7 +19,7 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
 | 5 | Frontend: badges, Atom links, WebMCP | done | pytest 553 passed / 3 skipped (13 frontend/WebMCP); npm 47 passed; real-data export renders; visual check in a browser not done (no browser run in this session) | (phase 5 commit) |
 | 6.1 | Weekly stats, 5 SVG charts, OG card | done | tests/test_weekly_stats.py 14 passed; real-data run (14,252 open roles, 171 employers) rendered and checked visually (Quick Look); PNG needs rsvg-convert (CI installs it, not run locally) | 3bdb76c |
 | 6.2 | Weekly receipts workflow, Parquet on `snapshots` branch | done (workflow not yet run) | tests/test_export_snapshot.py 2 passed; real-data snapshot 14,252 rows: jobs.csv.gz 0.8 MB, jobs.parquet 0.9 MB (zstd, read back with pyarrow); workflow YAML parses | (6.2 commit) |
-| 7.1 | SKILL.md + symlinks | pending | | |
+| 7.1 | SKILL.md + symlinks | done | tests/test_skill.py 6 passed (frontmatter, <500 lines, procedure, guardrails, both symlinks, served at the AI-catalog URL by a real build) | (7.1 commit) |
 | 7.2 | Token-cost benchmark | pending | | |
 | 8.1 | README + launch kit | pending | | |
 | 8.2 | Full E2E verification | pending | | |
