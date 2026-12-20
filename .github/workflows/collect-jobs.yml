@@ -20,7 +20,8 @@ jobs:
     timeout-minutes: 15  # ubuntu-slim's hard limit; INGEST_BUDGET_SECONDS keeps a run inside it
     environment: collector
     env:
-      DATABASE_URL: ${{ secrets.COLLECTOR_DATABASE_URL }}
+      POSTGRES_URL: ${{ secrets.COLLECTOR_DATABASE_URL }}
+      DATABASE_URL: sqlite:///data/work.db   # the collector's working copy (see db/copy_to_postgres.py)
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -32,17 +33,25 @@ jobs:
         run: |
           python - <<'PY'
           import os
-          url = os.environ.get('DATABASE_URL', '')
+          url = os.environ.get('POSTGRES_URL', '')
           if not url.startswith(('postgresql://', 'postgres://')):
               raise SystemExit('Configure COLLECTOR_DATABASE_URL with persistent Postgres; SQLite fallback is disabled.')
           PY
+      # Postgres is the source of truth. Collecting straight into it from here costs ~15 round trips per
+      # job over the internet (over an hour), so each run works on a local copy and publishes it back in
+      # one transaction; the API keeps serving the previous data until that commit.
+      - name: Pull Postgres into a local working copy
+        run: mkdir -p data && uv run python -m db.copy_to_postgres --from "$POSTGRES_URL" --to "$DATABASE_URL"
       - name: Collect, classify, and publish freshness
         env:
           CHECK_EXPIRY: ${{ github.event.schedule == '23 3 * * *' || inputs.refresh == true }}
           INGEST_BUDGET_SECONDS: "360"  # documented APIs first; Workday boards past 6 min wait for the next run
         run: |
           if [ "$CHECK_EXPIRY" = "true" ]; then
-            uv run python -m ingest.collect --refresh
+            # expiry takes ~5 min; a 3-min ingest budget keeps the whole run inside 15 min (Workday waits)
+            INGEST_BUDGET_SECONDS=180 uv run python -m ingest.collect --refresh
           else
             uv run python -m ingest.collect
           fi
+      - name: Publish the working copy to Postgres
+        run: uv run python -m db.copy_to_postgres --from "$DATABASE_URL" --to "$POSTGRES_URL" --replace

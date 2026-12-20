@@ -38,7 +38,7 @@ location, work mode, salary and visa signals, and you can filter by any of them.
 | `refresh/expiry.py` | nightly check: re-GET each `apply_url`; 404 or 410 marks the job expired |
 | `config/companies.yml` | the 77 verified boards to ingest (46 Greenhouse, 16 Ashby, 12 Workday, 3 Lever) |
 | `config/company_candidates.yml`, `reports/company_verification.{json,md}` | candidate list and the last live verification report |
-| `.github/workflows/collect-jobs.yml` | every 6 hours: ingest, backfill, nightly expiry into Railway Postgres |
+| `.github/workflows/collect-jobs.yml` | every 6 hours: pull Railway Postgres to a SQLite working copy, ingest, backfill, nightly expiry, publish back in one transaction |
 | `.github/workflows/snapshot.yml` | 30 min after each collection: export the saved snapshot (read-only role), deploy Pages |
 | `.github/workflows/jobboard.yml` | on `web/**` changes: frontend tests, deploy the site (keeps the published snapshot) |
 | `.github/workflows/ci.yml` | every push and PR: ruff, pytest, frontend tests |
