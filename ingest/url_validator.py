@@ -56,7 +56,8 @@ TRACKING_PARAMS = {"ref", "source", "src", "gh_src", "lever-source", "lever-orig
 
 # Domains that must only ever appear as the registrable end of a host; seeing one earlier in a host
 # (boards.greenhouse.io.example.com, indeed.com-jobs.example) means a lookalike.
-BRAND_DOMAINS = {"greenhouse.io", "lever.co", "ashbyhq.com", "smartrecruiters.com"} | AGGREGATORS | SHORTENERS
+BRAND_DOMAINS = ({"greenhouse.io", "lever.co", "ashbyhq.com", "smartrecruiters.com", "myworkdayjobs.com"}
+                 | AGGREGATORS | SHORTENERS)
 
 
 class UrlRejected(ValueError):
@@ -126,6 +127,18 @@ def classify_url(url: str, company_slug: str = "") -> UrlKind:
         raise UrlRejected(f"redirect target in query: {target}")
     if host in ATS_NON_PAGES:
         raise UrlRejected(f"ATS API or app host, not a job page: {host}")
+    if host.endswith(".myworkdayjobs.com"):
+        # {tenant}.{wdN}.myworkdayjobs.com/{site}/job/...: the tenant label must be the company's own.
+        labels = host.split(".")
+        if len(labels) != 4 or not labels[1].startswith("wd"):
+            raise UrlRejected(f"not a Workday career-site host: {host}")
+        if parts.path.startswith("/wday/"):
+            raise UrlRejected(f"Workday API path, not a job page: {url[:200]}")
+        if not parts.path.strip("/"):
+            raise UrlRejected(f"Workday URL without a career site: {url[:200]}")
+        if company_slug and labels[0] != company_slug.lower():
+            raise UrlRejected(f"Workday page belongs to {labels[0]!r}, not {company_slug!r}")
+        return "ats"
     if host in ATS_HOSTS:
         segment = parts.path.strip("/").split("/", 1)[0]
         if not segment:

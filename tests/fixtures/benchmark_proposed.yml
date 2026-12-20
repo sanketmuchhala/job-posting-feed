@@ -1,9 +1,9 @@
 # PROPOSED benchmark: NOT the owner-provided 50-title fixture (that fixture was not found in the repo).
 # 50 real job titles fetched on the date below from public ATS APIs configured in config/companies.yml,
 # with provenance (ats + external_id). Labels were assigned by the assistant BEFORE the classifier was
-# written or evaluated, and committed separately. Pending owner review: do not edit labels to match
+# written or evaluated, and committed separately. The owner approved them temporarily on 2026-12-20. Do not edit labels to match
 # classifier output. expected_category null means the title is not a CS role (expected: non_cs).
-status: proposed-pending-owner-review
+status: owner-approved-temporary  # approved by the owner on 2026-12-20, for now; was proposed-pending-owner-review
 taxonomy_version: "1.0"
 titles:
   - title: "Data Scientist"

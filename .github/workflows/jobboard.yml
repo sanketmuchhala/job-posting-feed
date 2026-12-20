@@ -34,7 +34,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-slim
-    timeout-minutes: 30
+    timeout-minutes: 45  # Workday boards add up to ~130 polite requests each
     steps:
       - uses: actions/checkout@v4
 

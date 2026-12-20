@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from types import ModuleType
 
-from ingest import ashby, greenhouse, lever, smartrecruiters
+from ingest import ashby, greenhouse, lever, smartrecruiters, workday
 
 
 @dataclass(frozen=True)
@@ -29,6 +29,10 @@ SOURCES: dict[str, Source] = {
                     "Public Postings API; hostedUrl is the employer's hosted posting. robots.txt Crawl-delay 1."),
     "ashby": Source("ashby", True, ashby, "https://developers.ashbyhq.com/docs/public-job-posting-api",
                     "Public job posting API; jobUrl is the employer's hosted posting."),
+    # Approved by the owner on 2026-12-20. Not a documented API: the JSON endpoint behind public career sites.
+    "workday": Source("workday", True, workday, "https://{tenant}.{wdN}.myworkdayjobs.com/{site} (no public API docs)",
+                      "Career-site JSON endpoint; robots.txt honoured per tenant; apply URL is the company's own "
+                      "Workday job page."),
     # Disabled: https://api.smartrecruiters.com/robots.txt allows only LinkedInBot ("User-agent: * Disallow: /").
     # The worker stays so it can be switched on if that changes or written permission is obtained.
     "smartrecruiters": Source("smartrecruiters", False, smartrecruiters,

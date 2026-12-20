@@ -19,5 +19,6 @@ def load_companies(path: Path = DEFAULT_PATH) -> list[Company]:
             if isinstance(e, str):
                 e = {"slug": e}
             companies.append(Company(ats=str(ats), slug=str(e["slug"]), name=str(e.get("name") or e["slug"]),
-                                     industry=str(e.get("industry") or ""), max_jobs=int(e.get("max_jobs") or 0)))
+                                     industry=str(e.get("industry") or ""), max_jobs=int(e.get("max_jobs") or 0),
+                                     board=str(e.get("board") or "")))
     return companies

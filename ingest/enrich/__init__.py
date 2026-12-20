@@ -9,7 +9,7 @@ from ingest.enrich.salary import salary
 from ingest.enrich.visa import visa
 from ingest.enrich.work_mode import work_mode
 
-ENRICH_VERSION = "1.1"  # 1.1: canonical city spellings (New York City -> New York)
+ENRICH_VERSION = "1.2"  # 1.1: canonical city names; 1.2: "150,000 USD - 190,000 USD" salary form
 
 
 def enrich(title: str, location: str, description: str, structured: dict | None) -> dict:

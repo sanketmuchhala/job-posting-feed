@@ -52,6 +52,7 @@ greenhouse:
   - {slug: cockroachlabs, name: "Cockroach Labs", industry: "Databases"}
   - {slug: grafanalabs, name: "Grafana Labs", industry: "Observability"}
   - {slug: fivetran, name: "Fivetran", industry: "Data integration"}
+  - {slug: purestorage, name: "Everpure", industry: "Data storage"}
 
 lever:
   - {slug: palantir, name: Palantir, industry: Software and defense}
@@ -73,6 +74,8 @@ ashby:
   - {slug: harvey, name: "Harvey", industry: "Legal AI"}
   - {slug: sierra, name: "Sierra", industry: "AI agents"}
   - {slug: vanta, name: "Vanta", industry: "Security compliance"}
+  - {slug: plaid, name: "Plaid", industry: "Financial APIs"}
+  - {slug: benchling, name: "Benchling", industry: "Biotech software"}
 
 # SmartRecruiters is disabled: api.smartrecruiters.com/robots.txt disallows every agent except LinkedInBot.
 # Kept here for when that changes:
@@ -80,3 +83,17 @@ ashby:
 #   - {slug: BoschGroup, name: Bosch, industry: Manufacturing and engineering, max_jobs: 200}
 #   - {slug: Ubisoft2, name: Ubisoft, industry: Video games, max_jobs: 150}
 #   - {slug: Equinox, name: Equinox, industry: Fitness and hospitality, max_jobs: 100}
+
+workday:
+  - {slug: nvidia, board: wd5/NVIDIAExternalCareerSite, name: "NVIDIA", industry: "Semiconductors and AI"}
+  - {slug: salesforce, board: wd12/External_Career_Site, name: "Salesforce", industry: "Enterprise software"}
+  - {slug: adobe, board: wd5/external_experienced, name: "Adobe", industry: "Creative software"}
+  - {slug: intel, board: wd1/External, name: "Intel", industry: "Semiconductors"}
+  - {slug: workday, board: wd5/Workday, name: "Workday", industry: "Enterprise software"}
+  - {slug: paypal, board: wd1/jobs, name: "PayPal", industry: "Payments"}
+  - {slug: mastercard, board: wd1/CorporateCareers, name: "Mastercard", industry: "Payments"}
+  - {slug: capitalone, board: wd12/Capital_One, name: "Capital One", industry: "Banking and technology"}
+  - {slug: hp, board: wd5/ExternalCareerSite, name: "HP", industry: "Computer hardware"}
+  - {slug: crowdstrike, board: wd5/crowdstrikecareers, name: "CrowdStrike", industry: "Cybersecurity"}
+  - {slug: broadcom, board: wd1/External_Career, name: "Broadcom", industry: "Semiconductors and software"}
+  - {slug: target, board: wd5/targetcareers, name: "Target", industry: "Retail"}

@@ -1,7 +1,8 @@
 # Sources, terms and attribution
 
 Every job on the board comes from a company's own public job board, read through the
-applicant tracking system's documented public API. Job content belongs to the employer that
+applicant tracking system's documented public API, or, for Workday, through the JSON endpoint
+behind the company's public career site (see below). Job content belongs to the employer that
 posted it. The board shows the company name on every listing, and every Apply link opens the
 employer's own posting: its careers site, or its page on the ATS. Nothing is scraped, nothing
 needs sign-in, and no request carries credentials or cookies.
@@ -41,6 +42,19 @@ provider changes its API.
 - Apply link: `jobUrl`, the "URL of the Ashby hosted page for this job" (`jobs.ashbyhq.com/{company}/{id}`).
 - We skip jobs with `isListed: false`. The docs say those "should only be available via direct link".
 - Rate limits and terms: none stated on the docs page.
+
+### Workday career sites (owner-approved 2026-12-20; not a documented API)
+- Endpoints: `POST https://{tenant}.{wdN}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs` (job list)
+  and `GET .../wday/cxs/{tenant}/{site}{externalPath}` (one job). These serve the company's public career
+  site to any visitor. Workday publishes **no documented public job API**. The owner chose to use this
+  endpoint anyway, knowing that, on 2026-12-20.
+- Auth: none. No cookies, sessions or browser automation. robots.txt is checked for every URL, so a
+  company whose robots.txt disallows the endpoint is skipped, never worked around.
+- Load: the same 2 requests/second per host, at most 600 listed jobs and 100 detail requests per company
+  per run.
+- Apply link: the job's page on the company's own career site, `https://{tenant}.{wdN}.myworkdayjobs.com/{site}/job/...`.
+  The gate accepts it only when the host's tenant is that company.
+- If Workday or a company objects, or the endpoint changes, switch the source off in `ingest/sources.py`.
 
 ## Disabled, and why
 

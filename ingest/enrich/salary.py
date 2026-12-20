@@ -116,6 +116,11 @@ _RANGE = re.compile(
     rf"(?:\s*(?P<c3>{_CODE}))?(?P<per>{_PER})?",
     re.I,
 )
+# "187,500 USD – 364,000 USD" (NVIDIA and other Workday sites): the code follows both amounts.
+_RANGE_CODE_AFTER = re.compile(
+    rf"(?<![\d.,])(?P<a1>{_NUM})\s*(?P<u1>[kK]\b)?\s*(?P<c1>{_CODE})\s*(?:-|–|—|to)\s*"
+    rf"(?P<a2>{_NUM})\s*(?P<u2>[kK]\b)?\s*(?P<c3>{_CODE})\b(?P<per>{_PER})?",
+)
 _SINGLE = re.compile(
     rf"(?P<c1>{_CUR})\s?(?P<a1>{_NUM})\s*(?P<u1>[kKmM]\b)?(?:\s*(?P<c3>{_CODE}))?(?P<per>{_PER})",
     re.I,
@@ -169,10 +174,13 @@ def from_text(description: str) -> Salary | None:
     text = description or ""
     if not text:
         return None
-    for rx in (_RANGE, _SINGLE):
+    for rx in (_RANGE, _RANGE_CODE_AFTER, _SINGLE):
         for m in rx.finditer(text):
             s0, s1 = _bounds(text, m.start(), m.end())
             sent = text[s0:s1].strip()
+            head = text[:s0].rstrip()
+            if head.endswith(":"):  # "The expected base salary ranges for this position are:\n187,500 USD – ..."
+                sent = head[max(head.rfind("\n"), head.rfind(". ")) + 1:].strip() + " " + sent
             gd = m.groupdict()
             per = gd.get("per") or gd.get("p1")
             if _rejected(text, m, s0):

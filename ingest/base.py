@@ -16,3 +16,4 @@ class Company:
     name: str
     industry: str = ""
     max_jobs: int = 0  # 0: no cap. SmartRecruiters needs one detail call per new posting.
+    board: str = ""  # Workday only: "{wdN}/{site}", e.g. "wd5/NVIDIAExternalCareerSite" (slug is the tenant)

@@ -95,13 +95,13 @@ class PoliteClient:
 
     # ----- requests -----
     def _send(self, method: str, url: str, host: str, *, params: dict | None = None,
-              accept: str | None = None) -> httpx.Response:
+              accept: str | None = None, json: dict | None = None) -> httpx.Response:
         headers = {"Accept": accept} if accept else None
         for attempt in range(RETRIES + 1):
             self._pace(host)
             self._client.cookies.clear()
             self.requests += 1
-            resp = self._client.request(method, url, params=params, headers=headers)
+            resp = self._client.request(method, url, params=params, headers=headers, json=json)
             self._client.cookies.clear()
             if resp.status_code != 429 and resp.status_code < 500 or attempt == RETRIES:
                 return resp
@@ -114,6 +114,13 @@ class PoliteClient:
         if not self.allowed(url):
             raise RobotsDisallowed(url)
         return self._send("GET", url, urlsplit(url).netloc.lower(), params=params, accept=accept)
+
+
+    def post(self, url: str, *, json: dict) -> httpx.Response:
+        """A read-only JSON query sent as POST (Workday's job search). Same robots.txt and pacing rules."""
+        if not self.allowed(url):
+            raise RobotsDisallowed(url)
+        return self._send("POST", url, urlsplit(url).netloc.lower(), json=json)
 
 
 def _retry_after(resp: httpx.Response) -> float | None:

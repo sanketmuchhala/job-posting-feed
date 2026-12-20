@@ -230,3 +230,15 @@ def test_city_spellings_are_canonical_but_otherwise_kept():
     assert canonical_city("McLean") == "McLean"
     assert canonical_city("New York Metropolitan Area") == "New York Metropolitan Area"
     assert canonical_city(None) is None
+
+
+def test_salary_with_currency_code_after_amounts():
+    from ingest.enrich.salary import from_text
+
+    s = from_text("The expected base salary ranges for this position are:\n"
+                  "187,500 USD – 364,000 USD for Level 4; and 232,500 USD – 442,000 USD for Level 5.")
+    assert (s.min, s.max, s.currency, s.period) == (187500, 364000, "USD", "year")
+    s = from_text("The expected hourly rate for this position is 20 USD – 94 USD.")
+    assert (s.min, s.max, s.currency, s.period) == (20, 94, "USD", "hour")
+    assert from_text("We raised 20 USD – 40 USD in funding.") is None
+    assert from_text("Revenue of 3,000 USD - 5,000 USD per customer.") is None

@@ -139,6 +139,11 @@ def job_id(ats: str, external_id: str) -> str:
 
 
 def known_urls(db: DB, ats: str, company_slug: str) -> dict[str, str]:
+    if ats == "workday":  # known = already has its detail (description); the rest get details in later runs
+        rows = db.query(
+            "SELECT p.external_id, p.apply_url FROM job_postings p JOIN jobs j ON j.id = p.job_id "
+            "WHERE p.ats = ? AND p.company_slug = ? AND COALESCE(j.description, '') <> ''", (ats, company_slug))
+        return dict(rows)
     rows = db.query(
         "SELECT external_id, apply_url FROM job_postings WHERE ats = ? AND company_slug = ?", (ats, company_slug)
     )
@@ -240,8 +245,9 @@ def upsert_groups(db: DB, groups: list[Group], now: str) -> dict[str, int]:
 
 def _update(db: DB, jid: str, job: Job, now: str) -> None:
     """Refresh a stored job. Its apply_url is replaced only by an equally or more direct one."""
-    ((ats, ext, kind, description, posted_at, status),) = db.query(
-        "SELECT ats, external_id, apply_url_kind, description, posted_at, status FROM jobs WHERE id = ?", (jid,)
+    ((ats, ext, kind, description, posted_at, status, old_mode, old_meta),) = db.query(
+        "SELECT ats, external_id, apply_url_kind, description, posted_at, status, work_model, source_meta "
+        "FROM jobs WHERE id = ?", (jid,)
     )
     current = Job(
         external_id=ext,
@@ -258,8 +264,12 @@ def _update(db: DB, jid: str, job: Job, now: str) -> None:
     )
     if (ats, ext) == (job.ats, job.external_id) or preference(job) <= preference(current):
         db.execute(f"UPDATE jobs SET ({_FIELDS}) = ({', '.join(['?'] * _NFIELDS)}) WHERE id = ?", (*_values(job), jid))
-        if not job.description and description:  # SmartRecruiters re-runs skip the detail call
+        if not job.description and description:  # SmartRecruiters/Workday re-runs skip the detail call
             db.execute("UPDATE jobs SET description = ? WHERE id = ?", (description, jid))
+        if not job.work_model and old_mode:
+            db.execute("UPDATE jobs SET work_model = ? WHERE id = ?", (old_mode, jid))
+        if job.structured in ("", "{}") and old_meta and old_meta != "{}":
+            db.execute("UPDATE jobs SET source_meta = ? WHERE id = ?", (old_meta, jid))
         # posted_at is the original posting time: keep the earliest known value. A board that later drops
         # its publish date (Greenhouse then falls back to updated_at) must not make an old job look new.
         if posted_at and (not job.posted_at or job.posted_at > posted_at):

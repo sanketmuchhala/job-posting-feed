@@ -1,15 +1,17 @@
 # jobboard
 
-**https://sanketmuchhala.com/jobboard/**
+**https://jobsboard.dev/**
 
 A computer-science job board where every Apply link goes straight to the employer. Jobs come from
-companies' own public job boards, read through the documented APIs of their applicant tracking
-systems (Greenhouse, Lever, Ashby). There are no aggregators, redirects, tracking links or sign-in
+companies' own public job boards: the documented APIs of Greenhouse, Lever and Ashby, and the
+JSON endpoint behind Workday career sites (not a documented API; owner-approved, see
+[ATTRIBUTION.md](ATTRIBUTION.md)). There are no aggregators, redirects, tracking links or sign-in
 walls in between. Each job is classified into a CS role taxonomy and enriched with seniority,
 location, work mode, salary and visa signals, and you can filter by any of them.
 
 - **Validation gate.** Every `apply_url` must be on the employer's own domain, or on the
-  canonical ATS page for that same company (for example `jobs.lever.co/{company}/...`).
+  canonical ATS page for that same company (for example `jobs.lever.co/{company}/...`, or
+  `{company}.wd5.myworkdayjobs.com/...` on that company's own Workday tenant).
   Aggregators, redirectors, shorteners, lookalike hosts (`boards.greenhouse.io.example.com`),
   URLs carrying a redirect target (`?url=https://...`), non-https links and another company's
   ATS page are quarantined and never published. The API checks every row again before serving it.
@@ -34,7 +36,7 @@ location, work mode, salary and visa signals, and you can filter by any of them.
 | `api/` | read-only WSGI API: `params.py` (validation), `query.py` (search, facets), `app.py`, `server.py` |
 | `web/` | the board: `index.html`, `assets/js/` (ES modules, no build step), `config.js` (`API_BASE`), `tests/` (jsdom) |
 | `refresh/expiry.py` | nightly check: re-GET each `apply_url`; 404 or 410 marks the job expired |
-| `config/companies.yml` | the 62 verified boards to ingest |
+| `config/companies.yml` | the 77 verified boards to ingest (46 Greenhouse, 16 Ashby, 12 Workday, 3 Lever) |
 | `config/company_candidates.yml`, `reports/company_verification.{json,md}` | candidate list and the last live verification report |
 | `.github/workflows/jobboard.yml` | every 6 hours: tests (Python and JS), ingest, backfill, nightly expiry, export, deploy to Pages |
 
@@ -79,10 +81,10 @@ read conservatively ("II" is mid, "III" and above are unknown).
 
 ### Benchmark: please read
 
-The user-provided 50-title fixture was **not available**, so it has not been evaluated (AC-01 is
-unverified). `tests/fixtures/benchmark_proposed.yml` holds 50 real titles pulled from the live
-ATS APIs, with provenance. They were labelled by the assistant and committed **before** the
-classifier existed, and are marked `proposed-pending-owner-review`. The taxonomy was then built
+The originally planned 50-title fixture was not available. `tests/fixtures/benchmark_proposed.yml`
+holds 50 real titles pulled from the live ATS APIs, with provenance. They were labelled by the
+assistant and committed **before** the classifier existed; the owner approved them **temporarily**
+on 2026-12-20 (`owner-approved-temporary`). The taxonomy was then built
 with those titles in view, so the 50/50 score is a regression gate, **not** an accuracy claim.
 
 Blind holdout: `holdout2_titles.yml` has 60 random live titles, labelled blind before
@@ -236,6 +238,9 @@ The suites cover:
 
 ## Adding a company or a source
 
+- **Workday company:** the slug is the tenant and `board` is `{wdN}/{site}` from its career-site URL,
+  e.g. `nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite` gives
+  `{slug: nvidia, board: wd5/NVIDIAExternalCareerSite, name: NVIDIA}`.
 - **Company:** add a candidate to `config/company_candidates.yml` and run
   `uv run python -m ingest.verify_companies --only candidates`. This makes live, polite API calls
   and checks the endpoint, the jobs, parsing, direct URLs, at least one CS job, and board identity.

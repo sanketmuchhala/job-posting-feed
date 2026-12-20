@@ -49,6 +49,7 @@ ENDPOINT_DOCS = {
     "greenhouse": "https://developers.greenhouse.io/job-board.html",
     "lever": "https://github.com/lever/postings-api",
     "ashby": "https://developers.ashbyhq.com/docs/public-job-posting-api",
+    "workday": "career-site JSON endpoint (no public docs; owner-approved 2026-12-20)",
 }
 
 
@@ -71,6 +72,7 @@ class Result:
     sample: dict = field(default_factory=dict)
     reasons: list[str] = field(default_factory=list)
     checked_at: str = ""
+    board: str = ""  # Workday: "{wdN}/{site}"
 
 
 def _compact(text: str) -> str:
@@ -98,7 +100,7 @@ def _identity(client: PoliteClient, company: Company, r: Result) -> None:
 
 
 def verify(client: PoliteClient, company: Company, origin: str, now: str) -> Result:
-    r = Result(company.ats, company.slug, company.name, company.industry, origin, checked_at=now,
+    r = Result(company.ats, company.slug, company.name, company.industry, origin, checked_at=now, board=company.board,
                endpoint=ENDPOINT_DOCS.get(company.ats, ""))
     src = SOURCES.get(company.ats)
     if not src or not src.enabled:
@@ -106,7 +108,8 @@ def verify(client: PoliteClient, company: Company, origin: str, now: str) -> Res
         r.reasons.append(f"source {company.ats} is not enabled")
         return r
     try:
-        raw = src.worker.fetch(client, company)
+        raw = (src.worker.fetch(client, company, detail_cap=3) if company.ats == "workday"
+               else src.worker.fetch(client, company))
         r.http = "ok"
     except BoardNotFound as e:
         r.http, r.status = "not_found", "invalid"
@@ -202,12 +205,13 @@ def add_verified(results: list[Result], path: Path = DEFAULT_PATH) -> list[Resul
     if not adds:
         return []
     text = path.read_text()
-    for ats in ("greenhouse", "lever", "ashby"):
+    for ats in ("greenhouse", "lever", "ashby", "workday"):
         group = [r for r in adds if r.ats == ats]
         if not group:
             continue
         entries = "".join(
-            f"  - {{slug: {r.slug}, name: {json.dumps(r.name)}, industry: {json.dumps(r.industry)}}}\n" for r in group)
+            f"  - {{slug: {r.slug}, " + (f"board: {r.board}, " if r.board else "")
+            + f"name: {json.dumps(r.name)}, industry: {json.dumps(r.industry)}}}\n" for r in group)
         m = re.search(rf"^{ats}:\n((?:  - .*\n|  #.*\n)*)", text, re.M)
         if m:
             text = text[: m.end()] + entries + text[m.end():]
