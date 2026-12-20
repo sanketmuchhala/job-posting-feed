@@ -14,7 +14,7 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
 | 2.2 | Workflows: hourly ingest, PR company check, CI | done | pytest 528 passed / 3 skipped; workflow YAML parses; hourly cron `17 * * * *` (03:17 also runs expiry) | (2.2 commit) |
 | 3 | Discovery manifests, LICENSE, AGENTS.md, registry files | done | pytest 537 passed / 3 skipped; `scripts/validate_manifests.py`: manifests ok (also in CI) | (phase 3 commit) |
 | 4.1 | Worker scaffold, routes, cache | done | vitest 11 passed; `wrangler deploy --dry-run`: 6.07 KiB (2.31 KiB gz), no bindings but ORIGIN | (4.1 commit) |
-| 4.2 | Stateless MCP server, 6 tools | pending | | |
+| 4.2 | Stateless MCP server, 6 tools | done | vitest 32 passed (initialize both versions, rubric, all 6 tools, delta sync, cursor, output-schema conformance); bundle 801 KiB / 129.5 KiB gz | (4.2 commit) |
 | 4.3 | curl mode, Markdown negotiation, Worker tests, Cloudflare docs | pending | | |
 | 5 | Frontend: badges, Atom links, WebMCP | pending | | |
 | 6.1 | Weekly stats, 5 SVG charts, OG card | pending | | |
@@ -41,6 +41,11 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
   ≥1 CS job, Greenhouse name match). Only "verified" boards were added. Tiers: the 160 boards with the most
   open CS jobs are tier A.
 - 1.2: conditional GET, Lever HTML guard, Recruitee / Pinpoint / HN workers, HN link liveness buckets.
+- 4.2: hand-written stateless JSON-RPC over Streamable HTTP (no SDK, no Durable Objects): POST returns
+  application/json, notifications 202, GET/DELETE 405. Zod 4 schemas give inputSchema/outputSchema. The
+  2026-07-28 specifics (Mcp-Method/Mcp-Name headers, ttlMs on tools/list) follow the master prompt; check them
+  against the published spec text when deploying. index-compact gained `h` (hours since first seen) for
+  list_fresh_jobs' hour window: 328,688 B gzipped with all 7,396 roles.
 - fix: the first live run with the 1.3 pipeline (run 50611980855) hit the 15-minute runner limit after fetching:
   re-enriching all ~18k jobs for stack tags plus the first lineage pass. Nothing was stored (failed runs upload
   nothing). Fixes: word-set prefilter in stack_tags (identical output on 1,500 real jobs, 15 → 0.78 ms/job),

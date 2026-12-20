@@ -42,7 +42,7 @@ FEED_ENTRIES = 100
 TOP_COMPANIES = 100
 CLI_ROWS = 40
 COMPACT_FIELDS = ["id", "c", "t", "cat", "wm", "sen", "visa", "min_usd", "max_usd", "d", "r", "tier", "tags",
-                  "ai", "loc", "fs", "url"]
+                  "ai", "loc", "fs", "h", "url"]  # h: whole hours since first seen, at generated_at
 TIER_CODE = {t: i for i, t in enumerate(lineage.TIERS)}
 
 
@@ -72,13 +72,15 @@ def sectors() -> dict[str, str]:
         return {}
 
 
-def compact_row(r: dict, companies: dict[str, int]) -> list:
+def compact_row(r: dict, companies: dict[str, int], now: datetime | None = None) -> list:
     comp = r["compensation"] or {}
     live = r["liveness"]
+    seen = parse_ts(live["first_seen_at"])
+    hours = max(0, int((now - seen).total_seconds() // 3600)) if now and seen else None
     return [r["canonical_id"], companies[r["company_slug"]], r["title"][:120], r["category"], r["work_model"],
             r["seniority"], {True: 1, False: 0}.get(r["visa_sponsorship"]), comp.get("min_usd"), comp.get("max_usd"),
             live["days_open"], live["repost_count_90d"], TIER_CODE[live["staleness_tier"]], r["stack_tags"][:6],
-            r["ai_coding_tools"], (r["location"] or "")[:60], (live["first_seen_at"] or "")[:10], r["apply_url"]]
+            r["ai_coding_tools"], (r["location"] or "")[:60], (live["first_seen_at"] or "")[:10], hours, r["apply_url"]]
 
 
 def build_compact(recs: list[dict], snapshot: str) -> tuple[dict, int]:
@@ -96,7 +98,7 @@ def build_compact(recs: list[dict], snapshot: str) -> tuple[dict, int]:
                 companies.append([r["company_slug"], r["company"]])
         return {"v": 1, "generated_at": snapshot, "fields": COMPACT_FIELDS,
                 "tiers": list(lineage.TIERS), "companies": companies,
-                "jobs": [compact_row(r, names) for r in chosen],
+                "jobs": [compact_row(r, names, parse_ts(snapshot)) for r in chosen],
                 "meta": {"total_active": len(recs), "included": len(chosen), "trimmed": len(recs) - len(chosen),
                          "order": "non-stalled first, then fewest days open",
                          "observational_note": OBSERVATIONAL_NOTE}}

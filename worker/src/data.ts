@@ -34,6 +34,7 @@ export interface Job {
   ai_coding_tools: string[];
   location: string;
   first_seen: string;
+  hours_since_first_seen: number | null;
   apply_url: string;
 }
 
@@ -72,6 +73,7 @@ export function decode(doc: CompactDoc): Index {
       ai_coding_tools: (r[at.ai] as string[]) ?? [],
       location: (r[at.loc] as string) ?? "",
       first_seen: (r[at.fs] as string) ?? "",
+      hours_since_first_seen: at.h === undefined ? null : ((r[at.h] as number) ?? null),
       apply_url: r[at.url] as string,
     };
   });
