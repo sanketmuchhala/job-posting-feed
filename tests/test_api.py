@@ -1,0 +1,227 @@
+"""API tests on a seeded SQLite database with a fixed clock. Jobs here are written for the tests."""
+
+import io
+import json
+import os
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from api import params as P
+from api.app import make_app
+from api.query import search
+from db import store
+from ingest.dedupe import dedupe
+from ingest.normalize import normalize
+
+NOW = datetime(2027, 1, 10, 12, 0, tzinfo=UTC)
+
+
+def iso(days_ago):
+    return (NOW - timedelta(days=days_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+# (ext, title, location, days ago, structured, description)
+SEED = [
+    ("1", "Machine Learning Engineer", "Remote - US", 2, {"workplaceType": "remote"}, "PyTorch. Salary: $180K–$220K."),
+    ("2", "Senior Applied AI Engineer", "Remote (EMEA)", 5, {"workplaceType": "remote"}, ""),
+    ("3", "AI Research Scientist, Alignment", "San Francisco, CA", 3, {"workplaceType": "onsite"}, ""),
+    ("4", "Machine Learning Engineer, Ranking", "Remote - US", 20, {"workplaceType": "remote"}, ""),  # too old
+    ("5", "Backend Engineer", "Remote - US", 1, {"workplaceType": "remote"}, "Python and Go. Salary: $150K–$170K."),
+    ("6", "Data Scientist", "New York, NY", 4, {"workplaceType": "hybrid"}, "Machine learning for ads."),
+    ("7", "Account Executive", "Remote - US", 1, {"workplaceType": "remote"}, "Sell AI products."),
+    ("8", "Inference Engineer", "London, UK", 6, {"workplaceType": "hybrid"}, "Salary: £120,000 - £150,000 per year."),
+    ("9", "Chief of Staff", "Remote - US", 2, {"workplaceType": "remote"}, ""),  # uncategorized
+]
+
+
+def job(ext, title, location, days, structured, description, slug="acme", ats="lever"):
+    return normalize({"external_id": ext, "title": title, "company": slug.title(), "location": location,
+                      "description": description, "apply_url": f"https://jobs.lever.co/{slug}/{ext}",
+                      "posted_at": iso(days), "structured": structured},
+                     ats=ats, company_slug=slug, fetched_at=iso(0))
+
+
+@pytest.fixture
+def seeded(db):
+    jobs = [job(*row) for row in SEED]
+    jobs.append(job("10", "Machine Learning Engineer", "Remote - US", 1, {"workplaceType": "remote"}, "",
+                    slug="globex"))
+    store.upsert_groups(db, dedupe(jobs), iso(0))
+    return db
+
+
+def run(db, qs):
+    return search(db, P.parse(qs), now=NOW)
+
+
+def titles(body):
+    return sorted(r["title"] for r in body["results"])
+
+
+def test_api_ai_remote_7d(seeded):
+    body = run(seeded, "category=ai&work_mode=remote&posted_within=7")
+    assert titles(body) == ["Machine Learning Engineer", "Machine Learning Engineer", "Senior Applied AI Engineer"]
+    assert body["meta"]["total"] == 3
+    for r in body["results"]:
+        assert r["category"] == "ai" and r["work_mode"] == "remote" and r["apply_url"].startswith("https://")
+    wm = {f["value"]: f["count"] for f in body["facets"]["work_mode"]}
+    assert wm == {"remote": 3, "onsite": 1, "hybrid": 1}  # disjunctive: own filter ignored
+    cat = {f["value"]: f["count"] for f in body["facets"]["category"]}
+    assert cat == {"ai": 3, "software-engineering": 1}
+
+
+def test_multi_select_is_or_within_and_across_groups(seeded):
+    body = run(seeded, "work_mode=remote,hybrid&category=data&category=ai&posted_within=7")
+    assert titles(body) == ["Data Scientist", "Inference Engineer", "Machine Learning Engineer",
+                            "Machine Learning Engineer", "Senior Applied AI Engineer"]
+
+
+def test_selected_options_are_kept_with_zero_count(seeded):
+    body = run(seeded, "work_mode=remote&country=JP")
+    jp = [f for f in body["facets"]["country"] if f["value"] == "JP"]
+    assert jp == [{"value": "JP", "count": 0, "selected": True}]
+    assert body["meta"]["total"] == 0
+
+
+def test_status_defaults_to_cs_roles(seeded):
+    assert "Account Executive" not in titles(run(seeded, ""))
+    assert "Chief of Staff" in titles(run(seeded, "status=uncategorized"))
+    assert run(seeded, "status=all")["meta"]["total"] == 10
+
+
+def test_full_text_search_ranks_title_matches_first(seeded):
+    body = run(seeded, "q=machine learning")
+    order = [r["title"] for r in body["results"]]
+    assert order[-1] == "Data Scientist"  # description-only match comes last
+    assert body["meta"]["sort"] == "relevance"
+
+
+@pytest.mark.parametrize("q", ['" OR 1=1 --', "title:secret*", "NEAR(a b)", "'; DROP TABLE jobs; --", "%_\\"])
+def test_search_input_is_inert(seeded, q):
+    from urllib.parse import quote
+    run(seeded, f"q={quote(q)}")  # no error, no injection
+    assert seeded.query("SELECT COUNT(*) FROM jobs")[0][0] == 10
+
+
+def test_salary_filter_and_sort_stay_within_currency(seeded):
+    body = run(seeded, "status=all&salary_currency=USD&salary_period=year&salary_min=160000&sort=salary_desc")
+    assert [r["title"] for r in body["results"]] == ["Machine Learning Engineer", "Backend Engineer"]
+    assert all(r["salary"]["currency"] == "USD" for r in body["results"])
+    gbp = run(seeded, "salary_currency=GBP&salary_period=year")
+    assert titles(gbp) == ["Inference Engineer"]
+
+
+def test_country_filter_uses_every_location(seeded):
+    seeded.execute("INSERT INTO job_locations (job_id, position, raw, country) "
+                   "SELECT id, 9, 'Tokyo, Japan', 'JP' FROM jobs WHERE title = 'Inference Engineer'")
+    seeded.commit()
+    assert titles(run(seeded, "country=JP")) == ["Inference Engineer"]
+
+
+def test_pagination_is_stable(seeded):
+    a = run(seeded, "status=all&page_size=3&page=1")["results"]
+    b = run(seeded, "status=all&page_size=3&page=2")["results"]
+    c = run(seeded, "status=all&page_size=3&page=4")["results"]
+    ids = [r["id"] for r in a + b + c]
+    assert len(ids) == len(set(ids))
+    assert run(seeded, "status=all&page_size=3")["meta"]["pages"] == 4
+
+
+def test_rows_failing_the_url_gate_are_withheld(seeded):
+    seeded.execute("UPDATE jobs SET apply_url = 'https://www.indeed.com/viewjob?jk=1' WHERE title = 'Backend Engineer'")
+    seeded.commit()
+    body = run(seeded, "category=software-engineering")
+    assert body["results"] == [] and body["meta"]["withheld"] == 1
+
+
+def test_inactive_jobs_are_not_served(seeded):
+    seeded.execute("UPDATE jobs SET status = 'expired' WHERE title = 'Backend Engineer'")
+    seeded.commit()
+    assert run(seeded, "category=software-engineering")["meta"]["total"] == 0
+
+
+@pytest.mark.parametrize("qs, message", [
+    ("foo=1", "unknown parameter"),
+    ("page_size=101", "page_size"),
+    ("page=0", "page"),
+    ("sort=salary_desc", "salary sorts need"),
+    ("salary_min=100000", "salary_min needs"),
+    ("sort=relevance", "needs q"),
+    ("country=USA", "2-letter"),
+    ("category=astrology", "not one of the allowed"),
+    ("work_mode=moon", "not one of the allowed"),
+    ("posted_within=999", "posted_within"),
+    ("q=" + "x" * 201, "at most 200"),
+    ("status=x", "status must be"),
+    ("page=1&page=2", "only once"),
+])
+def test_invalid_parameters(qs, message):
+    with pytest.raises(P.ParamError) as e:
+        P.parse(qs)
+    assert any(message in m for m in e.value.errors)
+
+
+def call(app, path, method="GET", qs=""):
+    out = {}
+
+    def start(status, headers):
+        out["status"], out["headers"] = status, dict(headers)
+
+    body = b"".join(app({"REQUEST_METHOD": method, "PATH_INFO": path, "QUERY_STRING": qs,
+                         "wsgi.input": io.BytesIO()}, start))
+    return out["status"], out["headers"], json.loads(body)
+
+
+def test_wsgi_routes_and_headers(seeded):
+    app = make_app(open_db=lambda: _Borrowed(seeded))
+    status, headers, body = call(app, "/api/jobs", qs="category=ai")
+    assert status.startswith("200") and body["meta"]["total"] >= 1
+    assert headers["X-Content-Type-Options"] == "nosniff"
+    assert headers["Access-Control-Allow-Origin"] == "*"
+    assert call(app, "/jobboard/api/jobs", qs="category=ai")[0].startswith("200")
+    assert call(app, "/api/jobs", qs="foo=1")[0].startswith("400")
+    assert call(app, "/api/jobs", method="POST")[0].startswith("405")
+    assert call(app, "/api/nope")[0].startswith("404")
+    assert call(app, "/etc/passwd")[0].startswith("404")
+    assert call(app, "/api/health")[2] == {"ok": True, "jobs": 10}
+    assert len(call(app, "/api/taxonomy")[2]["categories"]) == 10
+
+
+def test_internal_errors_do_not_leak(seeded):
+    def boom():
+        raise RuntimeError("secret connection string")
+    status, _, body = call(make_app(open_db=boom), "/api/jobs")
+    assert status.startswith("500") and body == {"error": "internal error"}
+
+
+class _Borrowed:
+    """Lend the fixture's connection to the app without letting it close it."""
+
+    def __init__(self, db):
+        self._db = db
+
+    def __getattr__(self, name):
+        return getattr(self._db, name)
+
+    def close(self):
+        pass
+
+
+@pytest.mark.skipif(not os.environ.get("TEST_POSTGRES_URL"), reason="set TEST_POSTGRES_URL")
+def test_api_on_postgres(monkeypatch):
+    monkeypatch.undo()
+    db = store.DB(os.environ["TEST_POSTGRES_URL"])
+    for t in ("job_locations", "classification_overrides", "job_postings", "quarantine", "ingest_log", "jobs",
+              "schema_migrations"):
+        db.execute(f"DROP TABLE IF EXISTS {t} CASCADE")
+    db.commit()
+    store.migrate(db)
+    jobs = [job(*row) for row in SEED]
+    jobs.append(job("10", "Machine Learning Engineer", "Remote - US", 1, {"workplaceType": "remote"}, "",
+                    slug="globex"))
+    store.upsert_groups(db, dedupe(jobs), iso(0))
+    body = run(db, "category=ai&work_mode=remote&posted_within=7")
+    assert body["meta"]["total"] == 3
+    assert run(db, "q=machine learning")["results"][-1]["title"] == "Data Scientist"
+    db.close()
