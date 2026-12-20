@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { createServerSource, safeApiBase } from "../assets/js/api.js";
 import { start } from "../assets/js/app.js";
-import { jobRow, salaryText, safeUrl } from "../assets/js/render.js";
+import { jobRow, pagePath, salaryText, safeUrl } from "../assets/js/render.js";
 import { createStaticSource } from "../assets/js/static-source.js";
 import { NOW, makeData } from "./fixture.mjs";
 
@@ -31,6 +31,28 @@ test("hostile titles render as text, never as markup", () => {
   assert.equal(li.querySelector("img"), null);
   assert.equal(li.querySelector("b"), null);
   assert.equal(li.querySelector(".job-title").textContent, "<img src=x onerror=alert(1)>");
+});
+
+test("the title opens the role's own page; Apply still goes to the employer", () => {
+  const doc = new JSDOM("").window.document;
+  const li = jobRow(doc, { title: "T", company: "C", apply_url: "https://jobs.lever.co/a/1",
+    page: "/jobs/acme/backend-engineer-1a2b3c4d/" }, NOW);
+  const title = li.querySelector(".job-title a");
+  assert.equal(title.getAttribute("href"), "/jobs/acme/backend-engineer-1a2b3c4d/");
+  assert.equal(title.getAttribute("target"), null);
+  const apply = li.querySelector("a.apply");
+  assert.equal(apply.getAttribute("href"), "https://jobs.lever.co/a/1");
+  assert.equal(apply.getAttribute("target"), "_blank");
+  const noPage = jobRow(doc, { title: "T", company: "C", apply_url: "https://jobs.lever.co/a/1" }, NOW);
+  assert.equal(noPage.querySelector(".job-title a").getAttribute("href"), "https://jobs.lever.co/a/1");
+});
+
+test("only same-site /jobs/ paths are used as role pages", () => {
+  assert.equal(pagePath("/jobs/acme/backend-engineer-1a2b3c4d/"), "/jobs/acme/backend-engineer-1a2b3c4d/");
+  for (const bad of ["https://evil.example/jobs/a/b/", "//evil.example/jobs/a/b/", "javascript:alert(1)",
+    "/jobs/../x/", "/jobs/a/b", "/other/a/b/", "", null, 5]) {
+    assert.equal(pagePath(bad), null, String(bad));
+  }
 });
 
 test("only https apply links are rendered", () => {

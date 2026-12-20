@@ -130,3 +130,14 @@ def test_markdown_bullets_and_paragraphs():
 def test_slugify():
     assert seo.slugify("Sr. Backend Engineer (Go/Rust) — NYC") == "sr-backend-engineer-go-rust-nyc"
     assert seo.slugify("!!!") == "role"
+
+
+def test_board_data_links_each_role_to_its_page(site):
+    data = json.loads((site / "data/jobs.json").read_text())
+    at = data["columns"].index("page")
+    assert data["columns"][-1] == "page"  # appended: older readers keep their column positions
+    pages = [row[at] for row in data["jobs"] if row[at]]
+    assert len(pages) == len(_recs(site))  # every role in the open-data scope has a page, and the board knows it
+    for path in pages:
+        assert re.fullmatch(r"/jobs/[a-z0-9-]+/[a-z0-9-]+/", path)
+        assert (site / path.lstrip("/") / "index.html").is_file()

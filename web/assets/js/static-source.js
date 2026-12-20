@@ -35,6 +35,7 @@ export function loadJobs(data) {
       classification_status: has("classification") ? r[at.classification] : "pending",
       company_slug: has("company_slug") ? r[at.company_slug] : null,
       repost_count_90d: has("reposts") ? r[at.reposts] || 0 : 0,
+      page: has("page") ? r[at.page] || null : null,
       salary: null,
     };
     if (has("salary_min") && (r[at.salary_min] != null || r[at.salary_max] != null)) {
@@ -125,6 +126,7 @@ function publicRow(j, labels) {
     subcategory: j.subcategory, subcategory_label: labels.subcategory[j.subcategory] || null,
     seniority: j.seniority, salary: j.salary, visa_sponsorship: j.visa_sponsorship, posted_at: j.posted_at,
     first_seen_at: j.first_seen_at, apply_url: j.apply_url, ats: j.ats, repost_count_90d: j.repost_count_90d,
+    page: j.page || null,
     classification: { status: j.classification_status },
   };
 }

@@ -104,11 +104,19 @@ function pill(doc, text, kind) {
   return el(doc, "span", { class: kind ? `pill pill-${kind}` : "pill", text });
 }
 
+// A role's own page on this site: a root-relative /jobs/... path, nothing else.
+export function pagePath(page) {
+  return typeof page === "string" && /^\/jobs\/[a-z0-9-]+\/[a-z0-9-]+\/$/.test(page) ? page : null;
+}
+
 export function jobRow(doc, job, now) {
   const url = safeUrl(job.apply_url);
-  const titleNode = url
-    ? el(doc, "a", { href: url, target: "_blank", rel: "noopener noreferrer", text: job.title })
-    : el(doc, "span", { text: job.title });
+  const page = pagePath(job.page);
+  const titleNode = page
+    ? el(doc, "a", { href: page, text: job.title })
+    : url
+      ? el(doc, "a", { href: url, target: "_blank", rel: "noopener noreferrer", text: job.title })
+      : el(doc, "span", { text: job.title });
   const sub = el(doc, "div", { class: "job-sub" }, job.company || "");
   if (job.location) sub.append(el(doc, "span", { class: "sep", text: "/" }), job.location.replace(/; /g, " · "));
   const tags = [];

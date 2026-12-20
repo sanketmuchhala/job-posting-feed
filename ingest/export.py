@@ -37,7 +37,7 @@ LEGACY_COLUMNS = ["id", "title", "company", "location", "work_model", "posted", 
                   "ats"]
 CS_COLUMNS = ["category", "subcategory", "seniority", "work_mode", "countries", "remote_scope", "salary_min",
               "salary_max", "salary_currency", "salary_period", "visa", "classification", "company_slug", "cities",
-              "reposts"]  # reposts: repost_count_90d (ingest/lineage.py)
+              "reposts", "page"]  # reposts: repost_count_90d (ingest/lineage.py); page: /jobs/... or ""
 COLUMNS = LEGACY_COLUMNS + CS_COLUMNS
 ROLE_INDEX = {rid: i for i, (rid, _) in enumerate(ROLES)}
 CSV_COLUMNS = [
@@ -129,6 +129,7 @@ def board_data(db: store.DB, now: datetime) -> dict:
                 slug,
                 cities.get(jid, []),
                 reposts or 0,
+                "",  # page: filled by export() once the job pages are written
             ]
         )
     tax = load_taxonomy()
@@ -208,13 +209,17 @@ def export(db: store.DB, out: Path, now: datetime | None = None, with_site: bool
         shutil.copytree(WEB, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns("tests"))  # site files only
         (out / ".nojekyll").write_text("")
         origin_trial_tags(out / "index.html")
+    if with_site:
+        from ingest import artifacts
+        pages: dict[int, str] = {}
+        summary = artifacts.build(db, out, now or datetime.now(UTC), job_pages=pages)
+        log.info("artifacts: %s", summary)
+        at = COLUMNS.index("page")
+        for row in data["jobs"]:  # the board links each title to the role's own page when it has one
+            row[at] = pages.get(row[0], "")
     (out / "data").mkdir(parents=True, exist_ok=True)
     (out / "data" / "jobs.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
     (out / "data" / "jobs.csv").write_text(board_csv(data))
-    if with_site:
-        from ingest import artifacts
-        summary = artifacts.build(db, out, now or datetime.now(UTC))
-        log.info("artifacts: %s", summary)
     return len(data["jobs"])
 
 

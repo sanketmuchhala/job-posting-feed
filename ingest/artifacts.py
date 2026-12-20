@@ -333,8 +333,9 @@ def badge(label: str, value: str, color: str = "#2563eb") -> str:
             f'<text x="{lw / 2}" y="14">{label_e}</text><text x="{lw + vw / 2}" y="14">{value_e}</text></g></svg>\n')
 
 
-def build(db, out: Path, now: datetime) -> dict:
-    """Write every artifact under OUT. Returns a summary (sizes and counts)."""
+def build(db, out: Path, now: datetime, job_pages: dict[int, str] | None = None) -> dict:
+    """Write every artifact under OUT. Returns a summary (sizes and counts). If job_pages is given, it is filled
+    with {jobs.id: site path of that role's page}."""
     snapshot = stamp(now)
     active, closed = load_rows(db)
     sector_of = sectors()
@@ -419,6 +420,9 @@ def build(db, out: Path, now: datetime) -> dict:
     from ingest import seo
     from ingest.manifests import sitemap
     pages = seo.build(out, recs, by_cid, descriptions)
+    if job_pages is not None:
+        job_pages.update({by_cid[r["canonical_id"]]["id"]: seo.job_path(r)
+                          for r in recs if r["canonical_id"] in by_cid})
     (out / "sitemap.xml").write_text(sitemap(snapshot[:10], pages["paths"]))
     index = out / "index.html"
     if index.is_file():  # crawlable links to the landing pages from the JavaScript board
