@@ -36,7 +36,8 @@ WEB = Path(__file__).resolve().parent.parent / "web"
 LEGACY_COLUMNS = ["id", "title", "company", "location", "work_model", "posted", "url", "tracks", "first_seen", "role",
                   "ats"]
 CS_COLUMNS = ["category", "subcategory", "seniority", "work_mode", "countries", "remote_scope", "salary_min",
-              "salary_max", "salary_currency", "salary_period", "visa", "classification", "company_slug", "cities"]
+              "salary_max", "salary_currency", "salary_period", "visa", "classification", "company_slug", "cities",
+              "reposts"]  # reposts: repost_count_90d (ingest/lineage.py)
 COLUMNS = LEGACY_COLUMNS + CS_COLUMNS
 ROLE_INDEX = {rid: i for i, (rid, _) in enumerate(ROLES)}
 CSV_COLUMNS = [
@@ -82,7 +83,7 @@ def board_data(db: store.DB, now: datetime) -> dict:
     rows = db.query(
         "SELECT id, title, company, location, work_model, posted_at, apply_url, company_slug, first_seen_at, "
         "ats, category, subcategory, seniority, work_mode, remote_scope, salary_min, salary_max, salary_currency, "
-        "salary_period, visa_sponsorship, classification_status "
+        "salary_period, visa_sponsorship, classification_status, repost_count_90d "
         "FROM jobs WHERE status = 'active' ORDER BY COALESCE(posted_at, first_seen_at) DESC, id"
     )
     countries: dict[str, list[str]] = {}
@@ -97,7 +98,7 @@ def board_data(db: store.DB, now: datetime) -> dict:
             cities[jid].append(city)
     jobs = []
     for (jid, title, company, location, work, posted, url, slug, first, ats, cat, sub, level, mode, scope, smin,
-         smax, cur, period, visa, cstatus) in rows:
+         smax, cur, period, visa, cstatus, reposts) in rows:
         if not is_direct(url, owner_slug(ats, slug)):  # belt and braces: the gate already ran at ingest
             continue
         jobs.append(
@@ -127,6 +128,7 @@ def board_data(db: store.DB, now: datetime) -> dict:
                 cstatus or "pending",
                 slug,
                 cities.get(jid, []),
+                reposts or 0,
             ]
         )
     tax = load_taxonomy()
@@ -180,11 +182,32 @@ def board_csv(data: dict) -> str:
     return buf.getvalue()
 
 
+TOKENS = Path(__file__).resolve().parent.parent / "config" / "webmcp_tokens.json"
+OT_MARKER = "<!-- origin-trial -->"
+
+
+def origin_trial_tags(index: Path, tokens_file: Path = TOKENS) -> int:
+    """Replace the marker in index.html with one origin-trial meta tag per configured token (none: removed)."""
+    if not index.is_file():
+        return 0
+    tokens = []
+    if tokens_file.is_file():
+        listed = json.loads(tokens_file.read_text()).get("tokens", [])
+        tokens = [t for t in listed if isinstance(t, str) and re.fullmatch(r"[A-Za-z0-9+/=]+", t)]
+    tags = "\n  ".join(f'<meta http-equiv="origin-trial" content="{t}">' for t in tokens)
+    html = index.read_text()
+    if not tags:
+        html = html.replace(f"  {OT_MARKER}\n", "")
+    index.write_text(html.replace(OT_MARKER, tags))
+    return len(tokens)
+
+
 def export(db: store.DB, out: Path, now: datetime | None = None, with_site: bool = True) -> int:
     data = board_data(db, now or datetime.now(UTC))
     if with_site:
         shutil.copytree(WEB, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns("tests"))  # site files only
         (out / ".nojekyll").write_text("")
+        origin_trial_tags(out / "index.html")
     (out / "data").mkdir(parents=True, exist_ok=True)
     (out / "data" / "jobs.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
     (out / "data" / "jobs.csv").write_text(board_csv(data))

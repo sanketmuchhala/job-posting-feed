@@ -332,3 +332,19 @@ def test_workday_is_an_allowed_ats_filter():
     from api.params import parse
 
     assert parse("ats=workday").filters["ats"] == ["workday"]
+
+
+def test_hide_stalled_leaves_out_long_open_and_recycled_roles(seeded):
+    seeded.execute("UPDATE jobs SET posted_at = ?, first_seen_at = ? WHERE title = 'Inference Engineer'",
+                   (iso(90), iso(90)))
+    seeded.execute("UPDATE jobs SET repost_count_90d = 3 WHERE title = 'Data Scientist'")
+    seeded.commit()
+    everything = titles(run(seeded, "status=all"))
+    shown = titles(run(seeded, "status=all&hide_stalled=true"))
+    assert "Inference Engineer" in everything and "Data Scientist" in everything
+    assert "Inference Engineer" not in shown and "Data Scientist" not in shown
+    assert set(shown) == set(everything) - {"Inference Engineer", "Data Scientist"}
+    rows = {r["title"]: r for r in run(seeded, "status=all")["results"]}
+    assert rows["Data Scientist"]["repost_count_90d"] == 3
+    with pytest.raises(P.ParamError):
+        P.parse("hide_stalled=maybe")

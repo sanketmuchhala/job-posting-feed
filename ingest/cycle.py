@@ -82,6 +82,13 @@ def run_cycle(gh: GitHubStore, workdir: Path, source: str, refresh: bool = False
         if start_main is None:
             raise RuntimeError("no stored main database in the data release; refusing to start empty")
         main_db, arc_db = work / "main.db", work / "archive.db"
+        mark = time.monotonic()
+
+        def stage(name: str) -> None:
+            nonlocal mark
+            log.info("stage %s: %.1fs", name, time.monotonic() - mark)
+            mark = time.monotonic()
+
         unpack(gh.download(start_main, work / start_main.name), main_db)
         baseline_main = work / "baseline-main.db"
         shutil.copyfile(main_db, baseline_main)
@@ -90,6 +97,7 @@ def run_cycle(gh: GitHubStore, workdir: Path, source: str, refresh: bool = False
             unpack(gh.download(start_arc, work / start_arc.name), arc_db)
             baseline_arc = work / "baseline-archive.db"
             shutil.copyfile(arc_db, baseline_arc)
+        stage("download + unpack")
 
         db = store.connect(f"sqlite:///{main_db}")
         own_client = client is None
@@ -109,7 +117,9 @@ def run_cycle(gh: GitHubStore, workdir: Path, source: str, refresh: bool = False
                    jobs_closed=report.closed)
         if not report.boards_ok:
             return finish("failed", note="no board could be fetched")
+        stage("collect")
         moved = archive(str(main_db), str(arc_db))
+        stage("archive")
         row.update(archived_jobs=moved.moved.get("jobs", 0),
                    active_jobs=_count(main_db, "SELECT COUNT(*) FROM jobs WHERE status = 'active'"))
 
@@ -121,8 +131,10 @@ def run_cycle(gh: GitHubStore, workdir: Path, source: str, refresh: bool = False
         out_main, out_arc = work / f"main-{stamp}.db.xz", work / f"archive-{stamp}.db.xz"
         pack(main_db, out_main, baseline_main)
         pack(arc_db, out_arc, baseline_arc)
+        stage("pack")
         gh.upload(out_main)
         gh.upload(out_arc)
+        stage("upload")
         for prefix, keep in KEEP.items():
             gh.prune(prefix, keep)
         if publish:

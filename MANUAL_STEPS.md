@@ -70,6 +70,15 @@ mcp-publisher publish                            # reads server.json
 - Claude Code: nothing to submit. Users run `/plugin marketplace add sanketmuchhala/jobboard`, then
   `/plugin install jobsboard@jobsboard`.
 
+## 6. WebMCP Origin Trial token (Chrome)
+
+1. Open https://developer.chrome.com/origintrials, sign in, find the WebMCP trial and register origin
+   `https://jobsboard.dev` (no subdomain matching needed).
+2. Paste the token string into `config/webmcp_tokens.json` → `"tokens": ["<token>"]`, commit, push. The next deploy
+   adds `<meta http-equiv="origin-trial">` to the board.
+3. Check: `uv run python scripts/check_origin_trial.py` prints the expiry. The weekly workflow fails 21 days
+   before it, as a reminder to renew.
+
 ## Further steps
 
-Phases 5 and 8 add more steps here (Origin Trial tokens, directory submissions, launch).
+Phase 8 adds directory submissions and launch steps here.

@@ -16,7 +16,7 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
 | 4.1 | Worker scaffold, routes, cache | done | vitest 11 passed; `wrangler deploy --dry-run`: 6.07 KiB (2.31 KiB gz), no bindings but ORIGIN | (4.1 commit) |
 | 4.2 | Stateless MCP server, 6 tools | done | vitest 32 passed (initialize both versions, rubric, all 6 tools, delta sync, cursor, output-schema conformance); bundle 801 KiB / 129.5 KiB gz | (4.2 commit) |
 | 4.3 | curl mode, Markdown negotiation, Worker tests, Cloudflare docs | done | vitest 46 passed; real-data render through the bundled Worker (/ai table, list_fresh_jobs); bundle 809.6 KiB / 132.4 KiB gz | (4.3 commit) |
-| 5 | Frontend: badges, Atom links, WebMCP | pending | | |
+| 5 | Frontend: badges, Atom links, WebMCP | done | pytest 553 passed / 3 skipped (13 frontend/WebMCP); npm 47 passed; real-data export renders; visual check in a browser not done (no browser run in this session) | (phase 5 commit) |
 | 6.1 | Weekly stats, 5 SVG charts, OG card | pending | | |
 | 6.2 | Weekly receipts workflow, Parquet on `data` branch | pending | | |
 | 7.1 | SKILL.md + symlinks | pending | | |
@@ -41,6 +41,11 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
   ≥1 CS job, Greenhouse name match). Only "verified" boards were added. Tiers: the 160 boards with the most
   open CS jobs are tier A.
 - 1.2: conditional GET, Lever HTML guard, Recruitee / Pinpoint / HN workers, HN link liveness buckets.
+- 5: the existing board (filters, slider pager, footer counts) is kept; additions: longevity badge per job
+  (tier.js, same thresholds as ingest/lineage.py), "hide evergreen / recycled" toggle in URL state, static
+  source and the API (`hide_stalled`), agent quick bar, Atom/JSON/llms.txt discovery links, footer links incl.
+  Glama, the search row as a declarative WebMCP form, `assets/webmcp.js` (document.modelContext only), Origin
+  Trial meta tags from config/webmcp_tokens.json (none until the owner registers) and the 21-day expiry guard.
 - 4.2: hand-written stateless JSON-RPC over Streamable HTTP (no SDK, no Durable Objects): POST returns
   application/json, notifications 202, GET/DELETE 405. Zod 4 schemas give inputSchema/outputSchema. The
   2026-07-28 specifics (Mcp-Method/Mcp-Name headers, ttlMs on tools/list) follow the master prompt; check them

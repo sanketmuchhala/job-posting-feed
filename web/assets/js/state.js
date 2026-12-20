@@ -33,7 +33,7 @@ export function emptyState() {
   const filters = {};
   MULTI.forEach((g) => { filters[g] = []; });
   return { q: "", filters, status: "classified", posted_within: null, has_salary: null, salary_currency: null,
-    salary_period: null, salary_min: null, salary_max: null, sort: null, page: 1 };
+    salary_period: null, salary_min: null, salary_max: null, hide_stalled: false, sort: null, page: 1 };
 }
 
 // Links shared before the CS rewrite used type/work/posted/state; translate them so old links keep working.
@@ -98,6 +98,8 @@ export function parseState(search) {
   const hs = p.get("has_salary");
   if (hs === "true" || hs === "1") s.has_salary = true;
   if (hs === "false" || hs === "0") s.has_salary = false;
+  const hst = p.get("hide_stalled");
+  if (hst === "true" || hst === "1") s.hide_stalled = true;
   const cur = (p.get("salary_currency") || "").toUpperCase();
   if (/^[A-Z]{3}$/.test(cur)) s.salary_currency = cur;
   if (PERIODS.includes(p.get("salary_period"))) s.salary_period = p.get("salary_period");
@@ -131,6 +133,7 @@ export function toQuery(s) {
   if (s.status !== "classified") p.set("status", s.status);
   if (s.posted_within) p.set("posted_within", String(s.posted_within));
   if (s.has_salary != null) p.set("has_salary", String(s.has_salary));
+  if (s.hide_stalled) p.set("hide_stalled", "true");
   if (s.salary_currency) p.set("salary_currency", s.salary_currency);
   if (s.salary_period) p.set("salary_period", s.salary_period);
   if (s.salary_min != null) p.set("salary_min", String(s.salary_min));
@@ -171,6 +174,7 @@ export function activeCount(s) {
   let n = MULTI.reduce((a, g) => a + s.filters[g].length, 0);
   if (s.posted_within) n++;
   if (s.has_salary != null) n++;
+  if (s.hide_stalled) n++;
   if (s.salary_currency || s.salary_period || s.salary_min != null || s.salary_max != null) n++;
   if (s.status !== "classified") n++;
   return n;

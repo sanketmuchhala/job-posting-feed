@@ -1,0 +1,4 @@
+{
+  "note": "Chrome Origin Trial tokens for WebMCP on https://jobsboard.dev. Register at https://developer.chrome.com/origintrials and paste each token string into tokens. Empty: no meta tag is emitted. scripts/check_origin_trial.py fails CI 21 days before a token expires.",
+  "tokens": []
+}

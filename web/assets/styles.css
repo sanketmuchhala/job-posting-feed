@@ -350,3 +350,16 @@ code {
 .salary-row input.search { padding: 6px 8px; font-size: 12px; width: 100%; min-width: 0; }
 .salary-row input:disabled { opacity: .55; }
 .empty .retry { margin-left: 8px; }
+
+/* agent quick bar */
+.quickbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  margin: 0 0 16px; font-size: 12px; color: var(--text-secondary); }
+.quickbar-pitch { margin: 0; }
+.quickbar-cmds { display: flex; flex-wrap: wrap; gap: 6px; }
+.cmd { font: 500 11px/1.6 "Geist Mono", ui-monospace, monospace; color: var(--text); background: transparent;
+  border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: 6px; padding: 2px 8px; cursor: copy; }
+.cmd:hover { border-color: var(--text-muted); }
+.cmd.copied { color: var(--green-text); border-color: var(--green-border); }
+.footer-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; }
+.footer-note { margin: 0; font-size: 11px; color: var(--text-muted); max-width: 640px; }
+.pill-tier { cursor: help; }

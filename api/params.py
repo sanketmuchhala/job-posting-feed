@@ -22,6 +22,7 @@ Multi-select groups accept repeated keys and/or commas (?work_mode=remote&work_m
   salary_currency ISO 4217 code, e.g. USD
   salary_period   year month week day hour
   has_salary      true / false
+  hide_stalled    true: leave out roles observed open > 60 days or reposted >= 3 times in 90 days
   sort            relevance (default when q is set) newest (default otherwise) oldest company
                   salary_desc salary_asc (salary sorts need salary_currency and salary_period)
   page            >= 1 (default 1)
@@ -48,7 +49,7 @@ from ingest.taxonomy import Taxonomy, load
 MULTI = ("category", "subcategory", "seniority", "work_mode", "country", "remote_scope", "company", "ats", "visa",
          "city")
 SINGLE = ("q", "status", "posted_within", "salary_min", "salary_max", "salary_currency", "salary_period",
-          "has_salary", "sort", "page", "page_size", "remote")
+          "has_salary", "hide_stalled", "sort", "page", "page_size", "remote")
 KEY_ALIASES = {"visa_sponsorship": "visa", "currency": "salary_currency"}
 VALUE_ALIASES = {
     "seniority": {"new-grad": "entry", "new_grad": "entry", "newgrad": "entry", "entry-level": "entry",
@@ -84,6 +85,7 @@ class Params:
     salary_currency: str | None = None
     salary_period: str | None = None
     has_salary: bool | None = None
+    hide_stalled: bool = False
     sort: str = "newest"
     page: int = 1
     page_size: int = 25
@@ -222,6 +224,11 @@ def parse(query_string: str, tax: Taxonomy | None = None) -> Params:
         if v not in ("true", "false", "1", "0"):
             errors.append("has_salary must be true or false")
         p.has_salary = v in ("true", "1")
+    if "hide_stalled" in single:
+        v = single["hide_stalled"].lower()
+        if v not in ("true", "false", "1", "0"):
+            errors.append("hide_stalled must be true or false")
+        p.hide_stalled = v in ("true", "1")
     if "sort" in single:
         if single["sort"] not in SORTS:
             errors.append(f"sort must be one of {', '.join(SORTS)}")

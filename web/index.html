@@ -10,6 +10,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
+  <link rel="alternate" type="application/atom+xml" title="jobsboard.dev: all technology roles" href="feeds/all.xml">
+  <link rel="alternate" type="application/atom+xml" title="jobsboard.dev: AI &amp; ML roles" href="feeds/ai-ml.xml">
+  <link rel="alternate" type="application/atom+xml" title="jobsboard.dev: remote roles" href="feeds/remote.xml">
+  <link rel="alternate" type="application/atom+xml" title="jobsboard.dev: first seen in 24 hours" href="feeds/fresh-24h.xml">
+  <link rel="alternate" type="application/json" title="jobsboard.dev JSON" href="v1/jobs.json">
+  <link rel="alternate" type="text/markdown" title="jobsboard.dev for LLMs" href="llms.txt">
+  <!-- origin-trial -->
 </head>
 <body>
   <div class="page page-wide">
@@ -24,10 +31,23 @@
       </nav>
     </header>
 
+    <section class="quickbar" aria-label="Use the board from a terminal or an AI agent">
+      <p class="quickbar-pitch">No login walls · direct employer ATS links · updated hourly · no auto-apply</p>
+      <div class="quickbar-cmds">
+        <button class="cmd" type="button" data-copy="curl jobsboard.dev/ai" title="Copy">curl jobsboard.dev/ai</button>
+        <button class="cmd" type="button" data-copy="claude mcp add --transport http jobsboard https://jobsboard.dev/mcp" title="Copy">claude mcp add … jobsboard.dev/mcp</button>
+        <button class="cmd" type="button" data-copy="npx skills add sanketmuchhala/jobboard" title="Copy">npx skills add sanketmuchhala/jobboard</button>
+      </div>
+    </section>
+
     <main class="board">
-      <div class="board-top">
-        <input id="q" class="search" type="search" placeholder="Search roles, companies, skills   ( / )" autocomplete="off" aria-label="Search jobs" maxlength="200">
-        <select id="sort" class="select" aria-label="Sort">
+      <form id="board-form" class="board-top" role="search" toolname="filter_jobs_ui"
+            tooldescription="Filter the visible job list on this page by keywords and sort order. Results show live technology roles with direct employer apply links."
+            toolautosubmit>
+        <input id="q" name="q" class="search" type="search" placeholder="Search roles, companies, skills   ( / )" autocomplete="off" aria-label="Search jobs" maxlength="200"
+               toolparamdescription="Keywords matched against job title, company and location, e.g. rust backend">
+        <select id="sort" name="sort" class="select" aria-label="Sort"
+                toolparamdescription="Sort order: relevance, newest, oldest, company, salary_desc or salary_asc">
           <option value="relevance">Best match</option>
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
@@ -36,7 +56,7 @@
           <option value="salary_asc">Lowest pay</option>
         </select>
         <button id="filters-toggle" class="btn filters-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Filters <span id="filter-count" class="mono"></span></button>
-      </div>
+      </form>
       <div class="board-body">
         <aside id="sidebar" class="sidebar" aria-label="Filters">
           <div class="sidebar-head">
@@ -80,10 +100,20 @@
 
     <footer class="site-footer">
       <p class="footer-message">Jobs straight from employers' career sites. Apply links go directly to the company.</p>
+      <nav class="footer-links" aria-label="Open data and agents">
+        <a href="v1/jobs.json">JSON API</a>
+        <a href="feeds/all.xml">Atom feeds</a>
+        <a href="mcp/server-card">MCP server</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="spec/">For employers</a>
+        <a href="https://glama.ai/mcp/connectors/dev.jobsboard/jobs" rel="noopener">Glama MCP directory</a>
+      </nav>
+      <p class="footer-note">Days open and repost counts are observations of public ATS snapshots, not statements about employer intent.</p>
       <div class="footer-meta"><span id="summary"></span><span id="updated"></span></div>
     </footer>
   </div>
   <script type="module" src="assets/js/main.js"></script>
+  <script type="module" src="assets/webmcp.js"></script>
   <noscript><p class="empty">The job board needs JavaScript. The full list is also available as <a href="data/jobs.csv">CSV</a>.</p></noscript>
 </body>
 </html>

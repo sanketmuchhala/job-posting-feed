@@ -3,7 +3,7 @@
 // Requests carry a sequence number and an AbortController, so a slow, older response never overwrites
 // a newer one.
 
-import { MULTI, activeCount, effectiveSort, parseState, toQuery, toggle, update } from "./state.js";
+import { MULTI, SORTS, activeCount, effectiveSort, parseState, toQuery, toggle, update } from "./state.js";
 import { STATUS_LABELS, buildSidebar, chipsFor, el, fmt, renderChips, renderFacet, renderMessage,
   renderResults } from "./render.js";
 
@@ -44,6 +44,7 @@ export function start({ doc = document, win = window, source, now = () => new Da
       r.checked = r.value === String(state.posted_within || "");
     });
     $("has_salary").checked = state.has_salary === true;
+    $("hide_stalled").checked = state.hide_stalled === true;
     $("salary_currency").value = state.salary_currency || "";
     $("salary_period").value = state.salary_period || "";
     for (const id of ["salary_min", "salary_max"]) {
@@ -66,7 +67,8 @@ export function start({ doc = document, win = window, source, now = () => new Da
     const sal = [state.has_salary === true ? "pay" : "", state.salary_currency || "",
       state.salary_min != null || state.salary_max != null ? "range" : ""].filter(Boolean).length;
     doc.querySelector('details[data-group="salary"] .facet-selected').textContent = sal ? String(sal) : "";
-    doc.querySelector('details[data-group="posted_within"] .facet-selected').textContent = state.posted_within ? "1" : "";
+    doc.querySelector('details[data-group="posted_within"] .facet-selected').textContent =
+      (state.posted_within ? 1 : 0) + (state.hide_stalled ? 1 : 0) || "";
   }
 
   function sourceNote() {
@@ -154,6 +156,7 @@ export function start({ doc = document, win = window, source, now = () => new Da
     if (t.matches('input[type="checkbox"][data-group]')) commit(toggle(state, t.dataset.group, t.value));
     else if (t.name === "posted_within") commit(update(state, { posted_within: t.value ? Number(t.value) : null }));
     else if (t.id === "has_salary") commit(update(state, { has_salary: t.checked ? true : null }));
+    else if (t.id === "hide_stalled") commit(update(state, { hide_stalled: t.checked }));
     else if (t.id === "salary_currency" || t.id === "salary_period") commit(update(state, { [t.id]: t.value || null }));
     else if (t.id === "salary_min" || t.id === "salary_max") {
       const v = t.value === "" ? null : Number(t.value);
@@ -191,6 +194,24 @@ export function start({ doc = document, win = window, source, now = () => new Da
     clearTimeout(timer);
     timer = setTimeout(() => commit(update(state, { q: $("q").value.slice(0, 200) }), { push: false }), SEARCH_DELAY);
   });
+  // The search row is a <form> so browser agents can drive it declaratively (WebMCP toolname/toolautosubmit):
+  // a submit applies the fields in place instead of navigating.
+  const form = doc.getElementById("board-form");
+  if (form) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearTimeout(timer);
+      const sort = SORTS.includes($("sort").value) ? $("sort").value : null;
+      commit(update(state, { q: $("q").value.slice(0, 200), sort }));
+    });
+  }
+  doc.querySelectorAll(".cmd[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+    try {
+      await win.navigator.clipboard.writeText(b.dataset.copy);
+      b.classList.add("copied");
+      setTimeout(() => b.classList.remove("copied"), 1200);
+    } catch { /* clipboard unavailable: the text is visible to copy by hand */ }
+  }));
   $("q").addEventListener("keydown", (e) => {
     if (e.key === "Enter") { clearTimeout(timer); commit(update(state, { q: $("q").value.slice(0, 200) }), { push: false }); }
   });

@@ -2,6 +2,7 @@
 import argparse
 import logging
 import os
+import time
 from datetime import UTC, datetime
 
 from db import store
@@ -12,6 +13,7 @@ from ingest.http import PoliteClient
 from ingest.run import ingest
 from refresh.expiry import refresh
 
+log = logging.getLogger("collect")
 POST_FETCH_ROWS = 6000
 
 
@@ -23,13 +25,21 @@ def collect(db, client, companies, check_expiry=False, budget_seconds=None):
             raise RuntimeError('Another collector owns the database lock.')
     try:
         state.started(db)
+        t0 = time.monotonic()
         report = ingest(db, client, companies, budget_seconds=budget_seconds)
+        log.info("stage fetch: %.1fs (%s boards ok, %s new)", time.monotonic() - t0, report.boards_ok,
+                 getattr(report, "new", "?"))
         if report.boards_ok:
+            t = time.monotonic()
             backfill_classify(db)
+            log.info("stage classify backfill: %.1fs", time.monotonic() - t)
             # Capped per run so a version bump (all ~18k jobs) spreads over a few runs instead of pushing one
             # past the runner's time limit. New jobs are enriched on insert.
+            t = time.monotonic()
             backfill_enrich(db, max_rows=POST_FETCH_ROWS)
-            lineage.run(db, limit=POST_FETCH_ROWS)
+            log.info("stage enrich backfill: %.1fs", time.monotonic() - t)
+            t = time.monotonic()
+            log.info("stage lineage: %s in %.1fs", lineage.run(db, limit=POST_FETCH_ROWS), time.monotonic() - t)
             if check_expiry:
                 refresh(db, client, limit=800)
             if any(c.ats == hn.ATS for c in companies):

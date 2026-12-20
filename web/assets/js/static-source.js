@@ -9,6 +9,7 @@
 // Facets are disjunctive: each group is counted with every other filter applied but not its own.
 
 import { MULTI, PAGE_SIZE, effectiveSort } from "./state.js";
+import { tierFor } from "./tier.js";
 
 const FACET_LIMIT = { company: 100, country: 60, city: 100 };
 const DEFAULT_LIMIT = 500;
@@ -33,6 +34,7 @@ export function loadJobs(data) {
       visa_sponsorship: has("visa") ? r[at.visa] : "unknown",
       classification_status: has("classification") ? r[at.classification] : "pending",
       company_slug: has("company_slug") ? r[at.company_slug] : null,
+      repost_count_90d: has("reposts") ? r[at.reposts] || 0 : 0,
       salary: null,
     };
     if (has("salary_min") && (r[at.salary_min] != null || r[at.salary_max] != null)) {
@@ -80,6 +82,7 @@ function baseFilter(state, now) {
     if (cutoff && !(j.day >= cutoff)) return false;
     if (state.has_salary === true && !j.salary) return false;
     if (state.has_salary === false && j.salary) return false;
+    if (state.hide_stalled && tierFor(j, now) === "evergreen_or_stalled") return false;
     if (state.salary_currency && (!j.salary || j.salary.currency !== state.salary_currency)) return false;
     if (state.salary_period && (!j.salary || j.salary.period !== state.salary_period)) return false;
     if (state.salary_min != null && !(salaryKey(j) >= state.salary_min)) return false; // range overlap
@@ -121,7 +124,7 @@ function publicRow(j, labels) {
     category: j.category, category_label: labels.category[j.category] || null,
     subcategory: j.subcategory, subcategory_label: labels.subcategory[j.subcategory] || null,
     seniority: j.seniority, salary: j.salary, visa_sponsorship: j.visa_sponsorship, posted_at: j.posted_at,
-    first_seen_at: j.first_seen_at, apply_url: j.apply_url, ats: j.ats,
+    first_seen_at: j.first_seen_at, apply_url: j.apply_url, ats: j.ats, repost_count_90d: j.repost_count_90d,
     classification: { status: j.classification_status },
   };
 }

@@ -2,6 +2,9 @@
 // Apply links are rendered only for https URLs.
 
 import { PERIODS, POSTED } from "./state.js";
+import { STALE_TIP, TIER_LABELS, tierFor } from "./tier.js";
+
+export { STALE_TIP, TIER_LABELS, tierFor };
 
 export const GROUP_LABELS = {
   category: "Category", subcategory: "Specialty", seniority: "Seniority", work_mode: "Work mode",
@@ -20,6 +23,8 @@ export const STATUS_LABELS = { classified: "CS roles", uncategorized: "Needs rev
 const PERIOD_SHORT = { year: "yr", month: "mo", week: "wk", day: "day", hour: "hr" };
 const CURRENCIES = ["USD", "CAD", "GBP", "EUR", "INR", "AUD", "SGD", "JPY", "CHF", "PLN", "BRL", "MXN", "ILS"];
 const COLLAPSED = 8;
+
+const TIER_KIND = { fresh: "green", active: "", extended: "amber", evergreen_or_stalled: "" };
 
 let regionNames = null;
 try { regionNames = new Intl.DisplayNames(["en"], { type: "region" }); } catch { /* older browsers */ }
@@ -117,6 +122,15 @@ export function jobRow(doc, job, now) {
   if (job.visa_sponsorship === "no") tags.push(pill(doc, "No visa sponsorship"));
   const status = job.classification && job.classification.status;
   if (status === "uncategorized") tags.push(pill(doc, "Needs review", "amber"));
+  const tier = tierFor(job, now);
+  if (tier) {
+    const badge = pill(doc, TIER_LABELS[tier], TIER_KIND[tier]);
+    badge.classList.add("pill-tier");
+    badge.dataset.tier = tier;
+    const reposts = Number(job.repost_count_90d) || 0;
+    badge.title = reposts ? `${STALE_TIP}. Reposted ${reposts}× in 90 days.` : STALE_TIP;
+    tags.push(badge);
+  }
   return el(doc, "li", { class: "job" },
     el(doc, "div", null, el(doc, "div", { class: "job-title" }, titleNode), sub),
     el(doc, "div", { class: "job-side" },
@@ -163,7 +177,10 @@ export function buildSidebar(doc, root) {
     el(doc, "ul", { class: "facet-list" },
       [["", "Any time"], ...POSTED.map((d) => [String(d), d === 1 ? "Past 24 hours" : `Past ${d} days`])].map(([v, t]) =>
         el(doc, "li", null, el(doc, "label", { class: "facet-option" },
-          el(doc, "input", { type: "radio", name: "posted_within", value: v }), el(doc, "span", { text: t }))))));
+          el(doc, "input", { type: "radio", name: "posted_within", value: v }), el(doc, "span", { text: t }))))),
+    el(doc, "label", { class: "facet-option", title: STALE_TIP },
+      el(doc, "input", { type: "checkbox", id: "hide_stalled" }),
+      el(doc, "span", { text: "Hide evergreen / recycled (open 60+ days or reposted 3+ times)" })));
   const salary = el(doc, "details", { class: "facet", open: true, dataset: { group: "salary" } },
     el(doc, "summary", null, el(doc, "span", { text: "Salary" }), el(doc, "span", { class: "facet-selected mono" })),
     el(doc, "label", { class: "facet-option" }, el(doc, "input", { type: "checkbox", id: "has_salary" }),
@@ -240,6 +257,7 @@ export function chipsFor(state, facets) {
   if (state.posted_within) chips.push({ kind: "posted_within", text: state.posted_within === 1 ? "Past 24 hours" : `Past ${state.posted_within} days` });
   if (state.has_salary === true) chips.push({ kind: "has_salary", text: "Lists pay" });
   if (state.has_salary === false) chips.push({ kind: "has_salary", text: "No pay listed" });
+  if (state.hide_stalled) chips.push({ kind: "hide_stalled", text: "Hiding evergreen / recycled" });
   if (state.salary_currency || state.salary_period || state.salary_min != null || state.salary_max != null) {
     const range = state.salary_min != null && state.salary_max != null ? `${fmt(state.salary_min)}–${fmt(state.salary_max)}`
       : state.salary_min != null ? `≥ ${fmt(state.salary_min)}` : state.salary_max != null ? `≤ ${fmt(state.salary_max)}` : "";

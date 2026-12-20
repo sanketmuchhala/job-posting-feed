@@ -38,8 +38,13 @@ SELECT = (
     "j.id, j.title, j.company, j.company_slug, j.location, j.city, j.region, j.country, j.remote_scope, "
     "j.work_mode, j.category, j.subcategory, j.seniority, j.salary_min, j.salary_max, j.salary_currency, "
     "j.salary_period, j.salary_source, j.visa_sponsorship, j.posted_at, j.first_seen_at, j.apply_url, "
-    "j.apply_url_kind, j.ats, j.classification_status, j.classification_confidence, j.classification_source"
+    "j.apply_url_kind, j.ats, j.classification_status, j.classification_confidence, j.classification_source, "
+    "j.repost_count_90d"
 )
+# When the role was first visible: the ATS publish date when it is earlier than our first sighting (as in
+# ingest/lineage.py days_open). ISO-8601 UTC text compares correctly as strings on both dialects.
+VISIBLE_SINCE = ("CASE WHEN j.posted_at IS NOT NULL AND j.posted_at < j.first_seen_at THEN j.posted_at "
+                 "ELSE j.first_seen_at END")
 
 
 def fts_tokens(q: str) -> list[str]:
@@ -94,6 +99,9 @@ def build_where(db: DB, p: Params, now: datetime, exclude: str | None = None) ->
         w.sql.append("(j.salary_min IS NOT NULL OR j.salary_max IS NOT NULL)")
     elif p.has_salary is False:
         w.sql.append("j.salary_min IS NULL AND j.salary_max IS NULL")
+    if p.hide_stalled:  # staleness tier evergreen_or_stalled: > 60 days open or >= 3 reposts in 90 days
+        w.sql.append(f"({VISIBLE_SINCE} >= ? AND j.repost_count_90d < 3)")
+        w.args.append((now - timedelta(days=61)).strftime("%Y-%m-%dT%H:%M:%SZ"))
     tokens = fts_tokens(p.q)
     if tokens:
         if db.dialect == "sqlite":
@@ -134,7 +142,7 @@ def _order(db: DB, p: Params) -> tuple[str, list]:
 
 def _row(r: tuple, tax: Taxonomy) -> dict:
     (jid, title, company, slug, location, city, region, country, scope, mode, cat, sub, level, smin, smax, cur,
-     period, ssrc, visa, posted, first_seen, url, kind, ats, cstatus, conf, csrc) = r
+     period, ssrc, visa, posted, first_seen, url, kind, ats, cstatus, conf, csrc, reposts) = r
     return {
         "id": jid, "title": title, "company": company, "company_slug": slug, "location": location,
         "city": city, "region": region, "country": country, "remote_scope": scope, "work_mode": mode,
@@ -146,6 +154,7 @@ def _row(r: tuple, tax: Taxonomy) -> dict:
         "visa_sponsorship": visa, "posted_at": posted, "first_seen_at": first_seen, "apply_url": url,
         "apply_url_kind": kind, "ats": ats,
         "classification": {"status": cstatus, "confidence": conf, "source": csrc},
+        "repost_count_90d": reposts or 0,
     }
 
 
