@@ -155,16 +155,18 @@ def _find_existing(db: DB, group: Group) -> str | None:
         rows = db.query("SELECT job_id FROM job_postings WHERE ats = ? AND external_id = ?", (m.ats, m.external_id))
         if rows:
             return rows[0][0]
-    member_ats = {m.ats for m in group.members}
+    member_ats = sorted({m.ats for m in group.members})
+    # Candidates: same company, not expired, with no posting on any of this group's ATSs (same ATS means a
+    # different posting, not a duplicate). The filter runs inside the database: one query per new job instead
+    # of one per candidate, which made a never-fetched board with n jobs cost ~n²/2 queries.
+    marks = ", ".join("?" * len(member_ats))
     rows = db.query(
         "SELECT j.id, j.title_norm, j.company_norm, j.location_norm FROM jobs j WHERE j.company_norm = ? "
-        "AND j.status <> 'expired' ORDER BY j.first_seen_at, j.id",
-        (group.primary.keys[1],),
+        "AND j.status <> 'expired' AND NOT EXISTS (SELECT 1 FROM job_postings p WHERE p.job_id = j.id "
+        f"AND p.ats IN ({marks})) ORDER BY j.first_seen_at, j.id",
+        (group.primary.keys[1], *member_ats),
     )
     for jid, t, c, loc in rows:
-        boards = {a for (a,) in db.query("SELECT ats FROM job_postings WHERE job_id = ?", (jid,))}
-        if boards & member_ats:
-            continue  # same ATS: a different posting, not a duplicate
         if any(same_job(m.keys, (t, c, loc)) for m in group.members):
             return jid
     return None
@@ -199,11 +201,15 @@ def _values(job: Job) -> tuple:
 def upsert_groups(db: DB, groups: list[Group], now: str) -> dict[str, int]:
     from db.classification import apply as classify_job  # local imports: both modules import this one
     from db.enrichment import apply as enrich_job
+    from ingest.enrich import ENRICH_VERSION
+    from ingest.taxonomy import load as load_taxonomy
 
-    counts = {"new": 0, "updated": 0, "classify_errors": 0}
+    taxonomy_version = load_taxonomy().version
+    counts = {"new": 0, "updated": 0, "classify_errors": 0, "unchanged": 0}
     for group in groups:
         primary = group.primary
         jid = _find_existing(db, group)
+        before = _content(db, jid) if jid is not None else None
         if jid is None:
             jid = job_id(primary.ats, primary.external_id)
             db.execute(
@@ -224,6 +230,12 @@ def upsert_groups(db: DB, groups: list[Group], now: str) -> dict[str, int]:
                 "fetched_at = excluded.fetched_at, last_seen_at = excluded.last_seen_at",
                 (m.ats, m.external_id, m.company_slug, jid, m.apply_url, m.fetched_at, now),
             )
+        if before is not None and _content(db, jid) == before and before[-3:] == (
+                taxonomy_version, ENRICH_VERSION, True):
+            # Classification and enrichment are deterministic in these inputs and already current: re-running
+            # them for every job on every board each hour cost minutes per run and changed nothing.
+            counts["unchanged"] += 1
+            continue
         ((title,),) = db.query("SELECT title FROM jobs WHERE id = ?", (jid,))
         try:
             classify_job(db, jid, title, now)
@@ -241,6 +253,14 @@ def upsert_groups(db: DB, groups: list[Group], now: str) -> dict[str, int]:
                        (f"enrichment error: {type(e).__name__}", jid))
     db.commit()
     return counts
+
+
+def _content(db: DB, jid: str) -> tuple:
+    """The inputs classification and enrichment read, plus their stored versions and whether both finished."""
+    ((title, location, description, meta, cver, ever, cstatus),) = db.query(
+        "SELECT title, location, description, source_meta, classification_version, enrich_version, "
+        "classification_status FROM jobs WHERE id = ?", (jid,))
+    return (title, location, description, meta, cver, ever, cstatus not in (None, "pending"))
 
 
 def _update(db: DB, jid: str, job: Job, now: str) -> None:

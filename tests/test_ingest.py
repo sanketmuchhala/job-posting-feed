@@ -95,3 +95,105 @@ def test_apply_url_not_null_and_https_enforced_by_schema(db):
                 (url,),
             )
     assert store.migrate(db) == []  # already applied
+
+
+def test_a_large_new_board_costs_a_bounded_number_of_queries_per_job(db):
+    """Regression: matching a new job against its company's existing jobs ran one query per candidate, so a
+    never-fetched board with n jobs cost ~n²/2 queries and pushed hourly runs past the runner's time limit."""
+    from ingest.dedupe import dedupe
+    from ingest.normalize import normalize
+    n = 400
+    jobs = [normalize({"external_id": str(i), "title": f"Software Engineer {i}", "company": "Bigco",
+                       "location": "Remote", "description": "Python.",
+                       "apply_url": f"https://jobs.lever.co/bigco/{i}"},
+                      ats="lever", company_slug="bigco", fetched_at="2027-01-01T00:00:00Z") for i in range(n)]
+    calls = []
+    real = db._run
+
+    def counting(sql, params):
+        calls.append(sql)
+        return real(sql, params)
+    db._run = counting
+    counts = store.upsert_groups(db, dedupe(jobs), "2027-01-01T00:00:00Z")
+    db._run = real
+    assert counts["new"] == n
+    matching = [s for s in calls if "FROM jobs j WHERE j.company_norm" in s or "SELECT ats FROM job_postings" in s]
+    assert len(matching) <= n  # one candidate query per new job, none per candidate
+    assert len(calls) < 60 * n
+
+
+def test_cross_ats_match_still_found_when_the_company_has_many_same_ats_jobs(db):
+    """The same role on a second ATS still merges into the existing job, past many same-ATS postings."""
+    from ingest.dedupe import dedupe
+    from ingest.normalize import normalize
+
+    def job(ats, ext, title, url):
+        return normalize({"external_id": ext, "title": title, "company": "Bigco", "location": "New York, NY",
+                          "description": "", "apply_url": url}, ats=ats, company_slug="bigco",
+                         fetched_at="2027-01-01T00:00:00Z")
+    lever = [job("lever", str(i), f"Data Engineer {i}", f"https://jobs.lever.co/bigco/{i}") for i in range(50)]
+    lever.append(job("lever", "x", "Staff Platform Engineer", "https://jobs.lever.co/bigco/x"))
+    store.upsert_groups(db, dedupe(lever), "2027-01-01T00:00:00Z")
+    gh = job("greenhouse", "9", "Staff Platform Engineer", "https://boards.greenhouse.io/bigco/jobs/9")
+    counts = store.upsert_groups(db, dedupe([gh]), "2027-01-02T00:00:00Z")
+    assert counts["new"] == 0
+    (jid,) = db.query("SELECT job_id FROM job_postings WHERE ats = 'lever' AND external_id = 'x'")[0]
+    assert {a for (a,) in db.query("SELECT ats FROM job_postings WHERE job_id = ?", (jid,))} == {"lever", "greenhouse"}
+
+
+def _one(desc="Python and Postgres.", title="Backend Engineer"):
+    from ingest.dedupe import dedupe
+    from ingest.normalize import normalize
+    return dedupe([normalize({"external_id": "1", "title": title, "company": "Acme", "location": "New York, NY",
+                              "description": desc, "apply_url": "https://jobs.lever.co/acme/1"},
+                             ats="lever", company_slug="acme", fetched_at="2027-01-01T00:00:00Z")])
+
+
+def _stamps(db):
+    return db.query("SELECT classified_at, enriched_at, stack_tags FROM jobs")[0]
+
+
+def test_unchanged_jobs_are_not_reclassified_or_reenriched_each_run(db):
+    store.upsert_groups(db, _one(), "2027-01-01T00:00:00Z")
+    first = _stamps(db)
+    counts = store.upsert_groups(db, _one(), "2027-01-01T01:00:00Z")
+    assert counts["updated"] == 1 and counts["unchanged"] == 1
+    assert _stamps(db) == first
+    assert db.query("SELECT last_seen_at FROM jobs")[0][0] == "2027-01-01T01:00:00Z"  # still marked as seen
+
+
+def test_changed_description_is_reenriched(db):
+    store.upsert_groups(db, _one(), "2027-01-01T00:00:00Z")
+    counts = store.upsert_groups(db, _one(desc="Rust and Kubernetes."), "2027-01-01T01:00:00Z")
+    assert counts["unchanged"] == 0
+    enriched_at, tags = db.query("SELECT enriched_at, stack_tags FROM jobs")[0]
+    assert enriched_at == "2027-01-01T01:00:00Z" and "rust" in tags and "postgresql" not in tags
+
+
+def test_stale_versions_and_pending_classification_are_redone(db):
+    store.upsert_groups(db, _one(), "2027-01-01T00:00:00Z")
+    db.execute("UPDATE jobs SET enrich_version = '0.9'")
+    db.commit()
+    assert store.upsert_groups(db, _one(), "2027-01-01T01:00:00Z")["unchanged"] == 0
+    db.execute("UPDATE jobs SET classification_status = 'pending'")
+    db.commit()
+    assert store.upsert_groups(db, _one(), "2027-01-01T02:00:00Z")["unchanged"] == 0
+    assert db.query("SELECT classification_status FROM jobs")[0][0] != "pending"
+
+
+def test_time_spent_storing_counts_against_the_run_budget(db, monkeypatch):
+    """Storing happens per board, so a slow insert defers the remaining boards instead of overrunning."""
+    from ingest import run as run_mod
+    t = [0.0]
+    real = store.upsert_groups
+
+    def slow(*args, **kwargs):
+        t[0] += 100.0  # each board takes 100 s to store
+        return real(*args, **kwargs)
+    monkeypatch.setattr(run_mod.store, "upsert_groups", slow)
+    companies = [Company("greenhouse", "acme", "Acme"), Company("lever", "acme", "Acme"),
+                 Company("ashby", "acme", "Acme")]
+    report = ingest(db, FakeWeb(ats_routes()).client(), companies, now=lambda: NOW, budget_seconds=150,
+                    clock=lambda: t[0])
+    assert report.boards_ok == 2 and len(report.deferred) == 1
+    assert report.new > 0 and db.query("SELECT COUNT(*) FROM jobs")[0][0] == report.new

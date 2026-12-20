@@ -66,6 +66,12 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
   2026-07-28 specifics (Mcp-Method/Mcp-Name headers, ttlMs on tools/list) follow the master prompt; check them
   against the published spec text when deploying. index-compact gained `h` (hours since first seen) for
   list_fresh_jobs' hour window: 328,688 B gzipped with all 7,396 roles.
+- fix 3: still cancelled at 15 min. The log showed fetching ended at the 240 s budget, then 11 silent minutes:
+  the single end-of-run upsert of every fetched job. Every seen job was reclassified and re-enriched each hour
+  (deterministic, unchanged inputs), and matching a new job ran one query per same-company candidate (~n²/2 for
+  a never-fetched board). Fixes: skip classify/enrich when content and versions are unchanged (3,000 unchanged
+  jobs: 0.9 s), candidate filter inside SQL (3,000 new jobs on one board: 9.7 s -> 4.6 s), and store per board so
+  the budget covers storing. Regression tests for each.
 - fix 2: the next run also timed out. Local repro on a live-DB copy: one hourly shard (319 boards) brought
   18,843 new jobs from the grown roster; post-fetch stages took 11 s, the fetch overran its budget while inserting,
   and the fixed overhead (download, archive, VACUUM, integrity check, xz, upload) was already ~5.5 min. Fixes: xz

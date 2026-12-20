@@ -23,7 +23,7 @@ from ingest.base import BoardNotFound, Company, NotModified
 from ingest.config import DEFAULT_PATH, load_companies
 from ingest.dedupe import dedupe
 from ingest.http import PoliteClient, RobotsDisallowed
-from ingest.normalize import Job, RecordRejected, normalize
+from ingest.normalize import RecordRejected, normalize
 from ingest.sources import SOURCES
 
 log = logging.getLogger("ingest")
@@ -99,7 +99,6 @@ def ingest(db: store.DB, client: PoliteClient, companies: list[Company],
             log.warning("skipping %s: %s", ats, why)
             report.skipped.append(ats)
             store.log_ingest(db, run_at, ats, "", "skipped", message=why)
-    jobs: list[Job] = []
     ok: set[tuple[str, str]] = set()
     for company in companies:
         if company.ats in report.skipped:
@@ -128,6 +127,7 @@ def ingest(db: store.DB, client: PoliteClient, companies: list[Company],
             continue
         fetched_at = stamp(now())
         bad = 0
+        jobs = []
         for record in raw:
             try:
                 jobs.append(normalize(record, ats=company.ats, company_slug=company.slug, fetched_at=fetched_at))
@@ -160,10 +160,14 @@ def ingest(db: store.DB, client: PoliteClient, companies: list[Company],
             ok.add((company.ats, company.slug))
         store.log_ingest(db, run_at, company.ats, company.slug, guard or confirmed or "ok", seen=len(raw),
                          quarantined=bad)
-        log.info("%s/%s: %d jobs, %d quarantined", company.ats, company.slug, len(raw), bad)
-    counts = store.upsert_groups(db, dedupe(jobs), run_at)
+        # Stored per board, not once at the end: the time budget then covers inserting too (a run of
+        # never-fetched boards once spent 11 minutes storing after the fetch budget had run out). A job that
+        # is also on a board stored earlier in this run is found by store._find_existing, as across runs.
+        counts = store.upsert_groups(db, dedupe(jobs), run_at)
+        report.new += counts["new"]
+        report.updated += counts["updated"]
+        log.info("%s/%s: %d jobs, %d quarantined, %d new", company.ats, company.slug, len(raw), bad, counts["new"])
     store.save_validators(db, client.validators, run_at)
-    report.new, report.updated = counts["new"], counts["updated"]
     report.closed = store.close_missing(db, ok, run_at, run_at)
     return report
 
