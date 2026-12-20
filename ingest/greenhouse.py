@@ -1,6 +1,7 @@
 """Greenhouse Job Board API (public; GET needs no auth). Docs: https://docs.greenhouse.io/job-board.html
 
-GET https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true -> {"jobs": [...]} (no pagination)
+GET https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true&pay_transparency=true -> {"jobs": [...]}
+(no pagination; pay_transparency adds pay_input_ranges where the employer publishes them)
 apply_url = absolute_url: the employer's careers page or boards.greenhouse.io/{slug}/jobs/{id}.
 """
 
@@ -15,7 +16,7 @@ API = "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs"
 
 
 def fetch(client: PoliteClient, company: Company, known: dict[str, str] | None = None) -> list[dict]:
-    resp = client.get(API.format(slug=company.slug), params={"content": "true"})
+    resp = client.get(API.format(slug=company.slug), params={"content": "true", "pay_transparency": "true"})
     if resp.status_code == 404:
         raise BoardNotFound(f"greenhouse board {company.slug!r} not found")
     resp.raise_for_status()
@@ -33,5 +34,8 @@ def parse(payload: dict, company: Company) -> list[dict]:
             "description": html_to_text(job.get("content") or ""),
             "apply_url": job.get("absolute_url"),
             "posted_at": job.get("first_published") or job.get("updated_at"),
+            "structured": {"pay_input_ranges": [
+                {k: r.get(k) for k in ("min_cents", "max_cents", "currency_type", "title")}
+                for r in (job.get("pay_input_ranges") or []) if isinstance(r, dict)]},
         })
     return out

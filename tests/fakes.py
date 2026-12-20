@@ -35,6 +35,7 @@ class FakeWeb:
         return httpx.Response(status, json=body) if not isinstance(body, str) else httpx.Response(status, text=body)
 
     def client(self, **kw) -> PoliteClient:
+        kw.setdefault("rand", lambda: 0.0)  # deterministic: no jitter unless a test asks for it
         return PoliteClient(transport=httpx.MockTransport(self), sleep=lambda s: None, **kw)
 
 

@@ -7,6 +7,7 @@ Schema: {external_id, ats, company_slug, title, company, location, description, 
 from __future__ import annotations
 
 import html
+import json
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -38,6 +39,7 @@ class Job:
     apply_url_kind: UrlKind = "employer"
     work_model: str = ""
     keys: tuple[str, str, str] = field(default=("", "", ""), compare=False)  # normalized title, company, location
+    structured: str = field(default="{}", compare=False)  # JSON: structured ATS fields used by enrichment
 
 
 def iso_utc(value: datetime | str | int | float | None) -> str | None:
@@ -134,4 +136,21 @@ def normalize(raw: dict, *, ats: str, company_slug: str, fetched_at: str) -> Job
         posted_at=iso_utc(raw.get("posted_at")), fetched_at=fetched_at, apply_url_kind=kind,
         work_model=work_model(raw.get("work_model"), location),
         keys=(norm_title(title), norm_company(company), norm_location(location)),
+        structured=_structured(raw.get("structured")),
     )
+
+
+MAX_STRUCTURED = 8_000
+
+
+def _structured(value: object) -> str:
+    """Structured ATS fields (compensation, address, workplace type) as compact JSON. Untrusted data:
+    only JSON-serializable mappings are kept, and oversized payloads are dropped rather than truncated."""
+    if not isinstance(value, dict):
+        return "{}"
+    try:
+        out = json.dumps({k: v for k, v in value.items() if v not in (None, "", [], {})}, sort_keys=True,
+                         separators=(",", ":"), default=str)
+    except (TypeError, ValueError):
+        return "{}"
+    return out if len(out) <= MAX_STRUCTURED else "{}"

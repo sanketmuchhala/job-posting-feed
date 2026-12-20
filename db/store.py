@@ -7,6 +7,7 @@ SQL here uses "?" placeholders; they become "%s" on Postgres.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import sqlite3
 from collections.abc import Iterable, Sequence
@@ -101,8 +102,25 @@ def migrate(db: DB) -> list[str]:
     return applied
 
 
+BREAKPOINT = "-- statement-breakpoint"
+
+
 def _statements(sql: str) -> Iterable[str]:
-    body = "\n".join(line for line in sql.splitlines() if not line.strip().startswith("--"))
+    """Split a migration into statements. A file that has lines consisting only of BREAKPOINT is split
+    there (trigger bodies contain semicolons); any other file is split on ";". Comment lines are dropped."""
+    lines = sql.splitlines()
+    if any(line.strip() == BREAKPOINT for line in lines):
+        chunks, cur = [], []
+        for line in lines:
+            if line.strip() == BREAKPOINT:
+                chunks.append(cur)
+                cur = []
+            elif not line.strip().startswith("--"):
+                cur.append(line)
+        chunks.append(cur)
+        out = ("\n".join(c).strip() for c in chunks)
+        return (c[:-1].rstrip() if c.endswith(";") and not c.upper().endswith("END;") else c for c in out if c)
+    body = "\n".join(line for line in lines if not line.strip().startswith("--"))
     return (chunk.strip() for chunk in body.split(";") if chunk.strip())
 
 
@@ -139,8 +157,9 @@ def _find_existing(db: DB, group: Group) -> str | None:
 
 _FIELDS = (
     "ats, company_slug, external_id, title, company, location, work_model, description, apply_url, "
-    "apply_url_kind, posted_at, fetched_at, title_norm, company_norm, location_norm"
+    "apply_url_kind, posted_at, fetched_at, title_norm, company_norm, location_norm, source_meta"
 )
+_NFIELDS = _FIELDS.count(",") + 1
 
 
 def _values(job: Job) -> tuple:
@@ -158,11 +177,13 @@ def _values(job: Job) -> tuple:
         job.posted_at,
         job.fetched_at,
         *job.keys,
+        job.structured,
     )
 
 
 def upsert_groups(db: DB, groups: list[Group], now: str) -> dict[str, int]:
-    from db.classification import apply as classify_job  # local import: db.classification imports this module
+    from db.classification import apply as classify_job  # local imports: both modules import this one
+    from db.enrichment import apply as enrich_job
 
     counts = {"new": 0, "updated": 0, "classify_errors": 0}
     for group in groups:
@@ -172,7 +193,7 @@ def upsert_groups(db: DB, groups: list[Group], now: str) -> dict[str, int]:
             jid = job_id(primary.ats, primary.external_id)
             db.execute(
                 f"INSERT INTO jobs (id, {_FIELDS}, first_seen_at, last_seen_at, status, status_changed_at) "
-                f"VALUES ({', '.join(['?'] * 16)}, ?, ?, 'active', ?)",
+                f"VALUES ({', '.join(['?'] * (_NFIELDS + 1))}, ?, ?, 'active', ?)",
                 (jid, *_values(primary), now, now, now),
             )
             counts["new"] += 1
@@ -195,8 +216,14 @@ def upsert_groups(db: DB, groups: list[Group], now: str) -> dict[str, int]:
             counts["classify_errors"] += 1
             db.execute(
                 "UPDATE jobs SET classification_status = 'pending', classification_evidence = ? WHERE id = ?",
-                (f'{{"error": {str(type(e).__name__)!r}}}'.replace("'", '"'), jid),
+                (json.dumps({"error": type(e).__name__}), jid),
             )
+        try:
+            enrich_job(db, jid, now)
+        except Exception as e:  # kept either way; enrich_version stays NULL so backfill retries it
+            counts["enrich_errors"] = counts.get("enrich_errors", 0) + 1
+            db.execute("UPDATE jobs SET enrich_version = NULL, work_mode_evidence = ? WHERE id = ?",
+                       (f"enrichment error: {type(e).__name__}", jid))
     db.commit()
     return counts
 
@@ -220,7 +247,7 @@ def _update(db: DB, jid: str, job: Job, now: str) -> None:
         apply_url_kind=kind,
     )
     if (ats, ext) == (job.ats, job.external_id) or preference(job) <= preference(current):
-        db.execute(f"UPDATE jobs SET ({_FIELDS}) = ({', '.join(['?'] * 15)}) WHERE id = ?", (*_values(job), jid))
+        db.execute(f"UPDATE jobs SET ({_FIELDS}) = ({', '.join(['?'] * _NFIELDS)}) WHERE id = ?", (*_values(job), jid))
         if not job.description and description:  # SmartRecruiters re-runs skip the detail call
             db.execute("UPDATE jobs SET description = ? WHERE id = ?", (description, jid))
     db.execute("UPDATE jobs SET last_seen_at = ?, status = 'active' WHERE id = ?", (now, jid))

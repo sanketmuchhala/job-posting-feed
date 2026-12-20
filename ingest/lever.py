@@ -46,5 +46,7 @@ def parse(postings: list[dict], company: Company) -> list[dict]:
             "apply_url": p.get("hostedUrl"),
             "posted_at": p.get("createdAt"),  # epoch ms; present in responses though not in the docs table
             "work_model": p.get("workplaceType"),
+            "structured": {"salaryRange": p.get("salaryRange") or None, "country": p.get("country") or None,
+                           "workplaceType": p.get("workplaceType") or None},
         })
     return out

@@ -63,6 +63,9 @@ jobs:
       - name: Ingest
         run: uv run python -m ingest.run
 
+      - name: Backfill classification and enrichment
+        run: uv run python -m ingest.backfill   # idempotent: only rows never processed or from an older version
+
       - name: Expiry check
         run: |
           if [ "${{ inputs.refresh }}" = "true" ] || [ "$(date -u +%H)" = "03" ] || [ "$(date -u +%H)" = "04" ]; then  # schedules can start late

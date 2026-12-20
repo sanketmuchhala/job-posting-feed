@@ -64,6 +64,27 @@ def test_client_is_anonymous_paced_and_backs_off():
         assert "authorization" not in call.headers and "cookie" not in call.headers
 
 
+def test_backoff_and_pacing_are_jittered():
+    sleeps, hits = [], {"n": 0}
+
+    def flaky(request):
+        hits["n"] += 1
+        return httpx.Response(429) if hits["n"] <= 2 else httpx.Response(200, json={"jobs": []})
+
+    web = FakeWeb({"boards-api.greenhouse.io/v1/boards/acme/jobs": flaky})
+    client = web.client(rand=lambda: 1.0, jitter=0.2)
+    client.sleep = sleeps.append
+    greenhouse.fetch(client, Company("greenhouse", "acme", "Acme"))
+    assert 1.2 in sleeps and 2.4 in sleeps  # exponential backoff plus up to 20% jitter
+    assert any(0.5 < s <= 0.6 for s in sleeps)  # pacing: 0.5 s interval, jittered upward, never shorter
+    assert client.min_interval == 0.5  # never faster than 2 requests/second per host
+
+
+def test_client_has_explicit_timeouts():
+    t = FakeWeb().client()._client.timeout
+    assert (t.connect, t.read, t.write, t.pool) == (10.0, 30.0, 10.0, 10.0)
+
+
 def test_robots_disallow_is_honoured():
     from ingest.http import RobotsDisallowed
     web = FakeWeb(ats_routes(), robots={"api.ashbyhq.com": "User-agent: *\nDisallow: /posting-api/"})

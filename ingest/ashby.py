@@ -15,7 +15,7 @@ API = "https://api.ashbyhq.com/posting-api/job-board/{slug}"
 
 
 def fetch(client: PoliteClient, company: Company, known: dict[str, str] | None = None) -> list[dict]:
-    resp = client.get(API.format(slug=company.slug))
+    resp = client.get(API.format(slug=company.slug), params={"includeCompensation": "true"})
     if resp.status_code == 404:
         raise BoardNotFound(f"ashby board {company.slug!r} not found")
     resp.raise_for_status()
@@ -27,6 +27,7 @@ def parse(payload: dict, company: Company) -> list[dict]:
     for job in payload.get("jobs") or []:
         if job.get("isListed") is False:
             continue
+        comp = job.get("compensation") or {}
         locations = [job.get("location") or ""] + [
             (s.get("location") if isinstance(s, dict) else str(s)) for s in job.get("secondaryLocations") or []]
         out.append({
@@ -38,5 +39,11 @@ def parse(payload: dict, company: Company) -> list[dict]:
             "apply_url": job.get("jobUrl"),
             "posted_at": job.get("publishedAt"),
             "work_model": job.get("workplaceType") or ("remote" if job.get("isRemote") else ""),
+            "structured": {
+                "compensation": {k: comp.get(k) for k in ("summaryComponents", "scrapeableCompensationSalarySummary")},
+                "address": (job.get("address") or {}).get("postalAddress") or None,
+                "workplaceType": job.get("workplaceType") or None,
+                "isRemote": job.get("isRemote"),
+            },
         })
     return out

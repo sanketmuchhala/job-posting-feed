@@ -22,7 +22,8 @@ pytestmark = pytest.mark.skipif(not URL, reason="set TEST_POSTGRES_URL to run ag
 def pg(monkeypatch):
     monkeypatch.undo()  # the socket guard would block the local Postgres connection
     db = store.DB(URL)
-    for table in ("job_postings", "quarantine", "ingest_log", "jobs", "schema_migrations"):
+    for table in ("job_locations", "classification_overrides", "job_postings", "quarantine", "ingest_log", "jobs",
+                  "schema_migrations"):
         db.execute(f"DROP TABLE IF EXISTS {table} CASCADE")
     db.commit()
     store.migrate(db)
@@ -38,6 +39,9 @@ def test_postgres_round_trip(pg):
     assert all(is_direct(u, s) for s, u in rows)
     r2 = ingest(pg, FakeWeb(ats_routes()).client(), COMPANIES, now=lambda: NOW + timedelta(hours=1))
     assert r2.new == 0
+    assert pg.query("SELECT COUNT(*) FROM jobs WHERE classification_status = 'pending' OR enrich_version IS NULL") == [
+        (0,)]
+    assert pg.query("SELECT COUNT(*) FROM jobs j WHERE search_tsv @@ plainto_tsquery('english', 'engineer')")[0][0] > 0
     import psycopg
     with pytest.raises(psycopg.errors.CheckViolation):
         pg.execute("UPDATE jobs SET apply_url = 'http://x.example' WHERE ats = 'ashby'")

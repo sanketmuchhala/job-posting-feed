@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import logging
+import random
 import time
 from collections.abc import Callable
 from urllib.parse import urlsplit
@@ -30,7 +31,10 @@ class RobotsDisallowed(RuntimeError):
 class PoliteClient:
     def __init__(self, *, transport: httpx.BaseTransport | None = None, min_interval: float = 0.5,
                  sleep: Callable[[float], None] = time.sleep, clock: Callable[[], float] = time.monotonic,
-                 timeout: float = 20.0, respect_robots: bool = True) -> None:
+                 timeout: float | httpx.Timeout | None = None, respect_robots: bool = True,
+                 jitter: float = 0.2, rand: Callable[[], float] = random.random) -> None:
+        # Explicit per-phase timeouts: a slow board cannot stall the run.
+        timeout = timeout if timeout is not None else httpx.Timeout(connect=10.0, read=30.0, write=10.0, pool=10.0)
         self._client = httpx.Client(transport=transport, timeout=timeout, follow_redirects=True,
                                     headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
                                     trust_env=False)
@@ -38,6 +42,8 @@ class PoliteClient:
         self.sleep = sleep
         self.clock = clock
         self.respect_robots = respect_robots
+        self.jitter = jitter  # up to this fraction of the interval is added at random, so runs never align
+        self.rand = rand
         self._last: dict[str, float] = {}
         self._robots: dict[str, RobotFileParser | None] = {}
         self.requests = 0
@@ -54,7 +60,8 @@ class PoliteClient:
     def _pace(self, host: str) -> None:
         last = self._last.get(host)
         if last is not None:
-            wait = self._interval(host) - (self.clock() - last)
+            interval = self._interval(host)
+            wait = interval * (1 + self.jitter * self.rand()) - (self.clock() - last)
             if wait > 0:
                 self.sleep(wait)
         self._last[host] = self.clock()
@@ -98,7 +105,7 @@ class PoliteClient:
             self._client.cookies.clear()
             if resp.status_code != 429 and resp.status_code < 500 or attempt == RETRIES:
                 return resp
-            wait = _retry_after(resp) or 2.0 ** attempt
+            wait = (_retry_after(resp) or 2.0 ** attempt) * (1 + self.jitter * self.rand())
             log.info("%s %s -> %s, retrying in %.1fs", method, url, resp.status_code, min(wait, MAX_WAIT))
             self.sleep(min(wait, MAX_WAIT))
         raise AssertionError("unreachable")
