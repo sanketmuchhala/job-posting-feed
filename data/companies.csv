@@ -1,78 +1,801 @@
 company_slug,company_name,ats_provider,board_token,tier,sector,careers_url,notes
-adobe,Adobe,workday,adobe/wd5/external_experienced,A,enterprise-saas,https://adobe.wd5.myworkdayjobs.com/external_experienced,from config/companies.yml (verified 2026-12-20)
+0x,0x,ashby,0x,B,other,https://jobs.ashbyhq.com/0x,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 5 jobs
+15five,15Five,lever,15five,B,other,https://jobs.lever.co/15five,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 5 jobs
+1mind,1Mind,ashby,1mind,B,other,https://jobs.ashbyhq.com/1mind,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 8 jobs
+1password,1Password,ashby,1password,B,other,https://jobs.ashbyhq.com/1password,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 62 jobs
+1x-technologies,1X Technologies,ashby,1x,A,other,https://jobs.ashbyhq.com/1x,bootstrap 2026-12-20 from tolara-atlas; 31 CS of 142 jobs
+3e,3E,ashby,3e,B,other,https://jobs.ashbyhq.com/3e,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 11 jobs
+6sense,6sense,greenhouse,6sense,B,other,https://job-boards.greenhouse.io/6sense,bootstrap 2026-12-20 from tolara-atlas; 16 CS of 35 jobs
+84-51,84.51° ,greenhouse,8451,B,other,https://job-boards.greenhouse.io/8451,bootstrap 2026-12-20 from tolara-atlas; 15 CS of 21 jobs
+abby-care,Abby Care,ashby,abby-care,B,other,https://jobs.ashbyhq.com/abby-care,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 35 jobs
+abridge,Abridge,ashby,abridge,B,other,https://jobs.ashbyhq.com/abridge,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 36 jobs
+acorns,Acorns,ashby,acorns,B,other,https://jobs.ashbyhq.com/acorns,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 8 jobs
+acquia,Acquia,greenhouse,acquia,B,other,https://job-boards.greenhouse.io/acquia,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 5 jobs
+actblue,ActBlue,greenhouse,actblue,B,other,https://job-boards.greenhouse.io/actblue,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+activecampaign,ActiveCampaign,lever,activecampaign,B,other,https://jobs.lever.co/activecampaign,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 7 jobs
+adaptive-security,Adaptive Security,ashby,adaptivesecurity,B,cybersecurity,https://jobs.ashbyhq.com/adaptivesecurity,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 12 jobs
+adaptive-shield,Adaptive Shield,ashby,adaptive,B,other,https://jobs.ashbyhq.com/adaptive,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 7 jobs
+addi,Addi,ashby,Addi,B,other,https://jobs.ashbyhq.com/Addi,bootstrap 2026-12-20 from tolara-atlas; 11 CS of 25 jobs
+adhoclabs,Adhoclabs,lever,adhoclabs,B,other,https://jobs.lever.co/adhoclabs,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+adobe,Adobe,workday,adobe/wd5/external_experienced,B,enterprise-saas,https://adobe.wd5.myworkdayjobs.com/external_experienced,from config/companies.yml (verified 2026-12-20)
+aeva,Aeva,lever,aeva,B,other,https://jobs.lever.co/aeva,bootstrap 2026-12-20 from tolara-atlas; 12 CS of 50 jobs
 affirm,Affirm,greenhouse,affirm,A,fintech,https://job-boards.greenhouse.io/affirm,from config/companies.yml (verified 2026-12-20)
+aftership,AfterShip,greenhouse,aftership,B,other,https://job-boards.greenhouse.io/aftership,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 8 jobs
+agility-robotics,Agility Robotics,greenhouse,agilityrobotics,A,ai-infra,https://job-boards.greenhouse.io/agilityrobotics,bootstrap 2026-12-20 from tolara-atlas; 29 CS of 58 jobs
+air,Air,greenhouse,air,A,ai-infra,https://job-boards.greenhouse.io/air,bootstrap 2026-12-20 from tolara-atlas; 23 CS of 42 jobs
 airbnb,Airbnb,greenhouse,airbnb,A,consumer,https://job-boards.greenhouse.io/airbnb,from config/companies.yml (verified 2026-12-20)
+airbyte,Airbyte,ashby,airbyte,B,other,https://jobs.ashbyhq.com/airbyte,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 10 jobs
+airslate,Airslate,lever,airslate,B,other,https://jobs.lever.co/airslate,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 14 jobs
+aiwyn,Aiwyn,ashby,aiwyn,B,other,https://jobs.ashbyhq.com/aiwyn,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 3 jobs
+akasa,AKASA,ashby,AKASA,B,other,https://jobs.ashbyhq.com/AKASA,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 10 jobs
+alchemy,Alchemy,ashby,alchemy,B,other,https://jobs.ashbyhq.com/alchemy,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 14 jobs
+aledade,Aledade,lever,aledade,B,other,https://jobs.lever.co/aledade,bootstrap 2026-12-20 from tolara-atlas; 16 CS of 69 jobs
+algolia,Algolia,greenhouse,algolia,B,other,https://job-boards.greenhouse.io/algolia,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 25 jobs
+alloy,Alloy,greenhouse,alloy,B,other,https://job-boards.greenhouse.io/alloy,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 31 jobs
+alpaca,Alpaca ,greenhouse,alpaca,A,other,https://job-boards.greenhouse.io/alpaca,bootstrap 2026-12-20 from tolara-atlas; 46 CS of 75 jobs
+alphasense,AlphaSense,greenhouse,alphasense,A,other,https://job-boards.greenhouse.io/alphasense,bootstrap 2026-12-20 from tolara-atlas; 30 CS of 161 jobs
+altimate,Altimate,ashby,altimate,B,other,https://jobs.ashbyhq.com/altimate,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 6 jobs
+amanotes,Amanotes,lever,amanotes,B,other,https://jobs.lever.co/amanotes,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 10 jobs
+ambience-healthcare,Ambience Healthcare,ashby,ambiencehealthcare,B,other,https://jobs.ashbyhq.com/ambiencehealthcare,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 18 jobs
+ambient-ai,Ambient.ai,ashby,ambient.ai,B,ai-infra,https://jobs.ashbyhq.com/ambient.ai,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 25 jobs
+amperity,Amperity,greenhouse,amperity,B,other,https://job-boards.greenhouse.io/amperity,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 14 jobs
+anchorage-digital,Anchorage Digital,lever,anchorage,B,other,https://jobs.lever.co/anchorage,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 10 jobs
 anduril-industries,Anduril Industries,greenhouse,andurilindustries,A,other,https://job-boards.greenhouse.io/andurilindustries,from config/companies.yml (verified 2026-12-20)
+anomalo,Anomalo,ashby,anomalo,B,other,https://jobs.ashbyhq.com/anomalo,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
 anthropic,Anthropic,greenhouse,anthropic,A,ai-infra,https://job-boards.greenhouse.io/anthropic,from config/companies.yml (verified 2026-12-20)
+apollo-graphql,Apollo GraphQL,ashby,apollo-graphql,B,other,https://jobs.ashbyhq.com/apollo-graphql,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 9 jobs
+applied-intuition,Applied Intuition,ashby,applied,A,other,https://jobs.ashbyhq.com/applied,bootstrap 2026-12-20 from tolara-atlas; 149 CS of 243 jobs
+applovin,AppLovin,greenhouse,applovin,B,other,https://job-boards.greenhouse.io/applovin,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 35 jobs
+appomni,AppOmni,greenhouse,appomni,B,other,https://job-boards.greenhouse.io/appomni,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 3 jobs
+appsflyer,AppsFlyer,greenhouse,appsflyer,B,other,https://job-boards.greenhouse.io/appsflyer,bootstrap 2026-12-20 from tolara-atlas; 20 CS of 50 jobs
+apptronik,Apptronik,greenhouse,apptronik,A,other,https://job-boards.greenhouse.io/apptronik,bootstrap 2026-12-20 from tolara-atlas; 35 CS of 82 jobs
+arionkoder,Arionkoder,greenhouse,arionkoder,B,other,https://job-boards.greenhouse.io/arionkoder,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 9 jobs
+arlo,Arlo,ashby,arlo,B,other,https://jobs.ashbyhq.com/arlo,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 3 jobs
+arta-finance,Arta Finance,ashby,artafinance,B,other,https://jobs.ashbyhq.com/artafinance,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 7 jobs
+artian,Artian,ashby,artian,B,other,https://jobs.ashbyhq.com/artian,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 9 jobs
 asana,Asana,greenhouse,asana,A,enterprise-saas,https://job-boards.greenhouse.io/asana,from config/companies.yml (verified 2026-12-20)
-benchling,Benchling,ashby,benchling,A,enterprise-saas,https://jobs.ashbyhq.com/benchling,from config/companies.yml (verified 2026-12-20)
+ascertain,Ascertain,ashby,ascertain,B,other,https://jobs.ashbyhq.com/ascertain,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 4 jobs
+ashby,Ashby,ashby,ashby,B,other,https://jobs.ashbyhq.com/ashby,bootstrap 2026-12-20 from tolara-atlas; 17 CS of 60 jobs
+assembledhq,Assembledhq,ashby,assembledhq,B,other,https://jobs.ashbyhq.com/assembledhq,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 19 jobs
+assemblyai,AssemblyAI,greenhouse,assemblyai,B,other,https://job-boards.greenhouse.io/assemblyai,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 20 jobs
+assorthealth,Assorthealth,ashby,assorthealth,B,other,https://jobs.ashbyhq.com/assorthealth,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 31 jobs
+astra,Astra,ashby,astra,B,other,https://jobs.ashbyhq.com/astra,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 5 jobs
+astranis,Astranis,greenhouse,astranis,A,other,https://job-boards.greenhouse.io/astranis,bootstrap 2026-12-20 from tolara-atlas; 35 CS of 142 jobs
+astronomer,Astronomer,ashby,astronomer,B,other,https://jobs.ashbyhq.com/astronomer,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 17 jobs
+atlan,Atlan,ashby,atlan,B,other,https://jobs.ashbyhq.com/atlan,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 9 jobs
+atlas-hxm,Atlas HXM,ashby,atlas,B,other,https://jobs.ashbyhq.com/atlas,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 9 jobs
+atlys,Atlys,ashby,atlys,B,other,https://jobs.ashbyhq.com/atlys,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 21 jobs
+atoms,Atoms,greenhouse,atoms,A,other,https://job-boards.greenhouse.io/atoms,bootstrap 2026-12-20 from tolara-atlas; 49 CS of 136 jobs
+attentive,Attentive,greenhouse,attentive,B,other,https://job-boards.greenhouse.io/attentive,bootstrap 2026-12-20 from tolara-atlas; 20 CS of 34 jobs
+authzed,Authzed,ashby,authzed,B,other,https://jobs.ashbyhq.com/authzed,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 5 jobs
+ava-labs,Ava Labs,ashby,ava-labs,B,other,https://jobs.ashbyhq.com/ava-labs,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 11 jobs
+avetta-llc,"Avetta, LLC",greenhouse,avetta,B,other,https://job-boards.greenhouse.io/avetta,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 29 jobs
+babbel,Babbel,ashby,babbel,B,other,https://jobs.ashbyhq.com/babbel,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 7 jobs
+backblaze-external-website,Backblaze External Website,greenhouse,backblaze,A,other,https://job-boards.greenhouse.io/backblaze,bootstrap 2026-12-20 from tolara-atlas; 22 CS of 35 jobs
+backmarket,Backmarket,ashby,backmarket,B,other,https://jobs.ashbyhq.com/backmarket,bootstrap 2026-12-20 from tolara-atlas; 15 CS of 25 jobs
+bandwidth,Bandwidth,greenhouse,bandwidth,B,other,https://job-boards.greenhouse.io/bandwidth,bootstrap 2026-12-20 from tolara-atlas; 17 CS of 40 jobs
+base-power,Base Power,ashby,base-power,A,other,https://jobs.ashbyhq.com/base-power,bootstrap 2026-12-20 from tolara-atlas; 38 CS of 211 jobs
+baseten,Baseten,ashby,baseten,A,other,https://jobs.ashbyhq.com/baseten,bootstrap 2026-12-20 from tolara-atlas; 56 CS of 111 jobs
+bastion,Bastion,ashby,bastion,B,other,https://jobs.ashbyhq.com/bastion,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 5 jobs
+baton-a-ryder-technology-lab,Baton (A Ryder Technology Lab),greenhouse,baton,B,other,https://job-boards.greenhouse.io/baton,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 3 jobs
+beamery,Beamery,ashby,beamery,B,other,https://jobs.ashbyhq.com/beamery,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 7 jobs
+bellese,Bellese,lever,bellese,B,other,https://jobs.lever.co/bellese,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+benchling,Benchling,ashby,benchling,B,enterprise-saas,https://jobs.ashbyhq.com/benchling,from config/companies.yml (verified 2026-12-20)
+bestegg,BestEgg,lever,BestEgg,B,other,https://jobs.lever.co/BestEgg,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 4 jobs
+bestow,Bestow,ashby,bestow,B,other,https://jobs.ashbyhq.com/bestow,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 6 jobs
+betterment,Betterment,greenhouse,betterment,B,other,https://job-boards.greenhouse.io/betterment,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 17 jobs
+betterup,BetterUp,ashby,betterup,B,other,https://jobs.ashbyhq.com/betterup,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 7 jobs
+beyondtrust,BeyondTrust,greenhouse,beyondtrust,B,other,https://job-boards.greenhouse.io/beyondtrust,bootstrap 2026-12-20 from tolara-atlas; 14 CS of 33 jobs
+bigger-games,Bigger Games,ashby,biggergames,B,consumer,https://jobs.ashbyhq.com/biggergames,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 16 jobs
+bigid,BigID,greenhouse,bigid,B,other,https://job-boards.greenhouse.io/bigid,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 14 jobs
+bill,BILL,greenhouse,billcom,B,other,https://job-boards.greenhouse.io/billcom,bootstrap 2026-12-20 from tolara-atlas; 19 CS of 41 jobs
+bitgo,BitGo,greenhouse,bitgo,B,other,https://job-boards.greenhouse.io/bitgo,bootstrap 2026-12-20 from tolara-atlas; 21 CS of 50 jobs
+bjakcareer,Bjakcareer,ashby,bjakcareer,A,other,https://jobs.ashbyhq.com/bjakcareer,bootstrap 2026-12-20 from tolara-atlas; 1043 CS of 1542 jobs
+black-forest-labs,Black Forest Labs,ashby,black-forest-labs,B,other,https://jobs.ashbyhq.com/black-forest-labs,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 15 jobs
+blackbird-xyz,Blackbird.xyz,ashby,blackbird-labs-inc,B,other,https://jobs.ashbyhq.com/blackbird-labs-inc,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 5 jobs
+blacksky,BlackSky,greenhouse,blacksky,B,other,https://job-boards.greenhouse.io/blacksky,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 33 jobs
+bland,Bland,ashby,bland,B,other,https://jobs.ashbyhq.com/bland,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 14 jobs
+blend,Blend,greenhouse,blend,B,other,https://job-boards.greenhouse.io/blend,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 8 jobs
+boulevard,Boulevard,greenhouse,boulevard,B,other,https://job-boards.greenhouse.io/boulevard,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 13 jobs
+bounce,Bounce,ashby,Bounce,B,other,https://jobs.ashbyhq.com/Bounce,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 10 jobs
+box,Box,greenhouse,boxinc,A,other,https://job-boards.greenhouse.io/boxinc,bootstrap 2026-12-20 from tolara-atlas; 42 CS of 131 jobs
+braintrust,Braintrust,ashby,braintrust,B,other,https://jobs.ashbyhq.com/braintrust,bootstrap 2026-12-20 from tolara-atlas; 16 CS of 40 jobs
+branch-metrics,Branch Metrics,greenhouse,branchmetrics,B,other,https://job-boards.greenhouse.io/branchmetrics,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 5 jobs
+brandlight,Brandlight,ashby,brandlight,B,other,https://jobs.ashbyhq.com/brandlight,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 19 jobs
+brandwatch,Brandwatch,greenhouse,brandwatch,B,other,https://job-boards.greenhouse.io/brandwatch,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 11 jobs
+braze,Braze,greenhouse,braze,A,other,https://job-boards.greenhouse.io/braze,bootstrap 2026-12-20 from tolara-atlas; 88 CS of 377 jobs
+brellium,Brellium,ashby,brellium,B,other,https://jobs.ashbyhq.com/brellium,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 5 jobs
 brex,Brex,greenhouse,brex,A,fintech,https://job-boards.greenhouse.io/brex,from config/companies.yml (verified 2026-12-20)
-broadcom,Broadcom,workday,broadcom/wd1/External_Career,A,ai-infra,https://broadcom.wd1.myworkdayjobs.com/External_Career,from config/companies.yml (verified 2026-12-20)
+bright-machines,Bright Machines,lever,brightmachines,B,other,https://jobs.lever.co/brightmachines,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 14 jobs
+broadcom,Broadcom,workday,broadcom/wd1/External_Career,B,ai-infra,https://broadcom.wd1.myworkdayjobs.com/External_Career,from config/companies.yml (verified 2026-12-20)
+broccoli,Broccoli,ashby,broccoli,B,other,https://jobs.ashbyhq.com/broccoli,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 17 jobs
+bubble,Bubble,ashby,bubble,B,other,https://jobs.ashbyhq.com/bubble,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+buffer,Buffer,ashby,buffer,B,other,https://jobs.ashbyhq.com/buffer,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 2 jobs
+bugcrowd,Bugcrowd,greenhouse,bugcrowd,B,other,https://job-boards.greenhouse.io/bugcrowd,bootstrap 2026-12-20 from tolara-atlas; 11 CS of 15 jobs
+buildkite,Buildkite,greenhouse,buildkite,B,other,https://job-boards.greenhouse.io/buildkite,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 18 jobs
+built-robotics,Built Robotics,ashby,built-robotics,B,ai-infra,https://jobs.ashbyhq.com/built-robotics,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 7 jobs
+butterfly-mx,Butterfly MX,ashby,butterflymx,B,other,https://jobs.ashbyhq.com/butterflymx,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 5 jobs
+bynder,Bynder,ashby,bynder,B,other,https://jobs.ashbyhq.com/bynder,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 29 jobs
+c1,C1,ashby,c1,B,other,https://jobs.ashbyhq.com/c1,bootstrap 2026-12-20 from tolara-atlas; 11 CS of 18 jobs
+cadence-solutions,Cadence Solutions,greenhouse,solutions,B,other,https://job-boards.greenhouse.io/solutions,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 14 jobs
+calm-com,Calm.com,greenhouse,calm,B,other,https://job-boards.greenhouse.io/calm,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 3 jobs
+cambly,Cambly,ashby,cambly,B,other,https://jobs.ashbyhq.com/cambly,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 8 jobs
+canvas-medical,Canvas Medical,lever,canvasmedical,B,other,https://jobs.lever.co/canvasmedical,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 6 jobs
+capella-space,Capella Space,greenhouse,capellaspace,B,other,https://job-boards.greenhouse.io/capellaspace,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 14 jobs
 capital-one,Capital One,workday,capitalone/wd12/Capital_One,A,fintech,https://capitalone.wd12.myworkdayjobs.com/Capital_One,from config/companies.yml (verified 2026-12-20)
-carta,Carta,greenhouse,carta,A,fintech,https://job-boards.greenhouse.io/carta,from config/companies.yml (verified 2026-12-20)
+capsule,Capsule,ashby,capsule,B,other,https://jobs.ashbyhq.com/capsule,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 4 jobs
+cardless,Cardless,ashby,cardless,B,other,https://jobs.ashbyhq.com/cardless,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 18 jobs
+cargomatic,Cargomatic,greenhouse,cargomatic,B,other,https://job-boards.greenhouse.io/cargomatic,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 19 jobs
+carrot,Carrot,greenhouse,carrotfertility,B,other,https://job-boards.greenhouse.io/carrotfertility,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 10 jobs
+carta,Carta,greenhouse,carta,B,fintech,https://job-boards.greenhouse.io/carta,from config/companies.yml (verified 2026-12-20)
+cartesia,Cartesia,ashby,cartesia,B,other,https://jobs.ashbyhq.com/cartesia,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 23 jobs
+cayuse,Cayuse,greenhouse,cayuse,B,other,https://job-boards.greenhouse.io/cayuse,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 3 jobs
+celigo,Celigo,greenhouse,celigo,B,other,https://job-boards.greenhouse.io/celigo,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 9 jobs
+censys,Censys,greenhouse,censys,B,other,https://job-boards.greenhouse.io/censys,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 19 jobs
+cerebras,Cerebras,ashby,cerebras,A,other,https://jobs.ashbyhq.com/cerebras,bootstrap 2026-12-20 from tolara-atlas; 68 CS of 109 jobs
+chalk,Chalk,ashby,chalk,B,other,https://jobs.ashbyhq.com/chalk,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 18 jobs
+charm-industrial,Charm Industrial,lever,charmindustrial,B,other,https://jobs.lever.co/charmindustrial,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 10 jobs
+checkly,Checkly,ashby,checkly,B,other,https://jobs.ashbyhq.com/checkly,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+checkr,Checkr,greenhouse,checkr,B,other,https://job-boards.greenhouse.io/checkr,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 33 jobs
 chime,Chime,greenhouse,chime,A,fintech,https://job-boards.greenhouse.io/chime,from config/companies.yml (verified 2026-12-20)
+chownow,ChowNow,lever,chownow,B,other,https://jobs.lever.co/chownow,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 5 jobs
+chromatic,Chromatic,ashby,chromatic,B,other,https://jobs.ashbyhq.com/chromatic,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 5 jobs
+circle,Circle,ashby,circle,B,other,https://jobs.ashbyhq.com/circle,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 4 jobs
+cision,Cision,greenhouse,cision,B,other,https://job-boards.greenhouse.io/cision,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 29 jobs
+civilgrid,Civilgrid,ashby,civilgrid,B,other,https://jobs.ashbyhq.com/civilgrid,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 8 jobs
+clasp-group,Clasp Group,ashby,clasp-group,B,other,https://jobs.ashbyhq.com/clasp-group,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 5 jobs
+classdojo,Classdojo,ashby,classdojo,B,other,https://jobs.ashbyhq.com/classdojo,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 13 jobs
+clickhouse,ClickHouse,ashby,clickhouse,A,other,https://jobs.ashbyhq.com/clickhouse,bootstrap 2026-12-20 from tolara-atlas; 149 CS of 227 jobs
+clickup,Clickup,ashby,clickup,A,other,https://jobs.ashbyhq.com/clickup,bootstrap 2026-12-20 from tolara-atlas; 30 CS of 42 jobs
+close,Close,ashby,close,B,other,https://jobs.ashbyhq.com/close,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
 cloudflare,Cloudflare,greenhouse,cloudflare,A,cloud-data,https://job-boards.greenhouse.io/cloudflare,from config/companies.yml (verified 2026-12-20)
-cockroach-labs,Cockroach Labs,greenhouse,cockroachlabs,A,cloud-data,https://job-boards.greenhouse.io/cockroachlabs,from config/companies.yml (verified 2026-12-20)
+clouted,Clouted,ashby,clouted,B,other,https://jobs.ashbyhq.com/clouted,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 8 jobs
+clover-health,Clover Health,greenhouse,cloverhealth,B,other,https://job-boards.greenhouse.io/cloverhealth,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 52 jobs
+coalition-inc,"Coalition, Inc.",greenhouse,coalition,B,other,https://job-boards.greenhouse.io/coalition,bootstrap 2026-12-20 from tolara-atlas; 17 CS of 34 jobs
+cockroach-labs,Cockroach Labs,greenhouse,cockroachlabs,B,cloud-data,https://job-boards.greenhouse.io/cockroachlabs,from config/companies.yml (verified 2026-12-20)
+codat,Codat,ashby,codat,B,other,https://jobs.ashbyhq.com/codat,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 7 jobs
+code-metal,Code Metal,ashby,code-metal,B,devtools,https://jobs.ashbyhq.com/code-metal,bootstrap 2026-12-20 from tolara-atlas; 21 CS of 47 jobs
+codepath,CodePath,greenhouse,codepath,B,other,https://job-boards.greenhouse.io/codepath,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 12 jobs
+cognism,Cognism,greenhouse,cognism,B,other,https://job-boards.greenhouse.io/cognism,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 8 jobs
 cohere,Cohere,ashby,cohere,A,ai-infra,https://jobs.ashbyhq.com/cohere,from config/companies.yml (verified 2026-12-20)
 coinbase,Coinbase,greenhouse,coinbase,A,fintech,https://job-boards.greenhouse.io/coinbase,from config/companies.yml (verified 2026-12-20)
+coingecko,CoinGecko,lever,coingecko,B,other,https://jobs.lever.co/coingecko,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 9 jobs
+coinmarketcap,CoinMarketCap,lever,coinmarketcap,B,other,https://jobs.lever.co/coinmarketcap,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 9 jobs
+collibra,Collibra,greenhouse,collibra,B,other,https://job-boards.greenhouse.io/collibra,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 20 jobs
+color-health,Color Health,ashby,color-health,B,other,https://jobs.ashbyhq.com/color-health,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 14 jobs
+column-bank,Column Bank,ashby,column,B,fintech,https://jobs.ashbyhq.com/column,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 27 jobs
+commure,Commure,ashby,commure,A,other,https://jobs.ashbyhq.com/commure,bootstrap 2026-12-20 from tolara-atlas; 28 CS of 67 jobs
+companycam,CompanyCam,ashby,companycam,B,other,https://jobs.ashbyhq.com/companycam,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 6 jobs
+constant-contact,Constant Contact,greenhouse,constantcontact,B,other,https://job-boards.greenhouse.io/constantcontact,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 11 jobs
+contentful,Contentful,greenhouse,contentful,B,other,https://job-boards.greenhouse.io/contentful,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 44 jobs
+contentstack,Contentstack,greenhouse,contentstack,B,other,https://job-boards.greenhouse.io/contentstack,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 14 jobs
+convex,Convex,ashby,convex-dev,B,other,https://jobs.ashbyhq.com/convex-dev,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 9 jobs
+cookunity,CookUnity,greenhouse,cookunity,B,other,https://job-boards.greenhouse.io/cookunity,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 134 jobs
+corelight,Corelight,greenhouse,corelight,B,other,https://job-boards.greenhouse.io/corelight,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 13 jobs
+coreweave,CoreWeave,greenhouse,coreweave,A,other,https://job-boards.greenhouse.io/coreweave,bootstrap 2026-12-20 from tolara-atlas; 124 CS of 329 jobs
+corti,Corti,ashby,corti,B,other,https://jobs.ashbyhq.com/corti,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 7 jobs
+counsel,Counsel,ashby,counsel,B,other,https://jobs.ashbyhq.com/counsel,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 7 jobs
+creatoriq,Creatoriq,ashby,creatoriq,B,other,https://jobs.ashbyhq.com/creatoriq,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 21 jobs
+cresta,Cresta,greenhouse,cresta,A,other,https://job-boards.greenhouse.io/cresta,bootstrap 2026-12-20 from tolara-atlas; 34 CS of 59 jobs
 crowdstrike,CrowdStrike,workday,crowdstrike/wd5/crowdstrikecareers,A,cybersecurity,https://crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers,from config/companies.yml (verified 2026-12-20)
+crusoe-energy,Crusoe Energy,ashby,crusoe,A,other,https://jobs.ashbyhq.com/crusoe,bootstrap 2026-12-20 from tolara-atlas; 68 CS of 245 jobs
+culture-amp,Culture Amp,greenhouse,cultureamp,B,other,https://job-boards.greenhouse.io/cultureamp,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 21 jobs
+curated,Curated,ashby,curated,B,other,https://jobs.ashbyhq.com/curated,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+customer-io,Customer.io,greenhouse,customerio,B,other,https://job-boards.greenhouse.io/customerio,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 14 jobs
+dash0,Dash0,ashby,dash0,B,other,https://jobs.ashbyhq.com/dash0,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 7 jobs
+dashlane,Dashlane,greenhouse,dashlane,B,other,https://job-boards.greenhouse.io/dashlane,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 20 jobs
+databento,Databento,greenhouse,databento,B,other,https://job-boards.greenhouse.io/databento,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 21 jobs
 databricks,Databricks,greenhouse,databricks,A,ai-infra,https://job-boards.greenhouse.io/databricks,from config/companies.yml (verified 2026-12-20)
 datadog,Datadog,greenhouse,datadog,A,devtools,https://job-boards.greenhouse.io/datadog,from config/companies.yml (verified 2026-12-20)
-discord,Discord,greenhouse,discord,A,enterprise-saas,https://job-boards.greenhouse.io/discord,from config/companies.yml (verified 2026-12-20)
+datagrail,DataGrail,greenhouse,datagrail,B,other,https://job-boards.greenhouse.io/datagrail,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 5 jobs
+datalab,Datalab,ashby,datalab,B,other,https://jobs.ashbyhq.com/datalab,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 3 jobs
+dave,Dave,ashby,dave,B,other,https://jobs.ashbyhq.com/dave,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 7 jobs
+dealpath,Dealpath,greenhouse,dealpath,B,other,https://job-boards.greenhouse.io/dealpath,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 7 jobs
+decagon,Decagon,ashby,decagon,A,other,https://jobs.ashbyhq.com/decagon,bootstrap 2026-12-20 from tolara-atlas; 44 CS of 87 jobs
+deepgram,Deepgram,ashby,deepgram,B,other,https://jobs.ashbyhq.com/deepgram,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 36 jobs
+deepl,DeepL,ashby,deepl,B,other,https://jobs.ashbyhq.com/deepl,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 6 jobs
+delinea,Delinea,ashby,delinea,A,other,https://jobs.ashbyhq.com/delinea,bootstrap 2026-12-20 from tolara-atlas; 38 CS of 79 jobs
+demandbase,Demandbase,ashby,demandbase,B,other,https://jobs.ashbyhq.com/demandbase,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 10 jobs
+descope,Descope,greenhouse,descope,B,other,https://job-boards.greenhouse.io/descope,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 8 jobs
+descript,Descript,greenhouse,descript,B,other,https://job-boards.greenhouse.io/descript,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 13 jobs
+dexterity-inc,Dexterity Inc,lever,dexterity,B,other,https://jobs.lever.co/dexterity,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 6 jobs
+discord,Discord,greenhouse,discord,B,enterprise-saas,https://job-boards.greenhouse.io/discord,from config/companies.yml (verified 2026-12-20)
+distrokid,DistroKid,greenhouse,distrokid,B,other,https://job-boards.greenhouse.io/distrokid,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+divergent,Divergent,greenhouse,divergent,A,other,https://job-boards.greenhouse.io/divergent,bootstrap 2026-12-20 from tolara-atlas; 35 CS of 145 jobs
+docker,Docker,ashby,docker,B,other,https://jobs.ashbyhq.com/docker,bootstrap 2026-12-20 from tolara-atlas; 20 CS of 28 jobs
+doma-technology-llc,Doma Technology LLC,greenhouse,doma,B,other,https://job-boards.greenhouse.io/doma,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 4 jobs
+doordash-usa,DoorDash USA,greenhouse,doordashusa,A,other,https://job-boards.greenhouse.io/doordashusa,bootstrap 2026-12-20 from tolara-atlas; 79 CS of 388 jobs
+doppel,Doppel,ashby,doppel,B,other,https://jobs.ashbyhq.com/doppel,bootstrap 2026-12-20 from tolara-atlas; 15 CS of 23 jobs
+drivemode,Drivemode,lever,drivemode,B,other,https://jobs.lever.co/drivemode,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 12 jobs
 dropbox,Dropbox,greenhouse,dropbox,A,cloud-data,https://job-boards.greenhouse.io/dropbox,from config/companies.yml (verified 2026-12-20)
+dualentry,Dualentry,ashby,dualentry,B,other,https://jobs.ashbyhq.com/dualentry,bootstrap 2026-12-20 from tolara-atlas; 12 CS of 64 jobs
 duolingo,Duolingo,greenhouse,duolingo,A,consumer,https://job-boards.greenhouse.io/duolingo,from config/companies.yml (verified 2026-12-20)
+dyno-therapeutics,Dyno Therapeutics,greenhouse,dynotherapeutics,B,other,https://job-boards.greenhouse.io/dynotherapeutics,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+earnin,EarnIn,greenhouse,earnin,B,other,https://job-boards.greenhouse.io/earnin,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 33 jobs
+easyship,Easyship,greenhouse,easyship,B,other,https://job-boards.greenhouse.io/easyship,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 17 jobs
+economicmodeling,Economicmodeling,lever,economicmodeling,B,other,https://jobs.lever.co/economicmodeling,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 18 jobs
+edmentum,Edmentum,greenhouse,edmentum,B,other,https://job-boards.greenhouse.io/edmentum,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 33 jobs
+eight-sleep,Eight Sleep,ashby,eightsleep,B,other,https://jobs.ashbyhq.com/eightsleep,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 31 jobs
 elastic,Elastic,greenhouse,elastic,A,devtools,https://job-boards.greenhouse.io/elastic,from config/companies.yml (verified 2026-12-20)
+elation-health,Elation Health,greenhouse,elationhealth,B,other,https://job-boards.greenhouse.io/elationhealth,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 10 jobs
+element451,Element451,ashby,element451,B,other,https://jobs.ashbyhq.com/element451,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 5 jobs
 elevenlabs,ElevenLabs,ashby,elevenlabs,A,ai-infra,https://jobs.ashbyhq.com/elevenlabs,from config/companies.yml (verified 2026-12-20)
+eliseai,Eliseai,ashby,eliseai,A,other,https://jobs.ashbyhq.com/eliseai,bootstrap 2026-12-20 from tolara-atlas; 26 CS of 122 jobs
+elligint-health,Elligint Health,greenhouse,elliginthealth,B,other,https://job-boards.greenhouse.io/elliginthealth,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+elliptic,Elliptic,ashby,elliptic,B,other,https://jobs.ashbyhq.com/elliptic,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 20 jobs
+elorian,Elorian,ashby,elorian-ai-inc,B,other,https://jobs.ashbyhq.com/elorian-ai-inc,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 10 jobs
+emanate,Emanate,ashby,emanate,B,other,https://jobs.ashbyhq.com/emanate,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 10 jobs
+emerald-ai,Emerald Ai,ashby,emerald-ai,B,ai-infra,https://jobs.ashbyhq.com/emerald-ai,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 12 jobs
+entrata,Entrata,lever,entrata,B,other,https://jobs.lever.co/entrata,bootstrap 2026-12-20 from tolara-atlas; 16 CS of 35 jobs
+envoy,Envoy,ashby,envoy,B,other,https://jobs.ashbyhq.com/envoy,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 24 jobs
+epic-games,Epic Games,greenhouse,epicgames,A,consumer,https://job-boards.greenhouse.io/epicgames,bootstrap 2026-12-20 from tolara-atlas; 35 CS of 105 jobs
+ethos-life,Ethos Life,greenhouse,ethoslife,A,other,https://job-boards.greenhouse.io/ethoslife,bootstrap 2026-12-20 from tolara-atlas; 23 CS of 74 jobs
+eve,Eve,greenhouse,eve,B,other,https://job-boards.greenhouse.io/eve,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 16 jobs
+everlaw,Everlaw,greenhouse,everlaw,B,other,https://job-boards.greenhouse.io/everlaw,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 34 jobs
 everpure,Everpure,greenhouse,purestorage,A,cloud-data,https://job-boards.greenhouse.io/purestorage,from config/companies.yml (verified 2026-12-20)
+everway,Everway,greenhouse,everway,B,other,https://job-boards.greenhouse.io/everway,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 11 jobs
+exactera,Exactera,greenhouse,exactera,B,other,https://job-boards.greenhouse.io/exactera,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+expensify,Expensify,ashby,expensify,B,other,https://jobs.ashbyhq.com/expensify,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 3 jobs
 faire,Faire,greenhouse,faire,A,consumer,https://job-boards.greenhouse.io/faire,from config/companies.yml (verified 2026-12-20)
+fal,Fal,ashby,fal-ai,B,other,https://jobs.ashbyhq.com/fal-ai,bootstrap 2026-12-20 from tolara-atlas; 19 CS of 56 jobs
+fastly,Fastly,greenhouse,fastly,B,other,https://job-boards.greenhouse.io/fastly,bootstrap 2026-12-20 from tolara-atlas; 19 CS of 50 jobs
+fictiv,Fictiv,greenhouse,fictiv,A,other,https://job-boards.greenhouse.io/fictiv,bootstrap 2026-12-20 from tolara-atlas; 26 CS of 97 jobs
+fieldwire,Fieldwire,greenhouse,fieldwire,B,other,https://job-boards.greenhouse.io/fieldwire,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 24 jobs
 figma,Figma,greenhouse,figma,A,enterprise-saas,https://job-boards.greenhouse.io/figma,from config/companies.yml (verified 2026-12-20)
+figure,Figure,greenhouse,figureai,A,ai-infra,https://job-boards.greenhouse.io/figureai,bootstrap 2026-12-20 from tolara-atlas; 27 CS of 116 jobs
+filevine,Filevine,lever,filevine,B,other,https://jobs.lever.co/filevine,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 65 jobs
+finch,Finch,lever,finch,B,other,https://jobs.lever.co/finch,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 6 jobs
+fingerprint,Fingerprint,greenhouse,fingerprint,B,other,https://job-boards.greenhouse.io/fingerprint,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 11 jobs
+fireblocks,Fireblocks,greenhouse,fireblocks,B,other,https://job-boards.greenhouse.io/fireblocks,bootstrap 2026-12-20 from tolara-atlas; 11 CS of 38 jobs
+fireworks,Fireworks,ashby,fireworks,A,other,https://jobs.ashbyhq.com/fireworks,bootstrap 2026-12-20 from tolara-atlas; 32 CS of 102 jobs
+firsthand,Firsthand,ashby,firsthand,B,other,https://jobs.ashbyhq.com/firsthand,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+firstup,Firstup,lever,firstup,B,other,https://jobs.lever.co/firstup,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 6 jobs
 fivetran,Fivetran,greenhouse,fivetran,A,cloud-data,https://job-boards.greenhouse.io/fivetran,from config/companies.yml (verified 2026-12-20)
+flatiron-health,Flatiron Health,greenhouse,flatironhealth,A,other,https://job-boards.greenhouse.io/flatironhealth,bootstrap 2026-12-20 from tolara-atlas; 22 CS of 38 jobs
+fleetio,Fleetio,greenhouse,fleetio,B,other,https://job-boards.greenhouse.io/fleetio,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 17 jobs
+flex,Flex,greenhouse,flex,B,other,https://job-boards.greenhouse.io/flex,bootstrap 2026-12-20 from tolara-atlas; 12 CS of 47 jobs
+flexe,Flexe,greenhouse,flexe,B,other,https://job-boards.greenhouse.io/flexe,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
 flexport,Flexport,greenhouse,flexport,A,other,https://job-boards.greenhouse.io/flexport,from config/companies.yml (verified 2026-12-20)
+flip,Flip,greenhouse,flip,B,other,https://job-boards.greenhouse.io/flip,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 14 jobs
+flock-freight,Flock Freight,ashby,flock,B,other,https://jobs.ashbyhq.com/flock,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 11 jobs
+forbrightbank,Forbrightbank,lever,forbrightbank,B,other,https://jobs.lever.co/forbrightbank,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 13 jobs
+forgepoint,Forgepoint,ashby,forgepoint,B,other,https://jobs.ashbyhq.com/forgepoint,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 10 jobs
+form-energy,Form Energy,ashby,formenergy,A,other,https://jobs.ashbyhq.com/formenergy,bootstrap 2026-12-20 from tolara-atlas; 39 CS of 172 jobs
+forma-health,Forma Health,ashby,forma,B,other,https://jobs.ashbyhq.com/forma,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 5 jobs
+formlabs,Formlabs,greenhouse,formlabs,A,other,https://job-boards.greenhouse.io/formlabs,bootstrap 2026-12-20 from tolara-atlas; 47 CS of 281 jobs
+forter,Forter,greenhouse,forter,B,other,https://job-boards.greenhouse.io/forter,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 22 jobs
+foundationhealthcareers,Foundationhealthcareers,ashby,foundationhealthcareers,B,other,https://jobs.ashbyhq.com/foundationhealthcareers,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 6 jobs
+fourkites,FourKites,greenhouse,fourkites,B,other,https://job-boards.greenhouse.io/fourkites,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 13 jobs
+freenome,Freenome,greenhouse,freenome,B,other,https://job-boards.greenhouse.io/freenome,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 29 jobs
+frontify,Frontify,ashby,frontify,B,other,https://jobs.ashbyhq.com/frontify,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 11 jobs
+fullstory,FullStory,ashby,fullstory,B,other,https://jobs.ashbyhq.com/fullstory,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 14 jobs
+function-health,Function Health,ashby,function-health,B,other,https://jobs.ashbyhq.com/function-health,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 6 jobs
+fundrise,Fundrise,lever,fundrise,B,other,https://jobs.lever.co/fundrise,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+g2,G2,ashby,g2,B,other,https://jobs.ashbyhq.com/g2,bootstrap 2026-12-20 from tolara-atlas; 12 CS of 43 jobs
+gainsight,Gainsight,ashby,gainsight,B,other,https://jobs.ashbyhq.com/gainsight,bootstrap 2026-12-20 from tolara-atlas; 12 CS of 28 jobs
+gamechanger,Gamechanger,ashby,gamechanger,B,other,https://jobs.ashbyhq.com/gamechanger,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 3 jobs
+gamma-app,Gamma.app,ashby,gamma,B,other,https://jobs.ashbyhq.com/gamma,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 18 jobs
+gelato-network,Gelato Network,ashby,gelato,B,other,https://jobs.ashbyhq.com/gelato,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 4 jobs
+gen-digital,Gen Digital,ashby,gen-digital,A,other,https://jobs.ashbyhq.com/gen-digital,bootstrap 2026-12-20 from tolara-atlas; 38 CS of 71 jobs
+geotab,Geotab,greenhouse,geotab,B,other,https://job-boards.greenhouse.io/geotab,bootstrap 2026-12-20 from tolara-atlas; 16 CS of 57 jobs
 gitlab,GitLab,greenhouse,gitlab,A,devtools,https://job-boards.greenhouse.io/gitlab,from config/companies.yml (verified 2026-12-20)
+givebutter,Givebutter,ashby,givebutter,B,other,https://jobs.ashbyhq.com/givebutter,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 3 jobs
+glean,Glean,greenhouse,gleanwork,A,other,https://job-boards.greenhouse.io/gleanwork,bootstrap 2026-12-20 from tolara-atlas; 62 CS of 112 jobs
+going,Going,ashby,going,B,other,https://jobs.ashbyhq.com/going,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+gong-io,Gong.io,greenhouse,gongio,B,other,https://job-boards.greenhouse.io/gongio,bootstrap 2026-12-20 from tolara-atlas; 11 CS of 65 jobs
+goodparty,Goodparty,ashby,goodparty,B,other,https://jobs.ashbyhq.com/goodparty,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+gorgias,Gorgias,ashby,gorgias,B,other,https://jobs.ashbyhq.com/gorgias,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 14 jobs
 grafana-labs,Grafana Labs,greenhouse,grafanalabs,A,devtools,https://job-boards.greenhouse.io/grafanalabs,from config/companies.yml (verified 2026-12-20)
+greenhouse,Greenhouse,greenhouse,greenhouse,B,enterprise-saas,https://job-boards.greenhouse.io/greenhouse,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 19 jobs
+greenlight,Greenlight,lever,greenlight,B,other,https://jobs.lever.co/greenlight,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 9 jobs
+grid,Grid,ashby,gridverify,B,other,https://jobs.ashbyhq.com/gridverify,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 5 jobs
+grow-therapy,Grow Therapy,ashby,grow-therapy,B,other,https://jobs.ashbyhq.com/grow-therapy,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 24 jobs
+guidepoint-security,GuidePoint Security,greenhouse,guidepointsecurity,A,cybersecurity,https://job-boards.greenhouse.io/guidepointsecurity,bootstrap 2026-12-20 from tolara-atlas; 38 CS of 101 jobs
 gusto,Gusto,greenhouse,gusto,A,enterprise-saas,https://job-boards.greenhouse.io/gusto,from config/companies.yml (verified 2026-12-20)
+hackerone,HackerOne,ashby,hackerone,B,other,https://jobs.ashbyhq.com/hackerone,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 15 jobs
+hackerrank-careers,HackerRank Careers,greenhouse,hackerrank,B,other,https://job-boards.greenhouse.io/hackerrank,bootstrap 2026-12-20 from tolara-atlas; 14 CS of 29 jobs
+hadrian,Hadrian,ashby,hadrian-automation,A,other,https://jobs.ashbyhq.com/hadrian-automation,bootstrap 2026-12-20 from tolara-atlas; 46 CS of 191 jobs
+handshake,Handshake,ashby,handshake,A,other,https://jobs.ashbyhq.com/handshake,bootstrap 2026-12-20 from tolara-atlas; 26 CS of 75 jobs
 harvey,Harvey,ashby,harvey,A,ai-infra,https://jobs.ashbyhq.com/harvey,from config/companies.yml (verified 2026-12-20)
-hp,HP,workday,hp/wd5/ExternalCareerSite,A,other,https://hp.wd5.myworkdayjobs.com/ExternalCareerSite,from config/companies.yml (verified 2026-12-20)
+hawkeye-360,HawkEye 360,greenhouse,hawkeye360,B,other,https://job-boards.greenhouse.io/hawkeye360,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 33 jobs
+headway,Headway,ashby,headway,A,other,https://jobs.ashbyhq.com/headway,bootstrap 2026-12-20 from tolara-atlas; 29 CS of 74 jobs
+helion-energy,Helion Energy,ashby,helion,B,other,https://jobs.ashbyhq.com/helion,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 57 jobs
+helium-10,Helium 10,greenhouse,helium10,B,other,https://job-boards.greenhouse.io/helium10,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 3 jobs
+helius,Helius,ashby,helius,B,other,https://jobs.ashbyhq.com/helius,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 7 jobs
+heliux,Heliux,ashby,heliux,B,other,https://jobs.ashbyhq.com/heliux,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 11 jobs
+hellopatient,Hellopatient,ashby,hellopatient,B,other,https://jobs.ashbyhq.com/hellopatient,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 6 jobs
+help-scout,Help Scout,ashby,helpscout,B,other,https://jobs.ashbyhq.com/helpscout,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 8 jobs
+hevo-data,Hevo Data,lever,hevodata,B,cloud-data,https://jobs.lever.co/hevodata,bootstrap 2026-12-20 from tolara-atlas; 21 CS of 39 jobs
+hex,Hex,ashby,hex,B,other,https://jobs.ashbyhq.com/hex,bootstrap 2026-12-20 from tolara-atlas; 21 CS of 41 jobs
+heygen,HeyGen,greenhouse,heygen,B,other,https://job-boards.greenhouse.io/heygen,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 20 jobs
+highnote,Highnote,greenhouse,highnote,B,other,https://job-boards.greenhouse.io/highnote,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 8 jobs
+hims-hers,Hims & Hers,ashby,hims-and-hers,B,other,https://jobs.ashbyhq.com/hims-and-hers,bootstrap 2026-12-20 from tolara-atlas; 17 CS of 147 jobs
+hinge-health,Hinge Health,ashby,hinge-health,A,other,https://jobs.ashbyhq.com/hinge-health,bootstrap 2026-12-20 from tolara-atlas; 35 CS of 77 jobs
+homebase,Homebase,ashby,homebase,B,other,https://jobs.ashbyhq.com/homebase,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 16 jobs
+homelight,HomeLight,greenhouse,homelight,B,other,https://job-boards.greenhouse.io/homelight,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 3 jobs
+honeycomb-io,Honeycomb.io,greenhouse,honeycomb,B,other,https://job-boards.greenhouse.io/honeycomb,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 13 jobs
+hootsuite,Hootsuite,greenhouse,hootsuite,B,other,https://job-boards.greenhouse.io/hootsuite,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 18 jobs
+hopper,Hopper,ashby,hopper,A,other,https://jobs.ashbyhq.com/hopper,bootstrap 2026-12-20 from tolara-atlas; 34 CS of 49 jobs
+housecall-pro,Housecall Pro,greenhouse,housecall,B,other,https://job-boards.greenhouse.io/housecall,bootstrap 2026-12-20 from tolara-atlas; 20 CS of 46 jobs
+hp,HP,workday,hp/wd5/ExternalCareerSite,B,other,https://hp.wd5.myworkdayjobs.com/ExternalCareerSite,from config/companies.yml (verified 2026-12-20)
+hubspot,HubSpot,greenhouse,hubspotjobs,B,other,https://job-boards.greenhouse.io/hubspotjobs,bootstrap 2026-12-20 from tolara-atlas; 16 CS of 31 jobs
+hud,HUD,ashby,hud,B,other,https://jobs.ashbyhq.com/hud,bootstrap 2026-12-20 from tolara-atlas; 11 CS of 31 jobs
+humaans,Humaans,ashby,humaans,B,other,https://jobs.ashbyhq.com/humaans,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 11 jobs
+human-interest,Human Interest,greenhouse,humaninterest,B,other,https://job-boards.greenhouse.io/humaninterest,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 47 jobs
+hyperexponential,hyperexponential,ashby,hyperexponential,B,other,https://jobs.ashbyhq.com/hyperexponential,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 40 jobs
+idme-university-recruiting,IDMe University Recruiting,greenhouse,idmeuniversityrecruiting,B,other,https://job-boards.greenhouse.io/idmeuniversityrecruiting,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 6 jobs
+illumio,Illumio,ashby,illumio,A,other,https://jobs.ashbyhq.com/illumio,bootstrap 2026-12-20 from tolara-atlas; 42 CS of 95 jobs
+immuta,Immuta,lever,immuta,B,other,https://jobs.lever.co/immuta,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 8 jobs
+imply,Imply,greenhouse,imply,B,cloud-data,https://job-boards.greenhouse.io/imply,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+imprint,Imprint,ashby,imprint,B,other,https://jobs.ashbyhq.com/imprint,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 20 jobs
+infinitus,Infinitus,ashby,infinitus,B,other,https://jobs.ashbyhq.com/infinitus,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 9 jobs
+infisical,Infisical,ashby,infisical,B,other,https://jobs.ashbyhq.com/infisical,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 11 jobs
+inflection-ai,Inflection AI,greenhouse,inflectionai,B,ai-infra,https://job-boards.greenhouse.io/inflectionai,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 4 jobs
+influxdata,InfluxData,ashby,influxdata,B,other,https://jobs.ashbyhq.com/influxdata,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 5 jobs
 instacart,Instacart,greenhouse,instacart,A,consumer,https://job-boards.greenhouse.io/instacart,from config/companies.yml (verified 2026-12-20)
-intel,Intel,workday,intel/wd1/External,A,ai-infra,https://intel.wd1.myworkdayjobs.com/External,from config/companies.yml (verified 2026-12-20)
-linear,Linear,ashby,linear,A,devtools,https://jobs.ashbyhq.com/linear,from config/companies.yml (verified 2026-12-20)
-mastercard,Mastercard,workday,mastercard/wd1/CorporateCareers,A,fintech,https://mastercard.wd1.myworkdayjobs.com/CorporateCareers,from config/companies.yml (verified 2026-12-20)
+intel,Intel,workday,intel/wd1/External,B,ai-infra,https://intel.wd1.myworkdayjobs.com/External,from config/companies.yml (verified 2026-12-20)
+ixl-learning,IXL Learning,greenhouse,ixllearning,A,other,https://job-boards.greenhouse.io/ixllearning,bootstrap 2026-12-20 from tolara-atlas; 31 CS of 109 jobs
+jam-city,Jam City,lever,jamcity,B,other,https://jobs.lever.co/jamcity,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 8 jobs
+jane,Jane,ashby,jane,B,other,https://jobs.ashbyhq.com/jane,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 18 jobs
+jeeves,Jeeves,lever,tryjeeves,A,other,https://jobs.lever.co/tryjeeves,bootstrap 2026-12-20 from tolara-atlas; 30 CS of 89 jobs
+jellyfish,Jellyfish,ashby,jellyfish,B,other,https://jobs.ashbyhq.com/jellyfish,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 8 jobs
+jerry-ai,Jerry.ai,ashby,Jerry.ai,B,ai-infra,https://jobs.ashbyhq.com/Jerry.ai,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 37 jobs
+jetbrains,JetBrains,greenhouse,jetbrains,B,other,https://job-boards.greenhouse.io/jetbrains,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 7 jobs
+jobgether,Jobgether,lever,jobgether,A,other,https://jobs.lever.co/jobgether,bootstrap 2026-12-20 from tolara-atlas; 915 CS of 3583 jobs
+jobs-valence,Jobs Valence,ashby,jobs-valence,B,other,https://jobs.ashbyhq.com/jobs-valence,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 20 jobs
+juro,Juro,ashby,juro,B,other,https://jobs.ashbyhq.com/juro,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+justworks,Justworks,greenhouse,justworks,A,other,https://job-boards.greenhouse.io/justworks,bootstrap 2026-12-20 from tolara-atlas; 28 CS of 89 jobs
+k-id,k-ID,ashby,k-id,B,other,https://jobs.ashbyhq.com/k-id,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 11 jobs
+kalshi,Kalshi,ashby,kalshi,B,other,https://jobs.ashbyhq.com/kalshi,bootstrap 2026-12-20 from tolara-atlas; 14 CS of 43 jobs
+karat,Karat,greenhouse,karat,B,other,https://job-boards.greenhouse.io/karat,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 10 jobs
+kavak,Kavak,lever,kavak,B,other,https://jobs.lever.co/kavak,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 2 jobs
+kayak,Kayak,ashby,kayak,B,other,https://jobs.ashbyhq.com/kayak,bootstrap 2026-12-20 from tolara-atlas; 17 CS of 46 jobs
+keboola,Keboola,lever,keboola,B,other,https://jobs.lever.co/keboola,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 3 jobs
+ketch,Ketch,greenhouse,ketch,B,cybersecurity,https://job-boards.greenhouse.io/ketch,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 11 jobs
+keycard,Keycard,ashby,keycard-labs,B,other,https://jobs.ashbyhq.com/keycard-labs,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 5 jobs
+khan-academy,Khan Academy,greenhouse,khanacademy,B,other,https://job-boards.greenhouse.io/khanacademy,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 5 jobs
+kiddom,Kiddom,ashby,kiddom,B,other,https://jobs.ashbyhq.com/kiddom,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 20 jobs
+kin-insurance,Kin Insurance,ashby,kin,B,other,https://jobs.ashbyhq.com/kin,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 24 jobs
+kindred,Kindred,ashby,kindred,B,other,https://jobs.ashbyhq.com/kindred,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 4 jobs
+kira-learning,Kira Learning,ashby,kira,B,other,https://jobs.ashbyhq.com/kira,bootstrap 2026-12-20 from tolara-atlas; 14 CS of 17 jobs
+kit,Kit,ashby,kit,B,other,https://jobs.ashbyhq.com/kit,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 7 jobs
+klaviyo,Klaviyo,greenhouse,klaviyo,A,other,https://job-boards.greenhouse.io/klaviyo,bootstrap 2026-12-20 from tolara-atlas; 35 CS of 131 jobs
+knit,Knit,greenhouse,knit,B,other,https://job-boards.greenhouse.io/knit,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 12 jobs
+kodex,Kodex,ashby,kodex,B,other,https://jobs.ashbyhq.com/kodex,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+kodiak,Kodiak,greenhouse,kodiak,B,ai-infra,https://job-boards.greenhouse.io/kodiak,bootstrap 2026-12-20 from tolara-atlas; 18 CS of 42 jobs
+komodo-health,Komodo Health,greenhouse,komodohealth,B,other,https://job-boards.greenhouse.io/komodohealth,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 18 jobs
+kong-api,Kong API,ashby,kong,A,other,https://jobs.ashbyhq.com/kong,bootstrap 2026-12-20 from tolara-atlas; 52 CS of 131 jobs
+kraken,Kraken,ashby,kraken.com,B,other,https://jobs.ashbyhq.com/kraken.com,bootstrap 2026-12-20 from tolara-atlas; 16 CS of 43 jobs
+krea-ai,Krea AI,ashby,krea,B,ai-infra,https://jobs.ashbyhq.com/krea,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 16 jobs
+labelbox,Labelbox,greenhouse,labelbox,B,other,https://job-boards.greenhouse.io/labelbox,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 14 jobs
+lambda-labs,Lambda Labs,ashby,lambda,A,other,https://jobs.ashbyhq.com/lambda,bootstrap 2026-12-20 from tolara-atlas; 46 CS of 116 jobs
+lance,Lance,ashby,lance,B,other,https://jobs.ashbyhq.com/lance,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 9 jobs
+lancedb,Lancedb,ashby,lancedb,B,other,https://jobs.ashbyhq.com/lancedb,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 8 jobs
+langchain,LangChain,ashby,langchain,A,other,https://jobs.ashbyhq.com/langchain,bootstrap 2026-12-20 from tolara-atlas; 22 CS of 101 jobs
+lastpass,LastPass,greenhouse,lastpass,B,other,https://job-boards.greenhouse.io/lastpass,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 8 jobs
+later,Later,greenhouse,later,B,other,https://job-boards.greenhouse.io/later,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 27 jobs
+lattice,Lattice,greenhouse,lattice,B,other,https://job-boards.greenhouse.io/lattice,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 9 jobs
+launchdarkly,LaunchDarkly,greenhouse,launchdarkly,B,other,https://job-boards.greenhouse.io/launchdarkly,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 32 jobs
+lead-bank,Lead Bank,ashby,leadbank,B,fintech,https://jobs.ashbyhq.com/leadbank,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 13 jobs
+ledger,Ledger,ashby,ledger,B,other,https://jobs.ashbyhq.com/ledger,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 12 jobs
+legion,Legion,greenhouse,legion,B,other,https://job-boards.greenhouse.io/legion,bootstrap 2026-12-20 from tolara-atlas; 15 CS of 22 jobs
+legora,Legora,ashby,legora,A,other,https://jobs.ashbyhq.com/legora,bootstrap 2026-12-20 from tolara-atlas; 59 CS of 320 jobs
+lemlist,Lemlist,ashby,lemlist,B,other,https://jobs.ashbyhq.com/lemlist,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 20 jobs
+lemonade,Lemonade,ashby,lemonade,B,other,https://jobs.ashbyhq.com/lemonade,bootstrap 2026-12-20 from tolara-atlas; 18 CS of 55 jobs
+leona-health,Leona Health,ashby,leona,B,other,https://jobs.ashbyhq.com/leona,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 4 jobs
+liftoff,Liftoff,greenhouse,liftoff,B,other,https://job-boards.greenhouse.io/liftoff,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 31 jobs
+light-inc,Light Inc,ashby,light-inc,B,other,https://jobs.ashbyhq.com/light-inc,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 31 jobs
+lightspeed,Lightspeed,ashby,lightspeed,B,other,https://jobs.ashbyhq.com/lightspeed,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 10 jobs
+linear,Linear,ashby,linear,B,devtools,https://jobs.ashbyhq.com/linear,from config/companies.yml (verified 2026-12-20)
+lithic,Lithic,greenhouse,lithic,B,other,https://job-boards.greenhouse.io/lithic,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 12 jobs
+livekit,Livekit,ashby,livekit,B,other,https://jobs.ashbyhq.com/livekit,bootstrap 2026-12-20 from tolara-atlas; 11 CS of 30 jobs
+lively,Lively,greenhouse,lively43,B,other,https://job-boards.greenhouse.io/lively43,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 7 jobs
+llamaindex,LlamaIndex,ashby,llamaindex,B,other,https://jobs.ashbyhq.com/llamaindex,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 5 jobs
+loadsmart,Loadsmart,lever,loadsmart,B,other,https://jobs.lever.co/loadsmart,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 17 jobs
+locus-robotics,Locus Robotics,greenhouse,locusrobotics,B,ai-infra,https://job-boards.greenhouse.io/locusrobotics,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 10 jobs
+loft-orbital,Loft Orbital,lever,loftorbital,A,other,https://jobs.lever.co/loftorbital,bootstrap 2026-12-20 from tolara-atlas; 32 CS of 74 jobs
+logrocket,LogRocket,lever,logrocket,B,other,https://jobs.lever.co/logrocket,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 8 jobs
+lookout,Lookout,greenhouse,lookout,B,cybersecurity,https://job-boards.greenhouse.io/lookout,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+loop-returns,Loop Returns,lever,loopreturns,B,other,https://jobs.lever.co/loopreturns,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 3 jobs
+loopio,Loopio,ashby,loopio,B,other,https://jobs.ashbyhq.com/loopio,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 10 jobs
+lucid-motors,Lucid Motors,greenhouse,lucidmotors,A,other,https://job-boards.greenhouse.io/lucidmotors,bootstrap 2026-12-20 from tolara-atlas; 83 CS of 606 jobs
+lucidworks,Lucidworks,lever,lucidworks,B,other,https://jobs.lever.co/lucidworks,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 4 jobs
+luma-ai,Luma AI,ashby,lumaai,B,ai-infra,https://jobs.ashbyhq.com/lumaai,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 11 jobs
+luminary,Luminary,ashby,luminary,B,other,https://jobs.ashbyhq.com/luminary,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 7 jobs
+lyra-health,Lyra Health,lever,lyrahealth,B,other,https://jobs.lever.co/lyrahealth,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 414 jobs
+machina-labs,Machina Labs,ashby,machina-labs,B,other,https://jobs.ashbyhq.com/machina-labs,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 30 jobs
+magic-eden,Magic Eden,ashby,magiceden,B,other,https://jobs.ashbyhq.com/magiceden,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 3 jobs
+make,Make,greenhouse,make,B,other,https://job-boards.greenhouse.io/make,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 9 jobs
+manychat,ManyChat,ashby,manychat,B,other,https://jobs.ashbyhq.com/manychat,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 30 jobs
+mariana-minerals,Mariana Minerals,ashby,marianaminerals,B,other,https://jobs.ashbyhq.com/marianaminerals,bootstrap 2026-12-20 from tolara-atlas; 17 CS of 93 jobs
+mastercard,Mastercard,workday,mastercard/wd1/CorporateCareers,B,fintech,https://mastercard.wd1.myworkdayjobs.com/CorporateCareers,from config/companies.yml (verified 2026-12-20)
 match-group,Match Group,lever,matchgroup,A,consumer,https://jobs.lever.co/matchgroup,from config/companies.yml (verified 2026-12-20)
+material-bank,Material Bank,greenhouse,materialbank,B,fintech,https://job-boards.greenhouse.io/materialbank,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 10 jobs
+material-security,Material Security,ashby,materialsecurity,B,cybersecurity,https://jobs.ashbyhq.com/materialsecurity,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 7 jobs
+materialize,Materialize,ashby,materialize,B,other,https://jobs.ashbyhq.com/materialize,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 5 jobs
+matia,Matia,ashby,matia,B,other,https://jobs.ashbyhq.com/matia,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 11 jobs
+matillion,Matillion,lever,matillion,B,other,https://jobs.lever.co/matillion,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 11 jobs
+maven-clinic,Maven Clinic,greenhouse,mavenclinic,B,other,https://job-boards.greenhouse.io/mavenclinic,bootstrap 2026-12-20 from tolara-atlas; 12 CS of 33 jobs
+maven-clinic-2,Maven Clinic,ashby,maven,B,other,https://jobs.ashbyhq.com/maven,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+mechanical-orchard,Mechanical Orchard,lever,mechanicalorchard,B,other,https://jobs.lever.co/mechanicalorchard,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+mercury,Mercury,greenhouse,mercury,A,other,https://job-boards.greenhouse.io/mercury,bootstrap 2026-12-20 from tolara-atlas; 27 CS of 60 jobs
+merge-api,Merge API,ashby,merge,B,other,https://jobs.ashbyhq.com/merge,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 19 jobs
+merkle-science,Merkle Science,lever,merklescience,B,other,https://jobs.lever.co/merklescience,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 25 jobs
+metabase,Metabase,lever,metabase,B,other,https://jobs.lever.co/metabase,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 21 jobs
+metriport,Metriport,ashby,metriport,B,other,https://jobs.ashbyhq.com/metriport,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 14 jobs
+midjourney,Midjourney,ashby,midjourney,B,other,https://jobs.ashbyhq.com/midjourney,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 10 jobs
+midstream-health,Midstream Health,ashby,midstream,B,other,https://jobs.ashbyhq.com/midstream,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 10 jobs
+mind-robotics,Mind Robotics,ashby,mindrobotics,B,ai-infra,https://jobs.ashbyhq.com/mindrobotics,bootstrap 2026-12-20 from tolara-atlas; 18 CS of 34 jobs
+mintlify,Mintlify,ashby,mintlify,B,other,https://jobs.ashbyhq.com/mintlify,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 6 jobs
+mirage,Mirage,ashby,mirage,B,other,https://jobs.ashbyhq.com/mirage,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 14 jobs
+mirelo-ai,Mirelo AI,ashby,mirelo,B,ai-infra,https://jobs.ashbyhq.com/mirelo,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 7 jobs
+miro,Miro,ashby,miro,B,other,https://jobs.ashbyhq.com/miro,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 11 jobs
+mistral-ai,Mistral AI,ashby,mistral.ai,A,ai-infra,https://jobs.ashbyhq.com/mistral.ai,bootstrap 2026-12-20 from tolara-atlas; 125 CS of 294 jobs
+mixpanel,Mixpanel,greenhouse,mixpanel,B,other,https://job-boards.greenhouse.io/mixpanel,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 37 jobs
+mntn,MNTN,greenhouse,mntn,B,other,https://job-boards.greenhouse.io/mntn,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 5 jobs
 modal,Modal,ashby,modal,A,cloud-data,https://jobs.ashbyhq.com/modal,from config/companies.yml (verified 2026-12-20)
+modern-health,Modern Health,greenhouse,modernhealth,B,other,https://job-boards.greenhouse.io/modernhealth,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 5 jobs
+modern-treasury,Modern Treasury,ashby,moderntreasury,B,other,https://jobs.ashbyhq.com/moderntreasury,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 4 jobs
+moloco,Moloco,greenhouse,moloco,A,other,https://job-boards.greenhouse.io/moloco,bootstrap 2026-12-20 from tolara-atlas; 29 CS of 47 jobs
+momentus-space-llc,Momentus Space LLC,greenhouse,momentus,B,other,https://job-boards.greenhouse.io/momentus,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 14 jobs
 mongodb,MongoDB,greenhouse,mongodb,A,cloud-data,https://job-boards.greenhouse.io/mongodb,from config/companies.yml (verified 2026-12-20)
-nextdoor,Nextdoor,greenhouse,nextdoor,A,consumer,https://job-boards.greenhouse.io/nextdoor,from config/companies.yml (verified 2026-12-20)
+monzo,Monzo,greenhouse,monzo,B,other,https://job-boards.greenhouse.io/monzo,bootstrap 2026-12-20 from tolara-atlas; 17 CS of 58 jobs
+morpho,Morpho,ashby,morpho,B,other,https://jobs.ashbyhq.com/morpho,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 12 jobs
+mutiny,Mutiny,ashby,mutiny,B,other,https://jobs.ashbyhq.com/mutiny,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 7 jobs
+mux,Mux,ashby,mux,B,other,https://jobs.ashbyhq.com/mux,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+n26,N26,greenhouse,n26,B,other,https://job-boards.greenhouse.io/n26,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 22 jobs
+n8n,n8n,ashby,n8n,B,other,https://jobs.ashbyhq.com/n8n,bootstrap 2026-12-20 from tolara-atlas; 14 CS of 78 jobs
+nango,Nango,ashby,nango,B,other,https://jobs.ashbyhq.com/nango,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+natera,Natera,greenhouse,natera,A,other,https://job-boards.greenhouse.io/natera,bootstrap 2026-12-20 from tolara-atlas; 32 CS of 200 jobs
+nava-pbc,Nava PBC,greenhouse,navapbc,B,other,https://job-boards.greenhouse.io/navapbc,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 22 jobs
+neighbor,Neighbor,lever,neighbor,B,other,https://jobs.lever.co/neighbor,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 11 jobs
+neighborly-software,neighborly Software,ashby,neighborly-software,B,enterprise-saas,https://jobs.ashbyhq.com/neighborly-software,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 9 jobs
+neon,Neon,lever,neon,B,other,https://jobs.lever.co/neon,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 6 jobs
+netbrain,NetBrain,greenhouse,netbrain,B,other,https://job-boards.greenhouse.io/netbrain,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 22 jobs
+netlify,Netlify,greenhouse,netlify,B,other,https://job-boards.greenhouse.io/netlify,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+netomi,Netomi,lever,netomi,B,other,https://jobs.lever.co/netomi,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 18 jobs
+netskope,Netskope,greenhouse,netskope,A,other,https://job-boards.greenhouse.io/netskope,bootstrap 2026-12-20 from tolara-atlas; 41 CS of 132 jobs
+netwealth,Netwealth,ashby,netwealth,B,other,https://jobs.ashbyhq.com/netwealth,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 17 jobs
+new-relic,New Relic,greenhouse,newrelic,B,other,https://job-boards.greenhouse.io/newrelic,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 41 jobs
+nexla,Nexla,greenhouse,nexla,B,other,https://job-boards.greenhouse.io/nexla,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 7 jobs
+nextdoor,Nextdoor,greenhouse,nextdoor,B,consumer,https://job-boards.greenhouse.io/nextdoor,from config/companies.yml (verified 2026-12-20)
+nexxa,Nexxa,ashby,nexxa,B,other,https://jobs.ashbyhq.com/nexxa,bootstrap 2026-12-20 from tolara-atlas; 14 CS of 18 jobs
+niche,Niche,greenhouse,nichecom,B,other,https://job-boards.greenhouse.io/nichecom,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 7 jobs
+nomi-health,Nomi Health,lever,nomihealth,B,other,https://jobs.lever.co/nomihealth,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 5 jobs
+northbeam,Northbeam,greenhouse,northbeam,A,other,https://job-boards.greenhouse.io/northbeam,bootstrap 2026-12-20 from tolara-atlas; 23 CS of 30 jobs
+notabene,Notabene,ashby,notabene,B,other,https://jobs.ashbyhq.com/notabene,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 3 jobs
+notable-health,Notable Health,ashby,notable,B,other,https://jobs.ashbyhq.com/notable,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 10 jobs
 notion,Notion,ashby,notion,A,enterprise-saas,https://jobs.ashbyhq.com/notion,from config/companies.yml (verified 2026-12-20)
+nudge-security,Nudge Security,ashby,nudge,B,cybersecurity,https://jobs.ashbyhq.com/nudge,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 20 jobs
 nuro,Nuro,greenhouse,nuro,A,ai-infra,https://job-boards.greenhouse.io/nuro,from config/companies.yml (verified 2026-12-20)
 nvidia,NVIDIA,workday,nvidia/wd5/NVIDIAExternalCareerSite,A,ai-infra,https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite,from config/companies.yml (verified 2026-12-20)
+obligo,Obligo,greenhouse,obligo,B,other,https://job-boards.greenhouse.io/obligo,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 3 jobs
+observe-ai,Observe.AI,greenhouse,observeai,B,ai-infra,https://job-boards.greenhouse.io/observeai,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 7 jobs
+obsidian-security-us,Obsidian Security US,greenhouse,obsidiansecurity,B,cybersecurity,https://job-boards.greenhouse.io/obsidiansecurity,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 20 jobs
+odysseyml,Odysseyml,ashby,odysseyml,B,other,https://jobs.ashbyhq.com/odysseyml,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 19 jobs
 okta,Okta,greenhouse,okta,A,cybersecurity,https://job-boards.greenhouse.io/okta,from config/companies.yml (verified 2026-12-20)
+olo,Olo,lever,olo,B,other,https://jobs.lever.co/olo,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 11 jobs
+omada-health,Omada Health,greenhouse,omadahealth,B,other,https://job-boards.greenhouse.io/omadahealth,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 29 jobs
+omnea,Omnea,ashby,omnea,B,other,https://jobs.ashbyhq.com/omnea,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 68 jobs
+omnisend,Omnisend,lever,omnisend,B,other,https://jobs.lever.co/omnisend,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 16 jobs
+onetrust,OneTrust,greenhouse,onetrust,A,other,https://job-boards.greenhouse.io/onetrust,bootstrap 2026-12-20 from tolara-atlas; 43 CS of 109 jobs
 openai,OpenAI,ashby,openai,A,ai-infra,https://jobs.ashbyhq.com/openai,from config/companies.yml (verified 2026-12-20)
+opengov,OpenGov,ashby,opengov,B,other,https://jobs.ashbyhq.com/opengov,bootstrap 2026-12-20 from tolara-atlas; 21 CS of 72 jobs
+openloophealth,Openloophealth,ashby,openloophealth,B,other,https://jobs.ashbyhq.com/openloophealth,bootstrap 2026-12-20 from tolara-atlas; 11 CS of 65 jobs
+openrouter,Openrouter,ashby,openrouter,B,other,https://jobs.ashbyhq.com/openrouter,bootstrap 2026-12-20 from tolara-atlas; 16 CS of 29 jobs
+opensea,OpenSea,ashby,opensea,B,other,https://jobs.ashbyhq.com/opensea,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+opensesame,OpenSesame,greenhouse,opensesame,B,other,https://job-boards.greenhouse.io/opensesame,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 27 jobs
+oplabs,Oplabs,ashby,oplabs,B,other,https://jobs.ashbyhq.com/oplabs,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 4 jobs
+oportun,Oportun,greenhouse,oportun,B,other,https://job-boards.greenhouse.io/oportun,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 41 jobs
+opusclip,Opusclip,ashby,opusclip,B,other,https://jobs.ashbyhq.com/opusclip,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 13 jobs
+orbit,Orbit,ashby,orbit,B,other,https://jobs.ashbyhq.com/orbit,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 5 jobs
+orca-security,Orca Security,greenhouse,orcasecurity,B,cybersecurity,https://job-boards.greenhouse.io/orcasecurity,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 14 jobs
+orion-innovation,Orion Innovation,greenhouse,orioninnovation,A,other,https://job-boards.greenhouse.io/orioninnovation,bootstrap 2026-12-20 from tolara-atlas; 38 CS of 102 jobs
+osano,Osano,greenhouse,osano,B,other,https://job-boards.greenhouse.io/osano,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 13 jobs
+osaro,Osaro,lever,osaro,B,other,https://jobs.lever.co/osaro,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 9 jobs
 oscar-health,Oscar Health,greenhouse,oscar,A,other,https://job-boards.greenhouse.io/oscar,from config/companies.yml (verified 2026-12-20)
+otter,Otter,greenhouse,otter,B,other,https://job-boards.greenhouse.io/otter,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 22 jobs
+otter-ai,Otter.ai,greenhouse,otterai,B,ai-infra,https://job-boards.greenhouse.io/otterai,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 15 jobs
+outreach,Outreach,lever,outreach,B,other,https://jobs.lever.co/outreach,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 15 jobs
+owner,Owner,ashby,owner,B,other,https://jobs.ashbyhq.com/owner,bootstrap 2026-12-20 from tolara-atlas; 11 CS of 51 jobs
+oxman,Oxman,ashby,oxman,B,other,https://jobs.ashbyhq.com/oxman,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 10 jobs
+oyster-hr,Oyster HR,ashby,oyster,B,enterprise-saas,https://jobs.ashbyhq.com/oyster,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 16 jobs
+pacvue,Pacvue,greenhouse,pacvue,B,other,https://job-boards.greenhouse.io/pacvue,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 24 jobs
+paddle,Paddle,ashby,paddle,B,other,https://jobs.ashbyhq.com/paddle,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 8 jobs
+pagerduty,PagerDuty,greenhouse,pagerduty,B,other,https://job-boards.greenhouse.io/pagerduty,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 43 jobs
 palantir,Palantir,lever,palantir,A,enterprise-saas,https://jobs.lever.co/palantir,from config/companies.yml (verified 2026-12-20)
-paypal,PayPal,workday,paypal/wd1/jobs,A,fintech,https://paypal.wd1.myworkdayjobs.com/jobs,from config/companies.yml (verified 2026-12-20)
-peloton,Peloton,greenhouse,peloton,A,consumer,https://job-boards.greenhouse.io/peloton,from config/companies.yml (verified 2026-12-20)
+pandadoc,PandaDoc,greenhouse,pandadoc,B,other,https://job-boards.greenhouse.io/pandadoc,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 12 jobs
+parsley-health,Parsley Health,greenhouse,parsleyhealth,B,other,https://job-boards.greenhouse.io/parsleyhealth,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 7 jobs
+path-robotics,Path Robotics,greenhouse,pathrobotics,A,ai-infra,https://job-boards.greenhouse.io/pathrobotics,bootstrap 2026-12-20 from tolara-atlas; 23 CS of 78 jobs
+patreon,Patreon,ashby,patreon,B,other,https://jobs.ashbyhq.com/patreon,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 11 jobs
+paxos,Paxos,ashby,paxos,B,other,https://jobs.ashbyhq.com/paxos,bootstrap 2026-12-20 from tolara-atlas; 11 CS of 26 jobs
+paypal,PayPal,workday,paypal/wd1/jobs,B,fintech,https://paypal.wd1.myworkdayjobs.com/jobs,from config/companies.yml (verified 2026-12-20)
+peloton,Peloton,greenhouse,peloton,B,consumer,https://job-boards.greenhouse.io/peloton,from config/companies.yml (verified 2026-12-20)
+pencil,Pencil,ashby,pencil,B,other,https://jobs.ashbyhq.com/pencil,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 27 jobs
+pendo,Pendo,greenhouse,pendo,B,other,https://job-boards.greenhouse.io/pendo,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 20 jobs
+peoplefinders,PeopleFinders,greenhouse,peoplefinders,B,other,https://job-boards.greenhouse.io/peoplefinders,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 3 jobs
+periodic-labs,Periodic Labs,ashby,periodic-labs,B,other,https://jobs.ashbyhq.com/periodic-labs,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 27 jobs
 perplexity,Perplexity,ashby,perplexity,A,ai-infra,https://jobs.ashbyhq.com/perplexity,from config/companies.yml (verified 2026-12-20)
+persona,Persona,ashby,persona,B,other,https://jobs.ashbyhq.com/persona,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 9 jobs
+petdesk,Petdesk,lever,petdesk,B,other,https://jobs.lever.co/petdesk,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 4 jobs
+phaidra,Phaidra,greenhouse,phaidra,B,other,https://job-boards.greenhouse.io/phaidra,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 8 jobs
+phantom-wallet,Phantom Wallet,ashby,phantom,B,other,https://jobs.ashbyhq.com/phantom,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 18 jobs
+phrase,Phrase,ashby,phrase,B,other,https://jobs.ashbyhq.com/phrase,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 4 jobs
+physical-intelligence,Physical Intelligence,ashby,physicalintelligence,B,other,https://jobs.ashbyhq.com/physicalintelligence,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 40 jobs
+picarro-inc,"Picarro, Inc",greenhouse,picarroinc,B,other,https://job-boards.greenhouse.io/picarroinc,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 22 jobs
+pie-insurance,Pie Insurance,greenhouse,pieinsurance,B,other,https://job-boards.greenhouse.io/pieinsurance,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 22 jobs
+pika,Pika,ashby,pika,B,other,https://jobs.ashbyhq.com/pika,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 12 jobs
+pindrop,Pindrop,greenhouse,pindropsecurity,B,other,https://job-boards.greenhouse.io/pindropsecurity,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 17 jobs
+pinecone,Pinecone,ashby,pinecone,B,other,https://jobs.ashbyhq.com/pinecone,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 9 jobs
 pinterest,Pinterest,greenhouse,pinterest,A,consumer,https://job-boards.greenhouse.io/pinterest,from config/companies.yml (verified 2026-12-20)
+pivotal-health,Pivotal Health,ashby,pivotal-health,B,other,https://jobs.ashbyhq.com/pivotal-health,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 18 jobs
 plaid,Plaid,ashby,plaid,A,fintech,https://jobs.ashbyhq.com/plaid,from config/companies.yml (verified 2026-12-20)
-posthog,PostHog,ashby,posthog,A,cloud-data,https://jobs.ashbyhq.com/posthog,from config/companies.yml (verified 2026-12-20)
+planet,Planet,greenhouse,planetlabs,A,other,https://job-boards.greenhouse.io/planetlabs,bootstrap 2026-12-20 from tolara-atlas; 55 CS of 128 jobs
+planetscale,PlanetScale,greenhouse,planetscale,B,other,https://job-boards.greenhouse.io/planetscale,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 4 jobs
+planhat,Planhat,ashby,planhat,B,other,https://jobs.ashbyhq.com/planhat,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 42 jobs
+pointclickcare,PointClickCare,lever,pointclickcare,B,other,https://jobs.lever.co/pointclickcare,bootstrap 2026-12-20 from tolara-atlas; 21 CS of 69 jobs
+polyai,PolyAI,greenhouse,polyai,B,ai-infra,https://job-boards.greenhouse.io/polyai,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 4 jobs
+poshmark,Poshmark,ashby,poshmark,B,other,https://jobs.ashbyhq.com/poshmark,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 29 jobs
+posthog,PostHog,ashby,posthog,B,cloud-data,https://jobs.ashbyhq.com/posthog,from config/companies.yml (verified 2026-12-20)
+postscript,Postscript,greenhouse,postscript,B,other,https://job-boards.greenhouse.io/postscript,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 6 jobs
+preply,Preply,ashby,preply,A,other,https://jobs.ashbyhq.com/preply,bootstrap 2026-12-20 from tolara-atlas; 74 CS of 110 jobs
+profound,Profound,ashby,profound,A,other,https://jobs.ashbyhq.com/profound,bootstrap 2026-12-20 from tolara-atlas; 28 CS of 118 jobs
+project44,project44,greenhouse,project44,B,other,https://job-boards.greenhouse.io/project44,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 8 jobs
+prokeep,Prokeep,ashby,prokeep,B,other,https://jobs.ashbyhq.com/prokeep,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+propel,Propel,ashby,propel,B,other,https://jobs.ashbyhq.com/propel,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 4 jobs
+propellerhead,Propellerhead,lever,propellerhead,B,other,https://jobs.lever.co/propellerhead,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 10 jobs
+prosper-ai,Prosper AI,ashby,prosper-ai,B,ai-infra,https://jobs.ashbyhq.com/prosper-ai,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 18 jobs
+protege,Protege,ashby,protege,B,other,https://jobs.ashbyhq.com/protege,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 23 jobs
+public,Public,greenhouse,public,B,cloud-data,https://job-boards.greenhouse.io/public,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 6 jobs
+pubnub,PubNub,greenhouse,pubnub,B,other,https://job-boards.greenhouse.io/pubnub,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 3 jobs
+pylon,Pylon,ashby,pylon,B,other,https://jobs.ashbyhq.com/pylon,bootstrap 2026-12-20 from tolara-atlas; 12 CS of 28 jobs
+qualia,Qualia,greenhouse,qualia,B,other,https://job-boards.greenhouse.io/qualia,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 2 jobs
+quantum-metric,Quantum Metric,ashby,quantum,B,other,https://jobs.ashbyhq.com/quantum,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 18 jobs
+quicknode,QuickNode,ashby,quicknode,B,other,https://jobs.ashbyhq.com/quicknode,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 3 jobs
+quinstreet,QuinStreet,greenhouse,quinstreet,B,other,https://job-boards.greenhouse.io/quinstreet,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 29 jobs
+railway,Railway,ashby,railway,B,other,https://jobs.ashbyhq.com/railway,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 7 jobs
 ramp,Ramp,ashby,ramp,A,fintech,https://jobs.ashbyhq.com/ramp,from config/companies.yml (verified 2026-12-20)
+realmalliance,Realmalliance,ashby,realmalliance,B,other,https://jobs.ashbyhq.com/realmalliance,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+recast,Recast,greenhouse,recast,B,other,https://job-boards.greenhouse.io/recast,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 3 jobs
+recorded-future,Recorded Future,greenhouse,recordedfuture,A,other,https://job-boards.greenhouse.io/recordedfuture,bootstrap 2026-12-20 from tolara-atlas; 29 CS of 58 jobs
+recraft,Recraft,ashby,recraft,B,other,https://jobs.ashbyhq.com/recraft,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+red-ventures,Red Ventures,greenhouse,redventures,B,other,https://job-boards.greenhouse.io/redventures,bootstrap 2026-12-20 from tolara-atlas; 19 CS of 42 jobs
 reddit,Reddit,greenhouse,reddit,A,consumer,https://job-boards.greenhouse.io/reddit,from config/companies.yml (verified 2026-12-20)
-replit,Replit,ashby,replit,A,devtools,https://jobs.ashbyhq.com/replit,from config/companies.yml (verified 2026-12-20)
+redis,Redis,ashby,redis,B,other,https://jobs.ashbyhq.com/redis,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 24 jobs
+reducto,Reducto,ashby,reducto,B,other,https://jobs.ashbyhq.com/reducto,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 39 jobs
+redwood-materials,Redwood Materials,greenhouse,redwoodmaterials,B,other,https://job-boards.greenhouse.io/redwoodmaterials,bootstrap 2026-12-20 from tolara-atlas; 11 CS of 85 jobs
+reevo,Reevo,ashby,reevo,B,other,https://jobs.ashbyhq.com/reevo,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 18 jobs
+relativity-space,Relativity Space,greenhouse,relativity,A,other,https://job-boards.greenhouse.io/relativity,bootstrap 2026-12-20 from tolara-atlas; 64 CS of 346 jobs
+relevanceai,Relevanceai,ashby,relevanceai,B,other,https://jobs.ashbyhq.com/relevanceai,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+remote-people,Remote People,greenhouse,remotepeople,B,other,https://job-boards.greenhouse.io/remotepeople,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 19 jobs
+render,Render,ashby,render,A,other,https://jobs.ashbyhq.com/render,bootstrap 2026-12-20 from tolara-atlas; 24 CS of 40 jobs
+replit,Replit,ashby,replit,B,devtools,https://jobs.ashbyhq.com/replit,from config/companies.yml (verified 2026-12-20)
+resend,Resend,ashby,resend,B,other,https://jobs.ashbyhq.com/resend,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 11 jobs
+restream,Restream,ashby,restream,B,other,https://jobs.ashbyhq.com/restream,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 9 jobs
+retell-ai,Retell Ai,ashby,retell-ai,B,ai-infra,https://jobs.ashbyhq.com/retell-ai,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 10 jobs
+revenuecat,Revenuecat,ashby,revenuecat,B,other,https://jobs.ashbyhq.com/revenuecat,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 9 jobs
+revin,Revin,ashby,revin,B,other,https://jobs.ashbyhq.com/revin,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 12 jobs
+rewards-network,Rewards Network,greenhouse,rewardsnetwork,B,other,https://job-boards.greenhouse.io/rewardsnetwork,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 45 jobs
+rho,Rho,ashby,rho,B,other,https://jobs.ashbyhq.com/rho,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 48 jobs
+ridealso,Ridealso,ashby,ridealso,B,other,https://jobs.ashbyhq.com/ridealso,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 7 jobs
+rillet,Rillet,ashby,rillet,B,other,https://jobs.ashbyhq.com/rillet,bootstrap 2026-12-20 from tolara-atlas; 14 CS of 48 jobs
+riot-games,Riot Games,greenhouse,riotgames,A,consumer,https://job-boards.greenhouse.io/riotgames,bootstrap 2026-12-20 from tolara-atlas; 73 CS of 191 jobs
+ripple,Ripple ,greenhouse,ripple,A,other,https://job-boards.greenhouse.io/ripple,bootstrap 2026-12-20 from tolara-atlas; 47 CS of 99 jobs
+riskified,Riskified,greenhouse,riskified,A,other,https://job-boards.greenhouse.io/riskified,bootstrap 2026-12-20 from tolara-atlas; 22 CS of 52 jobs
+ro,Ro,lever,ro,B,other,https://jobs.lever.co/ro,bootstrap 2026-12-20 from tolara-atlas; 17 CS of 52 jobs
 robinhood,Robinhood,greenhouse,robinhood,A,fintech,https://job-boards.greenhouse.io/robinhood,from config/companies.yml (verified 2026-12-20)
 roblox,Roblox,greenhouse,roblox,A,consumer,https://job-boards.greenhouse.io/roblox,from config/companies.yml (verified 2026-12-20)
+rocket-lab-corporation,Rocket Lab Corporation,greenhouse,rocketlab,A,other,https://job-boards.greenhouse.io/rocketlab,bootstrap 2026-12-20 from tolara-atlas; 110 CS of 560 jobs
+rockstar-games,Rockstar Games,greenhouse,rockstargames,B,other,https://job-boards.greenhouse.io/rockstargames,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 18 jobs
+roku,Roku,greenhouse,roku,A,other,https://job-boards.greenhouse.io/roku,bootstrap 2026-12-20 from tolara-atlas; 59 CS of 90 jobs
+route,Route,greenhouse,route,B,other,https://job-boards.greenhouse.io/route,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 5 jobs
 rubrik,Rubrik,greenhouse,rubrik,A,cybersecurity,https://job-boards.greenhouse.io/rubrik,from config/companies.yml (verified 2026-12-20)
+rula,Rula,ashby,rula,B,other,https://jobs.ashbyhq.com/rula,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 29 jobs
+runpod,Runpod,ashby,runpod,B,other,https://jobs.ashbyhq.com/runpod,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 17 jobs
+runway,Runway,ashby,runway,B,other,https://jobs.ashbyhq.com/runway,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 3 jobs
+rush-street-interactive,Rush Street Interactive,greenhouse,rushstreetinteractive,B,other,https://job-boards.greenhouse.io/rushstreetinteractive,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 17 jobs
+rwazi,Rwazi,ashby,rwazi,B,other,https://jobs.ashbyhq.com/rwazi,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 24 jobs
+safe-wallet,Safe Wallet,lever,safe,B,other,https://jobs.lever.co/safe,bootstrap 2026-12-20 from tolara-atlas; 11 CS of 16 jobs
 salesforce,Salesforce,workday,salesforce/wd12/External_Career_Site,A,enterprise-saas,https://salesforce.wd12.myworkdayjobs.com/External_Career_Site,from config/companies.yml (verified 2026-12-20)
+salesloft,Salesloft,greenhouse,salesloft,B,other,https://job-boards.greenhouse.io/salesloft,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 19 jobs
 samsara,Samsara,greenhouse,samsara,A,other,https://job-boards.greenhouse.io/samsara,from config/companies.yml (verified 2026-12-20)
+sandboxaq,Sandboxaq,ashby,sandboxaq,B,other,https://jobs.ashbyhq.com/sandboxaq,bootstrap 2026-12-20 from tolara-atlas; 17 CS of 26 jobs
+sandboxx,Sandboxx,greenhouse,sandboxx,B,other,https://job-boards.greenhouse.io/sandboxx,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+sanity,Sanity,ashby,sanity,B,other,https://jobs.ashbyhq.com/sanity,bootstrap 2026-12-20 from tolara-atlas; 14 CS of 35 jobs
+sardine,Sardine,ashby,sardine,B,other,https://jobs.ashbyhq.com/sardine,bootstrap 2026-12-20 from tolara-atlas; 16 CS of 33 jobs
+saris-ai,Saris Ai,ashby,saris-ai,B,ai-infra,https://jobs.ashbyhq.com/saris-ai,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 4 jobs
+saronic,Saronic,ashby,saronic,A,other,https://jobs.ashbyhq.com/saronic,bootstrap 2026-12-20 from tolara-atlas; 63 CS of 324 jobs
+sauce-labs-inc,Sauce Labs Inc.,greenhouse,saucelabs,B,other,https://job-boards.greenhouse.io/saucelabs,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 12 jobs
 scale-ai,Scale AI,greenhouse,scaleai,A,ai-infra,https://job-boards.greenhouse.io/scaleai,from config/companies.yml (verified 2026-12-20)
+scopely,Scopely,greenhouse,scopely,A,other,https://job-boards.greenhouse.io/scopely,bootstrap 2026-12-20 from tolara-atlas; 41 CS of 154 jobs
+scribdinc,Scribdinc,ashby,scribdinc,B,other,https://jobs.ashbyhq.com/scribdinc,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 16 jobs
+second-nature,Second Nature,ashby,second-nature,B,other,https://jobs.ashbyhq.com/second-nature,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 5 jobs
+seekr,Seekr,greenhouse,seekr,B,other,https://job-boards.greenhouse.io/seekr,bootstrap 2026-12-20 from tolara-atlas; 11 CS of 15 jobs
+seesaw,Seesaw,greenhouse,seesaw,B,other,https://job-boards.greenhouse.io/seesaw,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 5 jobs
+sekai,Sekai,ashby,sekai,B,other,https://jobs.ashbyhq.com/sekai,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 7 jobs
+semgrep,Semgrep,ashby,semgrep,B,other,https://jobs.ashbyhq.com/semgrep,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 16 jobs
+sendbird,Sendbird,greenhouse,sendbird,B,other,https://job-boards.greenhouse.io/sendbird,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 5 jobs
+sentilink,SentiLink,ashby,sentilink,B,other,https://jobs.ashbyhq.com/sentilink,bootstrap 2026-12-20 from tolara-atlas; 17 CS of 53 jobs
+sentry,Sentry,ashby,sentry,A,other,https://jobs.ashbyhq.com/sentry,bootstrap 2026-12-20 from tolara-atlas; 29 CS of 36 jobs
+sesame-care,Sesame Care,ashby,sesame,B,other,https://jobs.ashbyhq.com/sesame,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 18 jobs
+sezzle,Sezzle,greenhouse,sezzle,A,other,https://job-boards.greenhouse.io/sezzle,bootstrap 2026-12-20 from tolara-atlas; 102 CS of 140 jobs
+shipmonk,ShipMonk,greenhouse,shipmonk,B,other,https://job-boards.greenhouse.io/shipmonk,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 59 jobs
+shopmy,ShopMy,greenhouse,shopmy,B,other,https://job-boards.greenhouse.io/shopmy,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 33 jobs
 sierra,Sierra,ashby,sierra,A,ai-infra,https://jobs.ashbyhq.com/sierra,from config/companies.yml (verified 2026-12-20)
-sofi,SoFi,greenhouse,sofi,A,fintech,https://job-boards.greenhouse.io/sofi,from config/companies.yml (verified 2026-12-20)
+sift,Sift,ashby,sift,B,other,https://jobs.ashbyhq.com/sift,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 6 jobs
+sigma-computing,Sigma Computing,greenhouse,sigmacomputing,A,other,https://job-boards.greenhouse.io/sigmacomputing,bootstrap 2026-12-20 from tolara-atlas; 39 CS of 74 jobs
+signal-ai,Signal AI,ashby,signal-ai,B,ai-infra,https://jobs.ashbyhq.com/signal-ai,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 4 jobs
+signoz,SigNoz,ashby,signoz,B,other,https://jobs.ashbyhq.com/signoz,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 17 jobs
+simon-data,Simon Data,ashby,simondata,B,cloud-data,https://jobs.ashbyhq.com/simondata,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+simplisafe,SimpliSafe,greenhouse,simplisafe,B,other,https://job-boards.greenhouse.io/simplisafe,bootstrap 2026-12-20 from tolara-atlas; 15 CS of 41 jobs
+simspace-corporation,Simspace Corporation,ashby,simspace-corporation,B,other,https://jobs.ashbyhq.com/simspace-corporation,bootstrap 2026-12-20 from tolara-atlas; 15 CS of 23 jobs
+singlestore,SingleStore,greenhouse,singlestore,B,other,https://job-boards.greenhouse.io/singlestore,bootstrap 2026-12-20 from tolara-atlas; 19 CS of 36 jobs
+singular,Singular,ashby,singular,B,other,https://jobs.ashbyhq.com/singular,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 19 jobs
+siro,Siro,ashby,siro,B,other,https://jobs.ashbyhq.com/siro,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 14 jobs
+sky-mavis,Sky Mavis,ashby,skymavis,B,other,https://jobs.ashbyhq.com/skymavis,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 5 jobs
+skydio,Skydio,ashby,skydio,A,other,https://jobs.ashbyhq.com/skydio,bootstrap 2026-12-20 from tolara-atlas; 82 CS of 197 jobs
+skyflow,Skyflow,ashby,skyflow,B,other,https://jobs.ashbyhq.com/skyflow,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 16 jobs
+slice,Slice,greenhouse,slice,B,other,https://job-boards.greenhouse.io/slice,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 8 jobs
+smartling,Smartling,greenhouse,smartling,B,other,https://job-boards.greenhouse.io/smartling,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 11 jobs
+smartsheet,Smartsheet,greenhouse,smartsheet,A,other,https://job-boards.greenhouse.io/smartsheet,bootstrap 2026-12-20 from tolara-atlas; 37 CS of 80 jobs
+snappy,Snappy,ashby,snappy,B,other,https://jobs.ashbyhq.com/snappy,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 4 jobs
+snorkel-ai,Snorkel AI,greenhouse,snorkelai,A,ai-infra,https://job-boards.greenhouse.io/snorkelai,bootstrap 2026-12-20 from tolara-atlas; 24 CS of 42 jobs
+snowflake,Snowflake,ashby,snowflake,A,other,https://jobs.ashbyhq.com/snowflake,bootstrap 2026-12-20 from tolara-atlas; 231 CS of 404 jobs
+snyk,Snyk,ashby,snyk,B,other,https://jobs.ashbyhq.com/snyk,bootstrap 2026-12-20 from tolara-atlas; 12 CS of 37 jobs
+socket,Socket,ashby,socket,B,other,https://jobs.ashbyhq.com/socket,bootstrap 2026-12-20 from tolara-atlas; 14 CS of 25 jobs
+socure,Socure,ashby,socure,A,other,https://jobs.ashbyhq.com/socure,bootstrap 2026-12-20 from tolara-atlas; 38 CS of 69 jobs
+sofi,SoFi,greenhouse,sofi,B,fintech,https://job-boards.greenhouse.io/sofi,from config/companies.yml (verified 2026-12-20)
+sola,Sola,ashby,sola,B,other,https://jobs.ashbyhq.com/sola,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 10 jobs
+solidroad,Solidroad,ashby,solidroad,B,other,https://jobs.ashbyhq.com/solidroad,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 8 jobs
+solution-design,Solution Design,lever,solutiondesign,B,enterprise-saas,https://jobs.lever.co/solutiondesign,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+sonder,Sonder,ashby,sonder,B,other,https://jobs.ashbyhq.com/sonder,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 4 jobs
+sorare,Sorare,ashby,sorare,B,other,https://jobs.ashbyhq.com/sorare,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 2 jobs
+sourcegraph,Sourcegraph,greenhouse,sourcegraph91,B,other,https://job-boards.greenhouse.io/sourcegraph91,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 8 jobs
+speak-ai-language,Speak AI Language,ashby,speak,B,ai-infra,https://jobs.ashbyhq.com/speak,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 28 jobs
+speakeasy-api,Speakeasy API,ashby,speakeasy,B,other,https://jobs.ashbyhq.com/speakeasy,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 5 jobs
+spire,Spire,greenhouse,spire,B,other,https://job-boards.greenhouse.io/spire,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 18 jobs
+spoton,Spoton,ashby,spoton,B,other,https://jobs.ashbyhq.com/spoton,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 57 jobs
+sprinter-health,Sprinter Health,ashby,sprinter-health,B,other,https://jobs.ashbyhq.com/sprinter-health,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 13 jobs
+sprout-social,Sprout Social,greenhouse,sproutsocial,B,consumer,https://job-boards.greenhouse.io/sproutsocial,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 22 jobs
+spruce-title,Spruce Title,ashby,spruce,B,other,https://jobs.ashbyhq.com/spruce,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 17 jobs
+sprypoint-services,SpryPoint Services,lever,sprypointservices,B,other,https://jobs.lever.co/sprypointservices,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 3 jobs
+stackadapt,StackAdapt,greenhouse,stackadapt,B,other,https://job-boards.greenhouse.io/stackadapt,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 65 jobs
+staffbase,Staffbase,greenhouse,staffbase,B,other,https://job-boards.greenhouse.io/staffbase,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 26 jobs
+starburst,Starburst,greenhouse,starburst,B,other,https://job-boards.greenhouse.io/starburst,bootstrap 2026-12-20 from tolara-atlas; 20 CS of 31 jobs
+startree,StarTree,greenhouse,startree,B,other,https://job-boards.greenhouse.io/startree,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 3 jobs
+stedi,Stedi,ashby,stedi,B,other,https://jobs.ashbyhq.com/stedi,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 27 jobs
+stigg,Stigg,ashby,stigg,B,other,https://jobs.ashbyhq.com/stigg,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+stockx,StockX,greenhouse,stockx,B,other,https://job-boards.greenhouse.io/stockx,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 18 jobs
+storable,Storable ,greenhouse,storable,B,other,https://job-boards.greenhouse.io/storable,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 36 jobs
+storyblok,Storyblok,greenhouse,storyblok,B,other,https://job-boards.greenhouse.io/storyblok,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 7 jobs
+street-group,Street Group,ashby,streetgroup,B,other,https://jobs.ashbyhq.com/streetgroup,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 21 jobs
 stripe,Stripe,greenhouse,stripe,A,fintech,https://job-boards.greenhouse.io/stripe,from config/companies.yml (verified 2026-12-20)
+stuut,Stuut,ashby,stuut-ai,B,other,https://jobs.ashbyhq.com/stuut-ai,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 23 jobs
+substack,Substack,ashby,substack,B,other,https://jobs.ashbyhq.com/substack,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 19 jobs
+suki,Suki,greenhouse,suki,B,ai-infra,https://job-boards.greenhouse.io/suki,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 7 jobs
+suno,Suno,ashby,suno,A,other,https://jobs.ashbyhq.com/suno,bootstrap 2026-12-20 from tolara-atlas; 26 CS of 44 jobs
 supabase,Supabase,ashby,supabase,A,devtools,https://jobs.ashbyhq.com/supabase,from config/companies.yml (verified 2026-12-20)
-target,Target,workday,target/wd5/targetcareers,A,consumer,https://target.wd5.myworkdayjobs.com/targetcareers,from config/companies.yml (verified 2026-12-20)
+super-payments,Super Payments,greenhouse,superpayments,B,fintech,https://job-boards.greenhouse.io/superpayments,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 6 jobs
+supercell,Supercell,ashby,supercell,B,other,https://jobs.ashbyhq.com/supercell,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 30 jobs
+survey-monkey,Survey Monkey,ashby,surveymonkey,B,other,https://jobs.ashbyhq.com/surveymonkey,bootstrap 2026-12-20 from tolara-atlas; 15 CS of 31 jobs
+sword,Sword,greenhouse,swordhealth,B,other,https://job-boards.greenhouse.io/swordhealth,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 19 jobs
+sydecar,Sydecar,ashby,sydecar,B,other,https://jobs.ashbyhq.com/sydecar,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 12 jobs
+sylvera,Sylvera,ashby,sylvera,B,other,https://jobs.ashbyhq.com/sylvera,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 10 jobs
+syndica,Syndica,ashby,syndica,B,other,https://jobs.ashbyhq.com/syndica,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 4 jobs
+synthesia,Synthesia,ashby,synthesia,B,other,https://jobs.ashbyhq.com/synthesia,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 11 jobs
+taboola,Taboola,greenhouse,taboola,B,other,https://job-boards.greenhouse.io/taboola,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 29 jobs
+tailscale,Tailscale,greenhouse,tailscale,A,other,https://job-boards.greenhouse.io/tailscale,bootstrap 2026-12-20 from tolara-atlas; 36 CS of 98 jobs
+talkdesk,Talkdesk,greenhouse,talkdesk2,B,other,https://job-boards.greenhouse.io/talkdesk2,bootstrap 2026-12-20 from tolara-atlas; 15 CS of 44 jobs
+talkiatry,Talkiatry,ashby,talkiatry,B,other,https://jobs.ashbyhq.com/talkiatry,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 185 jobs
+talkspace,Talkspace,greenhouse,talkspace,B,other,https://job-boards.greenhouse.io/talkspace,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 24 jobs
+talos,Talos,ashby,Talos-Trading,B,other,https://jobs.ashbyhq.com/Talos-Trading,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 20 jobs
+tanium,Tanium,greenhouse,tanium,B,other,https://job-boards.greenhouse.io/tanium,bootstrap 2026-12-20 from tolara-atlas; 22 CS of 67 jobs
+target,Target,workday,target/wd5/targetcareers,B,consumer,https://target.wd5.myworkdayjobs.com/targetcareers,from config/companies.yml (verified 2026-12-20)
+tastytrade,tastytrade,greenhouse,tastytrade,B,other,https://job-boards.greenhouse.io/tastytrade,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 18 jobs
+tavily,Tavily,greenhouse,tavily,B,other,https://job-boards.greenhouse.io/tavily,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 13 jobs
+tavus,Tavus,ashby,tavus,B,other,https://jobs.ashbyhq.com/tavus,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 19 jobs
+teamworks,Teamworks,ashby,teamworks,B,other,https://jobs.ashbyhq.com/teamworks,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 8 jobs
+tekmetric,Tekmetric,greenhouse,tekmetric,B,other,https://job-boards.greenhouse.io/tekmetric,bootstrap 2026-12-20 from tolara-atlas; 12 CS of 28 jobs
+telus-digital,Telus Digital,ashby,telus-digital,B,other,https://jobs.ashbyhq.com/telus-digital,bootstrap 2026-12-20 from tolara-atlas; 11 CS of 43 jobs
+temporal,Temporal,ashby,temporal,A,other,https://jobs.ashbyhq.com/temporal,bootstrap 2026-12-20 from tolara-atlas; 48 CS of 103 jobs
+tenna,Tenna,lever,tenna,B,other,https://jobs.lever.co/tenna,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 35 jobs
+tennr,Tennr,ashby,tennr,B,other,https://jobs.ashbyhq.com/tennr,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 29 jobs
+tensordyne,Tensordyne,greenhouse,tensordyne,B,other,https://job-boards.greenhouse.io/tensordyne,bootstrap 2026-12-20 from tolara-atlas; 16 CS of 27 jobs
+tessera-labs,Tessera Labs,ashby,tessera-labs,B,other,https://jobs.ashbyhq.com/tessera-labs,bootstrap 2026-12-20 from tolara-atlas; 13 CS of 34 jobs
+the-new-york-times,The New York Times,greenhouse,thenewyorktimes,B,other,https://job-boards.greenhouse.io/thenewyorktimes,bootstrap 2026-12-20 from tolara-atlas; 14 CS of 123 jobs
+thinkific,Thinkific,ashby,thinkific,B,other,https://jobs.ashbyhq.com/thinkific,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 4 jobs
+thinking-machines-lab,Thinking Machines Lab,ashby,ThinkingMachines,A,other,https://jobs.ashbyhq.com/ThinkingMachines,bootstrap 2026-12-20 from tolara-atlas; 32 CS of 53 jobs
+thumbtack,Thumbtack,ashby,thumbtack,B,other,https://jobs.ashbyhq.com/thumbtack,bootstrap 2026-12-20 from tolara-atlas; 11 CS of 40 jobs
+thyme-care,Thyme Care,ashby,thyme-care,B,other,https://jobs.ashbyhq.com/thyme-care,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 53 jobs
+titan-invest,Titan Invest,ashby,titan,B,other,https://jobs.ashbyhq.com/titan,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 7 jobs
 toast,Toast,greenhouse,toast,A,enterprise-saas,https://job-boards.greenhouse.io/toast,from config/companies.yml (verified 2026-12-20)
+together-ai,Together AI,greenhouse,togetherai,A,ai-infra,https://job-boards.greenhouse.io/togetherai,bootstrap 2026-12-20 from tolara-atlas; 41 CS of 81 jobs
+tomo-mortgage,Tomo Mortgage,ashby,tomo,B,other,https://jobs.ashbyhq.com/tomo,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 11 jobs
+toptal,Toptal,lever,toptal,B,other,https://jobs.lever.co/toptal,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 20 jobs
+town,Town,ashby,town,B,other,https://jobs.ashbyhq.com/town,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 17 jobs
+traba,Traba,ashby,traba,B,other,https://jobs.ashbyhq.com/traba,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 17 jobs
+translucent,Translucent,greenhouse,translucent,B,other,https://job-boards.greenhouse.io/translucent,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 7 jobs
+travix,Travix,greenhouse,travix,B,other,https://job-boards.greenhouse.io/travix,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 7 jobs
+treasury-prime,Treasury Prime,greenhouse,treasuryprime,B,other,https://job-boards.greenhouse.io/treasuryprime,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+treering,Treering,lever,treering,B,other,https://jobs.lever.co/treering,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+trella-health,Trella Health,greenhouse,trellahealth,B,other,https://job-boards.greenhouse.io/trellahealth,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 10 jobs
+tremendous,Tremendous,ashby,tremendous,B,other,https://jobs.ashbyhq.com/tremendous,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 22 jobs
+trm-labs,TRM Labs,ashby,trm-labs,A,other,https://jobs.ashbyhq.com/trm-labs,bootstrap 2026-12-20 from tolara-atlas; 35 CS of 80 jobs
+trolley,Trolley,greenhouse,trolley,B,other,https://job-boards.greenhouse.io/trolley,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 21 jobs
+truemed,Truemed,ashby,truemed,B,other,https://jobs.ashbyhq.com/truemed,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 7 jobs
+trust-wallet,Trust Wallet,ashby,trust-wallet,B,other,https://jobs.ashbyhq.com/trust-wallet,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 8 jobs
+trustarc,TrustArc,lever,trustarc,B,other,https://jobs.lever.co/trustarc,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+truveta,Truveta,greenhouse,truveta,A,other,https://job-boards.greenhouse.io/truveta,bootstrap 2026-12-20 from tolara-atlas; 23 CS of 35 jobs
+turnkey,Turnkey,ashby,turnkey,B,other,https://jobs.ashbyhq.com/turnkey,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 13 jobs
+turquoise-health,Turquoise Health,ashby,turquoise-health,B,other,https://jobs.ashbyhq.com/turquoise-health,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 8 jobs
 twilio,Twilio,greenhouse,twilio,A,enterprise-saas,https://job-boards.greenhouse.io/twilio,from config/companies.yml (verified 2026-12-20)
+twingate,Twingate,lever,twingate,B,other,https://jobs.lever.co/twingate,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 3 jobs
 twitch,Twitch,greenhouse,twitch,A,consumer,https://job-boards.greenhouse.io/twitch,from config/companies.yml (verified 2026-12-20)
-vanta,Vanta,ashby,vanta,A,cybersecurity,https://jobs.ashbyhq.com/vanta,from config/companies.yml (verified 2026-12-20)
+uber-freight,Uber Freight,greenhouse,uberfreight,B,other,https://job-boards.greenhouse.io/uberfreight,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 92 jobs
+udio,Udio,greenhouse,udio,B,other,https://job-boards.greenhouse.io/udio,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 5 jobs
+unit-finance,Unit Finance,ashby,unit,B,other,https://jobs.ashbyhq.com/unit,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+unitedmasters-translation,UnitedMasters | Translation,greenhouse,unitedmasterstranslation,B,other,https://job-boards.greenhouse.io/unitedmasterstranslation,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 16 jobs
+ura,ŌURA,greenhouse,oura,A,other,https://job-boards.greenhouse.io/oura,bootstrap 2026-12-20 from tolara-atlas; 36 CS of 98 jobs
+valon,Valon,ashby,valon,B,other,https://jobs.ashbyhq.com/valon,bootstrap 2026-12-20 from tolara-atlas; 15 CS of 28 jobs
+vals-ai,Vals AI,ashby,vals-ai,B,ai-infra,https://jobs.ashbyhq.com/vals-ai,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 7 jobs
+vanilla-forums,Vanilla Forums,ashby,vanilla,B,other,https://jobs.ashbyhq.com/vanilla,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+vanta,Vanta,ashby,vanta,B,cybersecurity,https://jobs.ashbyhq.com/vanta,from config/companies.yml (verified 2026-12-20)
+vapi,Vapi,ashby,vapi,B,other,https://jobs.ashbyhq.com/vapi,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 4 jobs
+varda-space-industries,Varda Space Industries,greenhouse,vardaspace,B,other,https://job-boards.greenhouse.io/vardaspace,bootstrap 2026-12-20 from tolara-atlas; 15 CS of 116 jobs
+velocity-global,Velocity Global,ashby,velocity,B,other,https://jobs.ashbyhq.com/velocity,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 10 jobs
 vercel,Vercel,greenhouse,vercel,A,devtools,https://job-boards.greenhouse.io/vercel,from config/companies.yml (verified 2026-12-20)
+verdigris-technologies,Verdigris Technologies,lever,verdigris,B,other,https://jobs.lever.co/verdigris,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+verkada,Verkada,greenhouse,verkada,A,other,https://job-boards.greenhouse.io/verkada,bootstrap 2026-12-20 from tolara-atlas; 142 CS of 361 jobs
+very-good-security,Very Good Security,lever,verygoodsecurity,B,cybersecurity,https://jobs.lever.co/verygoodsecurity,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 14 jobs
+vesta,Vesta,ashby,vesta,B,other,https://jobs.ashbyhq.com/vesta,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 8 jobs
+vestmark-inc,"Vestmark, Inc.",greenhouse,vestmark,B,other,https://job-boards.greenhouse.io/vestmark,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 2 jobs
+vibe,Vibe,ashby,vibe,B,other,https://jobs.ashbyhq.com/vibe,bootstrap 2026-12-20 from tolara-atlas; 8 CS of 20 jobs
+vibes,Vibes,greenhouse,vibesllc,B,other,https://job-boards.greenhouse.io/vibesllc,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 4 jobs
+viral-nation-inc,Viral Nation Inc.,greenhouse,viralnation,B,other,https://job-boards.greenhouse.io/viralnation,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 61 jobs
+virta-health,Virta Health,ashby,virtahealth,B,other,https://jobs.ashbyhq.com/virtahealth,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 10 jobs
+virtru,Virtru,greenhouse,virtru,B,other,https://job-boards.greenhouse.io/virtru,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 7 jobs
+volta-charging,Volta Charging,ashby,volta,B,other,https://jobs.ashbyhq.com/volta,bootstrap 2026-12-20 from tolara-atlas; 16 CS of 60 jobs
+vonage,Vonage,greenhouse,vonage,B,other,https://job-boards.greenhouse.io/vonage,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 23 jobs
+voodoo,Voodoo,ashby,voodoo,A,other,https://jobs.ashbyhq.com/voodoo,bootstrap 2026-12-20 from tolara-atlas; 23 CS of 101 jobs
+vsco,VSCO,greenhouse,vsco39,B,other,https://job-boards.greenhouse.io/vsco39,bootstrap 2026-12-20 from tolara-atlas; 4 CS of 4 jobs
+vulncheck,VulnCheck,greenhouse,vulncheck,B,other,https://job-boards.greenhouse.io/vulncheck,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 9 jobs
+vultr,Vultr,ashby,vultr,B,other,https://jobs.ashbyhq.com/vultr,bootstrap 2026-12-20 from tolara-atlas; 22 CS of 67 jobs
+wand,Wand,ashby,wand-ai,B,other,https://jobs.ashbyhq.com/wand-ai,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 13 jobs
+warp,Warp,greenhouse,warp,B,other,https://job-boards.greenhouse.io/warp,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 5 jobs
+wasabi-technologies,Wasabi Technologies,greenhouse,wasabi,B,other,https://job-boards.greenhouse.io/wasabi,bootstrap 2026-12-20 from tolara-atlas; 2 CS of 9 jobs
+watchmaker-genomics,Watchmaker Genomics,greenhouse,watchmakergenomics,B,other,https://job-boards.greenhouse.io/watchmakergenomics,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 16 jobs
+watershed,Watershed,ashby,watershed,B,other,https://jobs.ashbyhq.com/watershed,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 41 jobs
 waymo,Waymo,greenhouse,waymo,A,ai-infra,https://job-boards.greenhouse.io/waymo,from config/companies.yml (verified 2026-12-20)
-workday,Workday,workday,workday/wd5/Workday,A,enterprise-saas,https://workday.wd5.myworkdayjobs.com/Workday,from config/companies.yml (verified 2026-12-20)
+wealthfront,Wealthfront,lever,wealthfront,B,other,https://jobs.lever.co/wealthfront,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 12 jobs
+weave,Weave,ashby,weave,B,other,https://jobs.ashbyhq.com/weave,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 19 jobs
+weaviate,Weaviate,ashby,weaviate,B,other,https://jobs.ashbyhq.com/weaviate,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 1 jobs
+weight-watchers,Weight Watchers,greenhouse,ww,B,other,https://job-boards.greenhouse.io/ww,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 96 jobs
+whalar,Whalar,greenhouse,whalar,B,other,https://job-boards.greenhouse.io/whalar,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 15 jobs
+whoop,Whoop,ashby,whoop,A,other,https://jobs.ashbyhq.com/whoop,bootstrap 2026-12-20 from tolara-atlas; 25 CS of 77 jobs
+windfalldata,Windfalldata,lever,windfalldata,B,other,https://jobs.lever.co/windfalldata,bootstrap 2026-12-20 from tolara-atlas; 5 CS of 15 jobs
+wing,Wing,greenhouse,wing,B,cybersecurity,https://job-boards.greenhouse.io/wing,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 41 jobs
+wispr-flow,Wispr Flow,ashby,wispr-flow,B,other,https://jobs.ashbyhq.com/wispr-flow,bootstrap 2026-12-20 from tolara-atlas; 10 CS of 30 jobs
+withpulley,Withpulley,ashby,withpulley,B,other,https://jobs.ashbyhq.com/withpulley,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 15 jobs
+wonderschool,Wonderschool,greenhouse,wonderschool,B,other,https://job-boards.greenhouse.io/wonderschool,bootstrap 2026-12-20 from tolara-atlas; 9 CS of 47 jobs
+workato,Workato,greenhouse,workato,B,other,https://job-boards.greenhouse.io/workato,bootstrap 2026-12-20 from tolara-atlas; 16 CS of 37 jobs
+workday,Workday,workday,workday/wd5/Workday,B,enterprise-saas,https://workday.wd5.myworkdayjobs.com/Workday,from config/companies.yml (verified 2026-12-20)
+workos,WorkOS,ashby,workos,B,other,https://jobs.ashbyhq.com/workos,bootstrap 2026-12-20 from tolara-atlas; 11 CS of 27 jobs
+workstream-ai,Workstream AI,greenhouse,workstream,B,other,https://job-boards.greenhouse.io/workstream,bootstrap 2026-12-20 from tolara-atlas; 22 CS of 43 jobs
+workwize,Workwize,greenhouse,workwize,B,other,https://job-boards.greenhouse.io/workwize,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 12 jobs
+wrapbook,Wrapbook,ashby,wrapbook,B,other,https://jobs.ashbyhq.com/wrapbook,bootstrap 2026-12-20 from tolara-atlas; 6 CS of 17 jobs
+writer,Writer,ashby,writer,B,other,https://jobs.ashbyhq.com/writer,bootstrap 2026-12-20 from tolara-atlas; 21 CS of 47 jobs
+xealth,Xealth,greenhouse,xealth,B,other,https://job-boards.greenhouse.io/xealth,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 4 jobs
+xero,Xero,ashby,xero,A,other,https://jobs.ashbyhq.com/xero,bootstrap 2026-12-20 from tolara-atlas; 36 CS of 108 jobs
+yext,Yext,greenhouse,yext,B,other,https://job-boards.greenhouse.io/yext,bootstrap 2026-12-20 from tolara-atlas; 7 CS of 27 jobs
+yipitdata,YipitData,greenhouse,yipitdata,B,other,https://job-boards.greenhouse.io/yipitdata,bootstrap 2026-12-20 from tolara-atlas; 16 CS of 39 jobs
+yotpo,Yotpo,greenhouse,yotpo,B,other,https://job-boards.greenhouse.io/yotpo,bootstrap 2026-12-20 from tolara-atlas; 3 CS of 6 jobs
+zapier,Zapier,ashby,zapier,B,other,https://jobs.ashbyhq.com/zapier,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 2 jobs
+zenoti,Zenoti,greenhouse,zenoti,B,other,https://job-boards.greenhouse.io/zenoti,bootstrap 2026-12-20 from tolara-atlas; 12 CS of 51 jobs
+zerotier,ZeroTier,lever,zerotier,B,other,https://jobs.lever.co/zerotier,bootstrap 2026-12-20 from tolara-atlas; 1 CS of 7 jobs
+zeta-global,Zeta Global,greenhouse,zetaglobal,A,other,https://job-boards.greenhouse.io/zetaglobal,bootstrap 2026-12-20 from tolara-atlas; 58 CS of 94 jobs
+zip,Zip,ashby,zip,A,other,https://jobs.ashbyhq.com/zip,bootstrap 2026-12-20 from tolara-atlas; 28 CS of 110 jobs
+zocdoc,Zocdoc,greenhouse,zocdoc,B,other,https://job-boards.greenhouse.io/zocdoc,bootstrap 2026-12-20 from tolara-atlas; 19 CS of 59 jobs
+zoominfo-technologies-llc,ZoomInfo Technologies LLC,greenhouse,zoominfo,A,other,https://job-boards.greenhouse.io/zoominfo,bootstrap 2026-12-20 from tolara-atlas; 27 CS of 80 jobs
 zoox,Zoox,lever,zoox,A,ai-infra,https://jobs.lever.co/zoox,from config/companies.yml (verified 2026-12-20)
+zscaler,Zscaler,greenhouse,zscaler,A,other,https://job-boards.greenhouse.io/zscaler,bootstrap 2026-12-20 from tolara-atlas; 186 CS of 344 jobs
+zuora,Zuora,greenhouse,zuora,A,other,https://job-boards.greenhouse.io/zuora,bootstrap 2026-12-20 from tolara-atlas; 29 CS of 44 jobs
