@@ -1,0 +1,91 @@
+name: Job board
+
+on:
+  schedule:
+    - cron: "23 3,9,15,21 * * *"   # ingest every 6 hours; the 03:23 UTC run also does the expiry check
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: "Also run the expiry check now"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: jobboard
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  DATABASE_URL: sqlite:///data/jobs.db
+
+jobs:
+  build:
+    runs-on: ubuntu-slim
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install
+        run: uv sync --frozen
+
+      - name: Lint and test
+        run: |
+          uv run ruff check .
+          uv run pytest
+
+      # The SQLite database carries first-seen dates and expiry checks between runs.
+      # The first run starts from an empty database.
+      - name: Restore database
+        uses: actions/cache/restore@v4
+        with:
+          path: data/jobs.db
+          key: jobs-db-${{ github.run_id }}
+          restore-keys: jobs-db-
+
+      - name: Ingest
+        run: uv run python -m ingest.run
+
+      - name: Expiry check
+        run: |
+          if [ "${{ inputs.refresh }}" = "true" ] || [ "$(date -u +%H)" = "03" ] || [ "$(date -u +%H)" = "04" ]; then  # schedules can start late
+            uv run python -m refresh.expiry --limit 800
+          else
+            echo "not the nightly run"
+          fi
+
+      - name: Export
+        run: uv run python -m ingest.export --out public
+
+      - name: Save database
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/jobs.db
+          key: jobs-db-${{ github.run_id }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-slim
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

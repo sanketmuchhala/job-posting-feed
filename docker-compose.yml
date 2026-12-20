@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jobs}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: ${POSTGRES_DB:-jobs}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-jobs} -d $${POSTGRES_DB:-jobs}"]
+      interval: 5s
+      retries: 10
+
+  service:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-jobs}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-jobs}
+      INGEST_EVERY_HOURS: ${INGEST_EVERY_HOURS:-6}
+      REFRESH_HOUR_UTC: ${REFRESH_HOUR_UTC:-3}
+      EXPORT_DIR: /app/public
+    volumes:
+      - ./public:/app/public
+
+volumes:
+  pgdata:

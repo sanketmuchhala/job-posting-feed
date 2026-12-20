@@ -1,0 +1,8 @@
+{"jobs": [
+  {"id": "u-1", "title": "Product Designer", "location": "New York, NY", "secondaryLocations": [{"location": "Remote"}],
+   "isListed": true, "isRemote": false, "workplaceType": "Hybrid", "descriptionPlain": "Design.",
+   "publishedAt": "2026-12-05T06:47:34.720+00:00", "jobUrl": "https://jobs.ashbyhq.com/acme/u-1",
+   "applyUrl": "https://jobs.ashbyhq.com/acme/u-1/application"},
+  {"id": "u-2", "title": "Hidden Role", "location": "Remote", "isListed": false, "isRemote": true,
+   "publishedAt": "2026-12-05T06:47:34Z", "jobUrl": "https://jobs.ashbyhq.com/acme/u-2"}
+]}

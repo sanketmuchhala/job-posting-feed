@@ -1,0 +1,7 @@
+{"offset": 0, "limit": 100, "totalFound": 2, "content": [
+  {"id": "7001", "name": "Mechanical Engineer", "releasedDate": "2026-12-18T20:33:49.437Z",
+   "location": {"city": "Atlanta", "region": "GA", "country": "us", "remote": false, "hybrid": true,
+                "fullLocation": "Atlanta, GA, United States"}, "company": {"identifier": "AcmeCo", "name": "Acme"}},
+  {"id": "7002", "name": "Sound Designer", "releasedDate": "2026-12-17T20:33:49.437Z",
+   "location": {"city": "Montreal", "region": "QC", "country": "ca", "remote": true}}
+]}

@@ -1,0 +1,251 @@
+"""Database access for SQLite (local dev) and Postgres with one SQL dialect.
+
+DATABASE_URL: sqlite:///relative.db, sqlite:////absolute.db, sqlite:///:memory:, or postgresql://...
+SQL here uses "?" placeholders; they become "%s" on Postgres.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import sqlite3
+from collections.abc import Iterable, Sequence
+from pathlib import Path
+
+from ingest.dedupe import Group, preference, same_job
+from ingest.normalize import Job
+
+MIGRATIONS = Path(__file__).parent / "migrations"
+DEFAULT_URL = "sqlite:///data/jobs.db"
+
+
+class DB:
+    def __init__(self, url: str) -> None:
+        self.url = url
+        if url.startswith("sqlite:///"):
+            path = url.removeprefix("sqlite:///")
+            if path != ":memory:":
+                Path(path).parent.mkdir(parents=True, exist_ok=True)
+            self.conn = sqlite3.connect(path)
+            self.conn.execute("PRAGMA foreign_keys = ON")
+            self.dialect = "sqlite"
+        elif url.startswith(("postgresql://", "postgres://")):
+            import psycopg
+
+            self.conn = psycopg.connect(url)
+            self.dialect = "postgres"
+        else:
+            raise ValueError("DATABASE_URL must start with sqlite:/// or postgresql://")
+
+    def _run(self, sql: str, params: Sequence):
+        cur = self.conn.cursor()
+        if params:
+            cur.execute(sql.replace("?", "%s") if self.dialect == "postgres" else sql, tuple(params))
+        else:
+            cur.execute(sql)  # no placeholder parsing, so "%" in LIKE patterns is safe
+        return cur
+
+    def execute(self, sql: str, params: Sequence = ()) -> None:
+        self._run(sql, params)
+
+    def query(self, sql: str, params: Sequence = ()) -> list[tuple]:
+        return list(self._run(sql, params).fetchall())
+
+    def commit(self) -> None:
+        self.conn.commit()
+
+    def close(self) -> None:
+        self.conn.close()
+
+
+def connect(url: str | None = None) -> DB:
+    db = DB(url or os.environ.get("DATABASE_URL") or DEFAULT_URL)
+    migrate(db)
+    return db
+
+
+def migrate(db: DB) -> list[str]:
+    db.execute("CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL)")
+    done = {r[0] for r in db.query("SELECT version FROM schema_migrations")}
+    applied = []
+    for path in sorted(MIGRATIONS.glob("*.sql")):
+        if path.stem in done:
+            continue
+        for statement in _statements(path.read_text()):
+            db.execute(statement)
+        db.execute("INSERT INTO schema_migrations (version, applied_at) VALUES (?, CURRENT_TIMESTAMP)", (path.stem,))
+        applied.append(path.stem)
+    db.commit()
+    return applied
+
+
+def _statements(sql: str) -> Iterable[str]:
+    body = "\n".join(line for line in sql.splitlines() if not line.strip().startswith("--"))
+    return (chunk.strip() for chunk in body.split(";") if chunk.strip())
+
+
+def job_id(ats: str, external_id: str) -> str:
+    return "j_" + hashlib.sha256(f"{ats}:{external_id}".encode()).hexdigest()[:20]
+
+
+def known_urls(db: DB, ats: str, company_slug: str) -> dict[str, str]:
+    rows = db.query(
+        "SELECT external_id, apply_url FROM job_postings WHERE ats = ? AND company_slug = ?", (ats, company_slug)
+    )
+    return dict(rows)
+
+
+def _find_existing(db: DB, group: Group) -> str | None:
+    for m in group.members:
+        rows = db.query("SELECT job_id FROM job_postings WHERE ats = ? AND external_id = ?", (m.ats, m.external_id))
+        if rows:
+            return rows[0][0]
+    member_ats = {m.ats for m in group.members}
+    rows = db.query(
+        "SELECT j.id, j.title_norm, j.company_norm, j.location_norm FROM jobs j WHERE j.company_norm = ? "
+        "AND j.status <> 'expired' ORDER BY j.first_seen_at, j.id",
+        (group.primary.keys[1],),
+    )
+    for jid, t, c, loc in rows:
+        boards = {a for (a,) in db.query("SELECT ats FROM job_postings WHERE job_id = ?", (jid,))}
+        if boards & member_ats:
+            continue  # same ATS: a different posting, not a duplicate
+        if any(same_job(m.keys, (t, c, loc)) for m in group.members):
+            return jid
+    return None
+
+
+_FIELDS = (
+    "ats, company_slug, external_id, title, company, location, work_model, description, apply_url, "
+    "apply_url_kind, posted_at, fetched_at, title_norm, company_norm, location_norm"
+)
+
+
+def _values(job: Job) -> tuple:
+    return (
+        job.ats,
+        job.company_slug,
+        job.external_id,
+        job.title,
+        job.company,
+        job.location,
+        job.work_model,
+        job.description,
+        job.apply_url,
+        job.apply_url_kind,
+        job.posted_at,
+        job.fetched_at,
+        *job.keys,
+    )
+
+
+def upsert_groups(db: DB, groups: list[Group], now: str) -> dict[str, int]:
+    counts = {"new": 0, "updated": 0}
+    for group in groups:
+        primary = group.primary
+        jid = _find_existing(db, group)
+        if jid is None:
+            jid = job_id(primary.ats, primary.external_id)
+            db.execute(
+                f"INSERT INTO jobs (id, {_FIELDS}, first_seen_at, last_seen_at, status, status_changed_at) "
+                f"VALUES ({', '.join(['?'] * 16)}, ?, ?, 'active', ?)",
+                (jid, *_values(primary), now, now, now),
+            )
+            counts["new"] += 1
+        else:
+            _update(db, jid, primary, now)
+            counts["updated"] += 1
+        for m in group.members:
+            db.execute(
+                "INSERT INTO job_postings (ats, external_id, company_slug, job_id, apply_url, fetched_at, "
+                "last_seen_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (ats, external_id) DO UPDATE SET "
+                "company_slug = excluded.company_slug, job_id = excluded.job_id, apply_url = excluded.apply_url, "
+                "fetched_at = excluded.fetched_at, last_seen_at = excluded.last_seen_at",
+                (m.ats, m.external_id, m.company_slug, jid, m.apply_url, m.fetched_at, now),
+            )
+    db.commit()
+    return counts
+
+
+def _update(db: DB, jid: str, job: Job, now: str) -> None:
+    """Refresh a stored job. Its apply_url is replaced only by an equally or more direct one."""
+    ((ats, ext, kind, description, posted_at, status),) = db.query(
+        "SELECT ats, external_id, apply_url_kind, description, posted_at, status FROM jobs WHERE id = ?", (jid,)
+    )
+    current = Job(
+        external_id=ext,
+        ats=ats,
+        company_slug="",
+        title="",
+        company="",
+        location="",
+        description=description,
+        apply_url="",
+        posted_at=posted_at,
+        fetched_at="",
+        apply_url_kind=kind,
+    )
+    if (ats, ext) == (job.ats, job.external_id) or preference(job) <= preference(current):
+        db.execute(f"UPDATE jobs SET ({_FIELDS}) = ({', '.join(['?'] * 15)}) WHERE id = ?", (*_values(job), jid))
+        if not job.description and description:  # SmartRecruiters re-runs skip the detail call
+            db.execute("UPDATE jobs SET description = ? WHERE id = ?", (description, jid))
+    db.execute("UPDATE jobs SET last_seen_at = ?, status = 'active' WHERE id = ?", (now, jid))
+    if status != "active":
+        db.execute("UPDATE jobs SET status_changed_at = ? WHERE id = ?", (now, jid))
+
+
+def quarantine(db: DB, ats: str, company_slug: str, raw: dict, reason: str, now: str) -> None:
+    db.execute(
+        "INSERT INTO quarantine (ats, company_slug, external_id, title, apply_url, reason, seen_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (ats, company_slug, external_id) DO UPDATE SET "
+        "title = excluded.title, apply_url = excluded.apply_url, reason = excluded.reason, "
+        "seen_at = excluded.seen_at",
+        (
+            ats,
+            company_slug,
+            str(raw.get("external_id") or "")[:200],
+            str(raw.get("title") or "")[:300],
+            str(raw.get("apply_url") or "")[:2000],
+            reason[:500],
+            now,
+        ),
+    )
+
+
+def close_missing(db: DB, boards: set[tuple[str, str]], run_started: str, now: str) -> int:
+    """A job whose every posting sits on a board fetched successfully this run, none of them seen
+    this run, was taken down by the employer: mark it closed (it leaves the feed)."""
+    if not boards:
+        return 0
+    rows = db.query(
+        "SELECT j.id FROM jobs j WHERE j.status = 'active' AND NOT EXISTS ("
+        "SELECT 1 FROM job_postings p WHERE p.job_id = j.id AND p.last_seen_at >= ?)",
+        (run_started,),
+    )
+    closed = 0
+    for (jid,) in rows:
+        on = set(db.query("SELECT ats, company_slug FROM job_postings WHERE job_id = ?", (jid,)))
+        if on and on <= boards:
+            db.execute("UPDATE jobs SET status = 'closed', status_changed_at = ? WHERE id = ?", (now, jid))
+            closed += 1
+    db.commit()
+    return closed
+
+
+def log_ingest(
+    db: DB,
+    run_at: str,
+    ats: str,
+    company_slug: str,
+    outcome: str,
+    seen: int = 0,
+    quarantined: int = 0,
+    message: str = "",
+) -> None:
+    db.execute(
+        "INSERT INTO ingest_log (run_at, ats, company_slug, outcome, jobs_seen, quarantined, message) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (run_at, ats, company_slug, outcome, seen, quarantined, message[:500]),
+    )
+    db.commit()

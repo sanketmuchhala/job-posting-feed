@@ -1,0 +1,60 @@
+# Sources, terms and attribution
+
+Every job on the board comes from a company's own public job board, read through the
+applicant tracking system's documented public API. Job content belongs to the employer that
+posted it. The board shows the company name on every listing, and every Apply link opens the
+employer's own posting: its careers site, or its page on the ATS. Nothing is scraped, nothing
+needs sign-in, and no request carries credentials or cookies.
+
+Terms and docs below were read on 2026-12-19. Re-check them before adding a source or if a
+provider changes its API.
+
+## Enabled
+
+### Greenhouse Job Board API
+- Endpoint: `GET https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs?content=true`
+- Docs: https://docs.greenhouse.io/job-board.html
+- Auth: none for reading. Only the application POST endpoint needs Basic Auth.
+- Apply link: `absolute_url`. This is the employer's careers page (for example `stripe.com/jobs/...`)
+  or `boards.greenhouse.io/{company}/...`.
+- Rate limits: the docs say "Requests may be rate limited for security and traffic reasons" and
+  give no numbers. We send at most 2 requests a second and back off on 429.
+- Terms: the Job Board API page has no restriction on displaying or storing postings. Greenhouse's
+  legal index (https://www.greenhouse.com/legal) does not cover the public Job Board API. Its
+  Master Subscription Agreement applies to Greenhouse customers and was not reviewed.
+- robots.txt (`boards-api.greenhouse.io`): only `/embed/` is disallowed.
+
+### Lever Postings API
+- Endpoint: `GET https://api.lever.co/v0/postings/{site}?mode=json&skip=N&limit=M`
+- Docs: https://github.com/lever/postings-api
+- Auth: none.
+- Apply link: `hostedUrl`, which is `jobs.lever.co/{company}/{id}`, "Lever's hosted job posting page".
+- Rate limits: the only documented limit is 2 application POSTs a second, which we never make.
+  robots.txt sets `Crawl-delay: 1`, and we honour it with 1 request a second.
+- Terms: the README says "all job postings in the `published` state are publicly viewable". It
+  states no license or attribution terms.
+
+### Ashby public job posting API
+- Endpoint: `GET https://api.ashbyhq.com/posting-api/job-board/{job_board_name}`
+- Docs: https://developers.ashbyhq.com/docs/public-job-posting-api
+- Auth: none.
+- Apply link: `jobUrl`, the "URL of the Ashby hosted page for this job" (`jobs.ashbyhq.com/{company}/{id}`).
+- We skip jobs with `isListed: false`. The docs say those "should only be available via direct link".
+- Rate limits and terms: none stated on the docs page.
+
+## Disabled, and why
+
+| Source | Reason |
+|---|---|
+| SmartRecruiters Posting API | `https://api.smartrecruiters.com/robots.txt` allows only `LinkedInBot` (`User-agent: *` / `Disallow: /`). The worker exists (`ingest/smartrecruiters.py`) but stays off unless that changes or written permission is obtained. |
+| Arbeitnow, Remotive, RemoteOK | Their job URLs point at their own sites (arbeitnow.com, remotive.com, remoteok.com), not the employer, so every record would fail the apply_url gate. Not enabled without the owner's approval and a terms review. |
+| Adzuna | `redirect_url` points at adzuna.* rather than the employer. Its terms say "Any attempt to contact a third party, even where they provide listings content, will be considered a breach", so the employer link cannot be resolved. |
+| Jobright.ai | Dropped entirely. No Jobright-derived data is kept. `jobright.ai` is on the aggregator blocklist. |
+
+## How the rules are enforced in code
+- `ingest/url_validator.py`: the apply_url gate (aggregators, redirectors, shorteners, non-https,
+  and ATS pages belonging to another company are quarantined).
+- `ingest/http.py`: anonymous requests with no Authorization header or cookies, robots.txt checked
+  for every URL, at most 2 requests a second per host, and exponential backoff on 429 and 5xx.
+- `ingest/sources.py`: a source runs only if it is listed there and enabled. Skipped sources are
+  logged to the `ingest_log` table with the reason.

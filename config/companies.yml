@@ -1,0 +1,40 @@
+# Company boards to ingest, grouped by ATS. Curate freely.
+#   slug:     the company's board name on that ATS (the path segment of its public job board URL)
+#   name:     display name
+#   industry: free text, for your own curation
+#   max_jobs: optional cap (SmartRecruiters needs one extra request per new posting; default 200)
+# Every board below was checked on 2026-12-19 and returned public postings.
+# Enabled sources: greenhouse, lever, ashby (see ingest/sources.py).
+
+greenhouse:
+  - {slug: stripe, name: Stripe, industry: Financial technology}
+  - {slug: robinhood, name: Robinhood, industry: Financial services}
+  - {slug: coinbase, name: Coinbase, industry: Crypto and finance}
+  - {slug: airbnb, name: Airbnb, industry: Travel}
+  - {slug: figma, name: Figma, industry: Design software}
+  - {slug: databricks, name: Databricks, industry: Data and AI}
+  - {slug: cloudflare, name: Cloudflare, industry: Internet infrastructure}
+  - {slug: gitlab, name: GitLab, industry: Developer tools}
+  - {slug: reddit, name: Reddit, industry: Media}
+  - {slug: pinterest, name: Pinterest, industry: Social media}
+  - {slug: oscar, name: Oscar Health, industry: Health insurance}
+  - {slug: peloton, name: Peloton, industry: Fitness and consumer}
+  - {slug: instacart, name: Instacart, industry: Grocery delivery}
+
+lever:
+  - {slug: palantir, name: Palantir, industry: Software and defense}
+  - {slug: zoox, name: Zoox, industry: Autonomous vehicles}
+  - {slug: matchgroup, name: Match Group, industry: Consumer apps}
+
+ashby:
+  - {slug: ramp, name: Ramp, industry: Financial technology}
+  - {slug: notion, name: Notion, industry: Productivity software}
+  - {slug: openai, name: OpenAI, industry: Artificial intelligence}
+  - {slug: linear, name: Linear, industry: Developer tools}
+
+# SmartRecruiters is disabled: api.smartrecruiters.com/robots.txt disallows every agent except LinkedInBot.
+# Kept here for when that changes:
+# smartrecruiters:
+#   - {slug: BoschGroup, name: Bosch, industry: Manufacturing and engineering, max_jobs: 200}
+#   - {slug: Ubisoft2, name: Ubisoft, industry: Video games, max_jobs: 150}
+#   - {slug: Equinox, name: Equinox, industry: Fitness and hospitality, max_jobs: 100}

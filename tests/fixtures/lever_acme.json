@@ -1,0 +1,9 @@
+[
+  {"id": "aa-11", "text": "Software Engineer - New Grad", "createdAt": 1764597600000,
+   "categories": {"location": "San Francisco, CA", "allLocations": ["San Francisco, CA"], "commitment": "Full-time"},
+   "hostedUrl": "https://jobs.lever.co/acme/aa-11", "applyUrl": "https://jobs.lever.co/acme/aa-11/apply",
+   "descriptionPlain": "Build things.", "workplaceType": "on-site"},
+  {"id": "aa-12", "text": "Account Executive", "createdAt": 1764597600000,
+   "categories": {"location": "Austin, TX"}, "hostedUrl": "https://jobs.lever.co/othercorp/aa-12",
+   "descriptionPlain": "", "workplaceType": "hybrid"}
+]

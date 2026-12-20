@@ -1,0 +1,117 @@
+"""A polite, anonymous HTTP client.
+
+- No Authorization header, no cookies kept between requests, no proxies, no browser.
+- At most 2 requests per second per host (or slower if robots.txt sets a Crawl-delay).
+- robots.txt is honoured for every URL; a disallowed URL is never requested.
+- 429 and 5xx are retried up to 3 times with exponential backoff (1, 2, 4 s) or Retry-After, capped at 60 s.
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+from collections.abc import Callable
+from urllib.parse import urlsplit
+from urllib.robotparser import RobotFileParser
+
+import httpx
+
+log = logging.getLogger(__name__)
+
+USER_AGENT = "jobboard-pipeline/0.1 (job board ingest; contact via repository)"
+MAX_WAIT = 60.0
+RETRIES = 3
+
+
+class RobotsDisallowed(RuntimeError):
+    pass
+
+
+class PoliteClient:
+    def __init__(self, *, transport: httpx.BaseTransport | None = None, min_interval: float = 0.5,
+                 sleep: Callable[[float], None] = time.sleep, clock: Callable[[], float] = time.monotonic,
+                 timeout: float = 20.0, respect_robots: bool = True) -> None:
+        self._client = httpx.Client(transport=transport, timeout=timeout, follow_redirects=True,
+                                    headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+                                    trust_env=False)
+        self.min_interval = min_interval
+        self.sleep = sleep
+        self.clock = clock
+        self.respect_robots = respect_robots
+        self._last: dict[str, float] = {}
+        self._robots: dict[str, RobotFileParser | None] = {}
+        self.requests = 0
+
+    def close(self) -> None:
+        self._client.close()
+
+    # ----- pacing -----
+    def _interval(self, host: str) -> float:
+        rp = self._robots.get(host)
+        delay = rp.crawl_delay(USER_AGENT) if rp else None
+        return max(self.min_interval, float(delay or 0))
+
+    def _pace(self, host: str) -> None:
+        last = self._last.get(host)
+        if last is not None:
+            wait = self._interval(host) - (self.clock() - last)
+            if wait > 0:
+                self.sleep(wait)
+        self._last[host] = self.clock()
+
+    # ----- robots.txt -----
+    def allowed(self, url: str) -> bool:
+        if not self.respect_robots:
+            return True
+        parts = urlsplit(url)
+        host = parts.netloc.lower()
+        if host not in self._robots:
+            self._robots[host] = self._load_robots(f"{parts.scheme}://{host}/robots.txt", host)
+        rp = self._robots[host]
+        return True if rp is None else rp.can_fetch(USER_AGENT, url)
+
+    def _load_robots(self, url: str, host: str) -> RobotFileParser | None:
+        rp = RobotFileParser(url)
+        try:
+            resp = self._send("GET", url, host, accept="text/plain")
+        except httpx.HTTPError as exc:
+            log.warning("robots.txt unreachable for %s (%s): treating as disallowed", host, exc)
+            rp.parse(["User-agent: *", "Disallow: /"])
+            return rp
+        if resp.status_code >= 500:
+            rp.parse(["User-agent: *", "Disallow: /"])
+        elif resp.status_code >= 400:
+            return None  # no robots.txt: everything allowed
+        else:
+            rp.parse(resp.text.splitlines())
+        return rp
+
+    # ----- requests -----
+    def _send(self, method: str, url: str, host: str, *, params: dict | None = None,
+              accept: str | None = None) -> httpx.Response:
+        headers = {"Accept": accept} if accept else None
+        for attempt in range(RETRIES + 1):
+            self._pace(host)
+            self._client.cookies.clear()
+            self.requests += 1
+            resp = self._client.request(method, url, params=params, headers=headers)
+            self._client.cookies.clear()
+            if resp.status_code != 429 and resp.status_code < 500 or attempt == RETRIES:
+                return resp
+            wait = _retry_after(resp) or 2.0 ** attempt
+            log.info("%s %s -> %s, retrying in %.1fs", method, url, resp.status_code, min(wait, MAX_WAIT))
+            self.sleep(min(wait, MAX_WAIT))
+        raise AssertionError("unreachable")
+
+    def get(self, url: str, *, params: dict | None = None, accept: str | None = None) -> httpx.Response:
+        if not self.allowed(url):
+            raise RobotsDisallowed(url)
+        return self._send("GET", url, urlsplit(url).netloc.lower(), params=params, accept=accept)
+
+
+def _retry_after(resp: httpx.Response) -> float | None:
+    value = resp.headers.get("Retry-After")
+    try:
+        return float(value) if value else None
+    except ValueError:
+        return None
