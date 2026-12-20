@@ -27,6 +27,7 @@ from pathlib import Path
 from db import store
 from db.archive import archive
 from db.pack import pack, unpack
+from ingest import roster
 from ingest.collect import collect
 from ingest.config import load_companies
 from ingest.github_store import GitHubStore, newest
@@ -57,6 +58,7 @@ def _count(path: Path, sql: str) -> int:
 
 def run_cycle(gh: GitHubStore, workdir: Path, source: str, refresh: bool = False, budget: float | None = None,
               companies=None, client: PoliteClient | None = None, now=lambda: datetime.now(UTC),
+              all_boards: bool = False,
               publish: bool = True) -> CycleResult:
     started, run_at = time.monotonic(), now().strftime("%Y-%m-%dT%H:%M:%SZ")
     work = workdir / "cycle"
@@ -93,7 +95,11 @@ def run_cycle(gh: GitHubStore, workdir: Path, source: str, refresh: bool = False
         own_client = client is None
         client = client or PoliteClient()
         try:
-            report = collect(db, client, companies if companies is not None else load_companies(), refresh, budget)
+            if companies is None:
+                # Hourly runs fetch tier A plus that hour's quarter of tier B (ingest.roster.due);
+                # all_boards (Railway, every 6 h) fetches every board.
+                companies = roster.due(load_companies(), None if all_boards else now().hour)
+            report = collect(db, client, companies, refresh, budget)
         finally:
             db.close()
             if own_client:
@@ -135,10 +141,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--source", required=True, help="github or railway (recorded in the run history)")
     ap.add_argument("--workdir", type=Path, default=Path("data"))
     ap.add_argument("--refresh", action="store_true", help="also run the expiry check")
+    ap.add_argument("--all-boards", action="store_true", help="fetch every board, not just this hour's shard")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     budget = float(os.environ.get("INGEST_BUDGET_SECONDS") or 0) or None
-    r = run_cycle(GitHubStore(), a.workdir, a.source, a.refresh, budget)
+    r = run_cycle(GitHubStore(), a.workdir, a.source, a.refresh, budget, all_boards=a.all_boards)
     print(f"cycle {r.outcome}: {r.row}")
     return 0 if r.outcome in ("stored", "superseded") else 1
 

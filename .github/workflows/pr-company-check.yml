@@ -1,0 +1,41 @@
+name: Company roster check
+# Pull requests that add or change data/companies.csv: format-check every row, live-probe only the rows
+# the PR changed (documented public board APIs, PoliteClient rate limits), and report in the job summary
+# and as a PR comment. Runs on pull_request (not pull_request_target): the token is read-only for forks,
+# so the comment step is best-effort and the summary is the source of truth.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'data/companies.csv'
+permissions:
+  contents: read
+  pull-requests: write
+concurrency:
+  group: roster-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - run: uv sync --frozen
+      - name: Validate and probe changed rows
+        run: |
+          uv run python scripts/validate_companies.py data/companies.csv --diff-only \
+            --base "origin/${{ github.base_ref }}" --markdown roster-report.md
+      - name: Job summary
+        if: always()
+        run: test -f roster-report.md && cat roster-report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Comment on the PR
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test -f roster-report.md && gh pr comment "${{ github.event.pull_request.number }}" --body-file roster-report.md --edit-last --create-if-none || true

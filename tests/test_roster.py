@@ -112,3 +112,17 @@ def test_bootstrap_parsers_ignore_unverified_and_unknown_rows():
     assert sum(r.tier == "A" for r in rows) == b.TIER_A_SIZE
     assert next(r for r in rows if r.company_slug == "c199").tier == "A"
     assert next(r for r in rows if r.company_slug == "c0").tier == "B"
+
+
+def test_hourly_shards_cover_every_tier_b_board_and_tier_a_every_hour():
+    import inspect
+
+    from ingest import cycle
+    from ingest.base import Company
+    a = Company("greenhouse", "alpha", "Alpha", tier="A")
+    bs = [Company("greenhouse", f"b{i}", f"B{i}", tier="B") for i in range(40)]
+    for h in range(24):
+        due = roster.due([a, *bs], h)
+        assert a in due and 0 < len(due) - 1 < len(bs)
+    assert {c.slug for h in range(4) for c in roster.due(bs, h)} == {c.slug for c in bs}
+    assert "roster.due(load_companies(), None if all_boards else now().hour)" in inspect.getsource(cycle.run_cycle)

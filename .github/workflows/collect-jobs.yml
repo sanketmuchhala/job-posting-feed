@@ -1,13 +1,15 @@
-name: Collect jobs
-# GitHub's scraper. Railway runs the same cycle (ingest/cycle.py) at 00/06/12/18 UTC from its own network;
-# this one runs at 03/09/15/21, so the data refreshes every 3 hours. Both read and write the same store:
+name: Hourly ingest
+# GitHub's scraper, every hour at :17. Each run fetches the 160 tier-A boards plus that hour's quarter of
+# tier B (ingest/roster.py due()), so every board is fetched at least every 4 hours and tier A hourly.
+# Conditional GETs (ETag / Last-Modified) make unchanged boards cost a 304. Railway runs the same cycle
+# (ingest/cycle.py) at 00/06/12/18 UTC over every board, from its own network. Both read and write the same store:
 # the databases in this repository's "data" release, and one history row per run committed to
 # data/history/YYYY-MM-DD.csv. After storing, the cycle triggers "Deploy jobboard" to rebuild Pages.
 # A failed run uploads nothing. See docs/costs.md.
 on:
   schedule:
-    - cron: '23 3 * * *'
-    - cron: '23 9,15,21 * * *'
+    - cron: '17 3 * * *'   # daily: also run expiry checks
+    - cron: '17 0-2,4-23 * * *'
   workflow_dispatch:
     inputs:
       refresh:
@@ -34,7 +36,7 @@ jobs:
       - name: Collect cycle (download, collect, archive, store, history, publish)
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          CHECK_EXPIRY: ${{ github.event.schedule == '23 3 * * *' || inputs.refresh == true }}
+          CHECK_EXPIRY: ${{ github.event.schedule == '17 3 * * *' || inputs.refresh == true }}
           INGEST_BUDGET_SECONDS: "360"  # documented APIs first; Workday boards past 6 min wait for the next run
         run: |
           if [ "$CHECK_EXPIRY" = "true" ]; then

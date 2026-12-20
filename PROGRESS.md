@@ -11,7 +11,7 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
 | 1.2 | Fetchers: ETag cache, Lever HTML guard, Recruitee, Pinpoint, HN | done | pytest 446 passed / 3 skipped; live smoke: HN 108, Recruitee 763, Pinpoint 805 records through the gate in 7 requests | 851a4e5 |
 | 1.3 | Lineage, SimHash, repost ledger, staleness, stack/AI-tool tags | done | pytest 515 passed / 3 skipped; `scripts/ingest.py --limit-boards 15 --dry-run`: 15/15 boards, 393 jobs, 18 requests, 0 quarantined | (1.3 commit) |
 | 2.1 | Static artifacts: /v1, Markdown, CLI txt, Atom, badges | done | pytest 527 passed / 3 skipped; real-data export (18,086 jobs, 7,396 CS): index-compact 317,186 B gzipped (all 7,396 rows, budget 350,000), jobs.json 450 KB gz, 7,396 shards, 78 Atom feeds (all parse), 72 badges (< 500 B), 4.7 s | (2.1 commit) |
-| 2.2 | Workflows: hourly ingest, PR company check, CI | pending | | |
+| 2.2 | Workflows: hourly ingest, PR company check, CI | done | pytest 528 passed / 3 skipped; workflow YAML parses; hourly cron `17 * * * *` (03:17 also runs expiry) | (2.2 commit) |
 | 3 | Discovery manifests, LICENSE, AGENTS.md, registry files | pending | | |
 | 4.1 | Worker scaffold, routes, cache | pending | | |
 | 4.2 | Stateless MCP server, 6 tools | pending | | |
@@ -41,6 +41,9 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
   ≥1 CS job, Greenhouse name match). Only "verified" boards were added. Tiers: the 160 boards with the most
   open CS jobs are tier A.
 - 1.2: conditional GET, Lever HTML guard, Recruitee / Pinpoint / HN workers, HN link liveness buckets.
+- 2.2: `collect-jobs.yml` is now "Hourly ingest" (file name kept: run history and the Railway/GitHub docs refer
+  to it). Tier A hourly, tier B every 4 h (sha256 shard); Railway fetches all boards every 6 h.
+  `pr-company-check.yml` live-probes only changed roster rows. `ci.yml` (renamed "ci") already ran ruff, pytest, npm.
 - 2.1: `ingest/artifacts.py`, called by `ingest.export`. Scope is classified CS/tech roles. Generic
   "software engineer" titles map to category "other" (the blueprint has no generic bucket; never guessed).
 - 1.3: migration 0008 (lineage_id, lineage_loc, simhash, missed_polls, repost_count_90d, stack_tags,

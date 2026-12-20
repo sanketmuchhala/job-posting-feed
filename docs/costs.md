@@ -10,7 +10,7 @@ were read from GitHub's docs on 2026-12-20; re-check them if GitHub changes its 
 
 | What | Where | Size today | Free limit |
 |---|---|---|---|
-| GitHub scraper (03/09/15/21 UTC, ~12 min each) | GitHub Actions, `ubuntu-slim` runner | ~50 min/day | standard runners are "free and unlimited on public repositories" ([docs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job)) |
+| GitHub scraper (hourly at :17, tier-sharded, ≤15 min each) | GitHub Actions, `ubuntu-slim` runner | ≤6 h/day | standard runners are "free and unlimited on public repositories" ([docs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job)) |
 | Main database (open jobs + jobs closed in the last 30 days) | release `data`, asset `main-<stamp>.db.xz` | 12 MB packed (205 MB unpacked) | each file under 2 GiB, "no limit on the total size of a release, nor bandwidth usage", 1000 assets per release ([docs](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)) |
 | Archive (jobs closed more than 30 days ago, old logs) | release `data`, asset `archive-<stamp>.db.xz` | empty until January 2027 | same |
 | Backups | the last 8 main and 4 archive copies in the same release | ~100 MB | same |

@@ -71,7 +71,7 @@ class Loop:
         slot = self.due_slot()
         if slot and self.gh.token:
             self.done_slots.add(slot)
-            result = run_cycle(self.gh, self.workdir, "railway", budget=self.budget)
+            result = run_cycle(self.gh, self.workdir, "railway", budget=self.budget, all_boards=True)
             log.info("railway cycle %s: %s", result.outcome, result.row)
             if result.outcome == "stored" and result.main_db:
                 self._swap_in(result.main_db, result.stored_as)

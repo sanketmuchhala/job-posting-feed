@@ -38,7 +38,7 @@ location, work mode, salary and visa signals, and you can filter by any of them.
 | `refresh/expiry.py` | nightly check: re-GET each `apply_url`; 404 or 410 marks the job expired |
 | `config/companies.yml` | the 77 verified boards to ingest (46 Greenhouse, 16 Ashby, 12 Workday, 3 Lever) |
 | `config/company_candidates.yml`, `reports/company_verification.{json,md}` | candidate list and the last live verification report |
-| `.github/workflows/collect-jobs.yml` | GitHub scraper, 03/09/15/21 UTC: runs `ingest/cycle.py` |
+| `.github/workflows/collect-jobs.yml` | "Hourly ingest": GitHub scraper at :17 every hour (tier A + one tier-B shard), runs `ingest/cycle.py` |
 | `ingest/cycle.py`, `ingest/github_store.py` | one collection cycle against the GitHub store (release databases, history commits, Pages trigger) |
 | `ingest/railway_loop.py`, `Dockerfile.api` | Railway: the same cycle at 00/06/12/18 UTC, next to the live API |
 | `db/archive.py`, `db/pack.py` | move jobs closed over 30 days ago to the archive database; pack/unpack databases for the release |
@@ -183,7 +183,7 @@ On the 15,156-row SQLite database these took 2–160 ms each, facets included; t
 after start also checks the schema (about 0.6 s).
 
 **Production** is set up like rtx-tracker ([docs/api-first.md](docs/api-first.md)): two scrapers, on
-GitHub Actions and on Railway, run the same collection cycle every 3 hours between them and push to this
+GitHub Actions (hourly) and on Railway (every 6 hours, all boards), run the same collection cycle and push to this
 repository. The data lives in its `data` release as two packed SQLite files, the main database (open jobs
 and anything closed in the last 30 days, ~12 MB) and the archive (everything older); each run commits a
 history row to `data/history/`. The live API runs on Railway at

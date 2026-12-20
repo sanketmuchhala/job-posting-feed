@@ -68,7 +68,7 @@ Set up like rtx-tracker: a scraper on GitHub Actions and one on Railway, both pu
 | Piece | Where |
 |---|---|
 | Data | release `data`: `main-<stamp>.db.xz` (open jobs + closed in the last 30 days) and `archive-<stamp>.db.xz` |
-| GitHub scraper | `collect-jobs.yml`, 03/09/15/21 UTC: `python -m ingest.cycle --source github` |
+| GitHub scraper | `collect-jobs.yml` ("Hourly ingest"), :17 every hour: `python -m ingest.cycle --source github` |
 | Railway scraper + API | service `api` (`Dockerfile.api`): `ingest.railway_loop` runs the same cycle at 00/06/12/18 UTC and keeps the API's SQLite copy at the newest stored data; gunicorn serves https://api-production-4b2d10a7.up.railway.app |
 | Run history | `data/history/YYYY-MM-DD.csv`, one row per run (source, outcome, boards, new/updated/closed, active) |
 | Site | `jobboard.yml` exports the newest stored data and deploys Pages; triggered by either scraper |
