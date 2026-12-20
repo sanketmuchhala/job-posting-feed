@@ -25,11 +25,12 @@ def _now() -> str:
     return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-def backfill_enrich(db: DB, after: str = "", batch: int = 500, dry_run: bool = False) -> tuple[int, int, str]:
-    """Returns (rows processed, batches, last id)."""
+def backfill_enrich(db: DB, after: str = "", batch: int = 500, dry_run: bool = False,
+                    max_rows: int | None = None) -> tuple[int, int, str]:
+    """Returns (rows processed, batches, last id). max_rows stops early (the rest stay stale for next time)."""
     done = batches = 0
     last = after
-    while True:
+    while max_rows is None or done < max_rows:
         ids = enrichment.stale_batch(db, last, batch)
         if not ids:
             break

@@ -73,9 +73,15 @@ def lineage_key(company_slug: str, title: str, loc_norm: str) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
 
+SIMHASH_WORDS = 300
+
+
 def simhash(text: str) -> int | None:
-    """64-bit SimHash over 3-word shingles; None when there is too little text to fingerprint."""
-    words = re.findall(r"[a-z0-9]+", (text or "").lower())
+    """64-bit SimHash over 3-word shingles of the first SIMHASH_WORDS words of the description without its
+    legal footer (the role-specific part: the shared company boilerplate at the end would make unrelated
+    roles look alike). None when there is too little text to fingerprint."""
+    from ingest.public import jd_markdown
+    words = re.findall(r"[a-z0-9]+", jd_markdown(text or "", limit=100_000).lower())[:SIMHASH_WORDS]
     if len(words) < 20:
         return None
     weights = [0] * 64
@@ -127,11 +133,11 @@ def pipeline_start(db) -> str:
     return value
 
 
-def assign(db, now: datetime) -> int:
-    """Give every job without one a lineage_id (oldest first, so earlier postings anchor lineages)."""
+def assign(db, now: datetime, limit: int | None = None) -> int:
+    """Give jobs without one a lineage_id (oldest first, so earlier postings anchor lineages); at most LIMIT."""
     rows = db.query(
         "SELECT id, company_slug, title, city, region, country, work_mode, remote_scope, location, description "
-        "FROM jobs WHERE lineage_id IS NULL ORDER BY first_seen_at, id")
+        "FROM jobs WHERE lineage_id IS NULL ORDER BY first_seen_at, id" + (f" LIMIT {int(limit)}" if limit else ""))
     if not rows:
         return 0
     cutoff = stamp(now - timedelta(days=WINDOW_DAYS))
@@ -206,8 +212,8 @@ def recount(db, now: datetime) -> int:
     return with_reposts
 
 
-def run(db, now: datetime | None = None) -> dict[str, int]:
+def run(db, now: datetime | None = None, limit: int | None = None) -> dict[str, int]:
     now = now or datetime.now(UTC)
     pipeline_start(db)
-    assigned = assign(db, now)
+    assigned = assign(db, now, limit)
     return {"assigned": assigned, "with_reposts": recount(db, now)}

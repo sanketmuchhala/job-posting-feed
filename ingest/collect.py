@@ -12,6 +12,8 @@ from ingest.http import PoliteClient
 from ingest.run import ingest
 from refresh.expiry import refresh
 
+POST_FETCH_ROWS = 6000
+
 
 def collect(db, client, companies, check_expiry=False, budget_seconds=None):
     locked = False
@@ -24,8 +26,10 @@ def collect(db, client, companies, check_expiry=False, budget_seconds=None):
         report = ingest(db, client, companies, budget_seconds=budget_seconds)
         if report.boards_ok:
             backfill_classify(db)
-            backfill_enrich(db)
-            lineage.run(db)
+            # Capped per run so a version bump (all ~18k jobs) spreads over a few runs instead of pushing one
+            # past the runner's time limit. New jobs are enriched on insert.
+            backfill_enrich(db, max_rows=POST_FETCH_ROWS)
+            lineage.run(db, limit=POST_FETCH_ROWS)
             if check_expiry:
                 refresh(db, client, limit=800)
             if any(c.ats == hn.ATS for c in companies):

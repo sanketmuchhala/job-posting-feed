@@ -45,6 +45,9 @@ jobs:
           if [ -z "$NAME" ]; then echo "no stored database in the data release"; exit 1; fi
           gh release download data -p "$NAME" -D stored
           uv run python -m db.pack unpack "stored/$NAME" data/main.db
+          # Additive migrations on this throwaway copy (never uploaded), so a deploy right after a schema
+          # change does not wait for the next collection run to store a migrated database.
+          uv run python -m db.migrate --database-url sqlite:///data/main.db
           DATABASE_URL=sqlite:///data/main.db uv run python -m ingest.export --out public
       - name: Point the board at the live API (optional)
         env:

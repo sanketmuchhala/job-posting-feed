@@ -48,7 +48,7 @@ def test_revision_published_after_backfill_and_expiry(db, monkeypatch):
         assert status(db)[2]['revision'] == 0
         steps.append(name)
     monkeypatch.setattr(collect, 'backfill_classify', lambda *args: step('classify'))
-    monkeypatch.setattr(collect, 'backfill_enrich', lambda *args: step('enrich'))
+    monkeypatch.setattr(collect, 'backfill_enrich', lambda *args, **kwargs: step('enrich'))
     monkeypatch.setattr(collect, 'refresh', lambda *args, **kwargs: step('expiry'))
     collect.collect(db, None, [], check_expiry=True)
     assert steps == ['classify', 'enrich', 'expiry']
