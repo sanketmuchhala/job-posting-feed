@@ -3,7 +3,7 @@
 #   name:     display name
 #   industry: free text, for your own curation
 #   max_jobs: optional cap (SmartRecruiters needs one extra request per new posting; default 200)
-# Every board below was checked on 2026-12-19 and returned public postings.
+# Every board below passed `python -m ingest.verify_companies` on 2026-12-20 UTC (see reports/company_verification.md).
 # Enabled sources: greenhouse, lever, ashby (see ingest/sources.py).
 
 greenhouse:
@@ -20,6 +20,38 @@ greenhouse:
   - {slug: oscar, name: Oscar Health, industry: Health insurance}
   - {slug: peloton, name: Peloton, industry: Fitness and consumer}
   - {slug: instacart, name: Instacart, industry: Grocery delivery}
+  - {slug: anthropic, name: "Anthropic", industry: "AI research"}
+  - {slug: dropbox, name: "Dropbox", industry: "Cloud storage"}
+  - {slug: discord, name: "Discord", industry: "Communication software"}
+  - {slug: duolingo, name: "Duolingo", industry: "Education technology"}
+  - {slug: twilio, name: "Twilio", industry: "Communications APIs"}
+  - {slug: mongodb, name: "MongoDB", industry: "Databases"}
+  - {slug: datadog, name: "Datadog", industry: "Observability"}
+  - {slug: elastic, name: "Elastic", industry: "Search and observability"}
+  - {slug: okta, name: "Okta", industry: "Identity and security"}
+  - {slug: samsara, name: "Samsara", industry: "IoT"}
+  - {slug: affirm, name: "Affirm", industry: "Financial technology"}
+  - {slug: brex, name: "Brex", industry: "Financial technology"}
+  - {slug: chime, name: "Chime", industry: "Financial technology"}
+  - {slug: gusto, name: "Gusto", industry: "HR software"}
+  - {slug: toast, name: "Toast", industry: "Restaurant software"}
+  - {slug: twitch, name: "Twitch", industry: "Streaming"}
+  - {slug: vercel, name: "Vercel", industry: "Developer platform"}
+  - {slug: scaleai, name: "Scale AI", industry: "AI data"}
+  - {slug: andurilindustries, name: "Anduril Industries", industry: "Defense technology"}
+  - {slug: waymo, name: "Waymo", industry: "Autonomous vehicles"}
+  - {slug: nuro, name: "Nuro", industry: "Autonomous vehicles"}
+  - {slug: rubrik, name: "Rubrik", industry: "Data security"}
+  - {slug: roblox, name: "Roblox", industry: "Gaming platform"}
+  - {slug: asana, name: "Asana", industry: "Productivity software"}
+  - {slug: carta, name: "Carta", industry: "Financial software"}
+  - {slug: faire, name: "Faire", industry: "Wholesale marketplace"}
+  - {slug: flexport, name: "Flexport", industry: "Logistics technology"}
+  - {slug: sofi, name: "SoFi", industry: "Financial technology"}
+  - {slug: nextdoor, name: "Nextdoor", industry: "Social network"}
+  - {slug: cockroachlabs, name: "Cockroach Labs", industry: "Databases"}
+  - {slug: grafanalabs, name: "Grafana Labs", industry: "Observability"}
+  - {slug: fivetran, name: "Fivetran", industry: "Data integration"}
 
 lever:
   - {slug: palantir, name: Palantir, industry: Software and defense}
@@ -31,6 +63,16 @@ ashby:
   - {slug: notion, name: Notion, industry: Productivity software}
   - {slug: openai, name: OpenAI, industry: Artificial intelligence}
   - {slug: linear, name: Linear, industry: Developer tools}
+  - {slug: cohere, name: "Cohere", industry: "AI models"}
+  - {slug: replit, name: "Replit", industry: "Developer tools"}
+  - {slug: supabase, name: "Supabase", industry: "Developer platform"}
+  - {slug: perplexity, name: "Perplexity", industry: "AI search"}
+  - {slug: posthog, name: "PostHog", industry: "Product analytics"}
+  - {slug: modal, name: "Modal", industry: "Cloud compute"}
+  - {slug: elevenlabs, name: "ElevenLabs", industry: "AI audio"}
+  - {slug: harvey, name: "Harvey", industry: "Legal AI"}
+  - {slug: sierra, name: "Sierra", industry: "AI agents"}
+  - {slug: vanta, name: "Vanta", industry: "Security compliance"}
 
 # SmartRecruiters is disabled: api.smartrecruiters.com/robots.txt disallows every agent except LinkedInBot.
 # Kept here for when that changes:

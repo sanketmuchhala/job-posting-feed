@@ -1,0 +1,63 @@
+# CANDIDATE company boards. Every entry is UNVERIFIED until `python -m ingest.verify_companies` checks it
+# live; a wrong slug simply comes back `invalid` and is never added to companies.yml.
+# Only the enabled, documented ATS APIs (Greenhouse, Lever, Ashby). Same format as companies.yml.
+# Lyft (careerpuck.com links), Squarespace (http:// links), DoorDash, Netflix and Warby Parker (no public
+# board on these APIs) were checked earlier and are deliberately absent.
+
+greenhouse:
+  - {slug: anthropic, name: Anthropic, industry: AI research}
+  - {slug: dropbox, name: Dropbox, industry: Cloud storage}
+  - {slug: discord, name: Discord, industry: Communication software}
+  - {slug: duolingo, name: Duolingo, industry: Education technology}
+  - {slug: twilio, name: Twilio, industry: Communications APIs}
+  - {slug: mongodb, name: MongoDB, industry: Databases}
+  - {slug: datadog, name: Datadog, industry: Observability}
+  - {slug: elastic, name: Elastic, industry: Search and observability}
+  - {slug: okta, name: Okta, industry: Identity and security}
+  - {slug: samsara, name: Samsara, industry: IoT}
+  - {slug: affirm, name: Affirm, industry: Financial technology}
+  - {slug: brex, name: Brex, industry: Financial technology}
+  - {slug: chime, name: Chime, industry: Financial technology}
+  - {slug: gusto, name: Gusto, industry: HR software}
+  - {slug: toast, name: Toast, industry: Restaurant software}
+  - {slug: twitch, name: Twitch, industry: Streaming}
+  - {slug: vercel, name: Vercel, industry: Developer platform}
+  - {slug: scaleai, name: Scale AI, industry: AI data}
+  - {slug: andurilindustries, name: Anduril Industries, industry: Defense technology}
+  - {slug: waymo, name: Waymo, industry: Autonomous vehicles}
+  - {slug: nuro, name: Nuro, industry: Autonomous vehicles}
+  - {slug: rubrik, name: Rubrik, industry: Data security}
+  - {slug: gemini, name: Gemini, industry: Crypto exchange}
+  - {slug: roblox, name: Roblox, industry: Gaming platform}
+  - {slug: airtable, name: Airtable, industry: Productivity software}
+  - {slug: asana, name: Asana, industry: Productivity software}
+  - {slug: benchling, name: Benchling, industry: Life sciences software}
+  - {slug: carta, name: Carta, industry: Financial software}
+  - {slug: faire, name: Faire, industry: Wholesale marketplace}
+  - {slug: flexport, name: Flexport, industry: Logistics technology}
+  - {slug: sofi, name: SoFi, industry: Financial technology}
+  - {slug: nextdoor, name: Nextdoor, industry: Social network}
+  - {slug: calendly, name: Calendly, industry: Scheduling software}
+  - {slug: purestorage, name: Pure Storage, industry: Data storage}
+  - {slug: cockroachlabs, name: Cockroach Labs, industry: Databases}
+  - {slug: grafanalabs, name: Grafana Labs, industry: Observability}
+  - {slug: fivetran, name: Fivetran, industry: Data integration}
+  - {slug: dbtlabsinc, name: dbt Labs, industry: Data tooling}
+
+lever:
+  - {slug: plaid, name: Plaid, industry: Financial APIs}
+  - {slug: spotify, name: Spotify, industry: Audio streaming}
+  - {slug: shieldai, name: Shield AI, industry: Defense AI}
+
+ashby:
+  - {slug: cohere, name: Cohere, industry: AI models}
+  - {slug: replit, name: Replit, industry: Developer tools}
+  - {slug: supabase, name: Supabase, industry: Developer platform}
+  - {slug: perplexity, name: Perplexity, industry: AI search}
+  - {slug: posthog, name: PostHog, industry: Product analytics}
+  - {slug: modal, name: Modal, industry: Cloud compute}
+  - {slug: elevenlabs, name: ElevenLabs, industry: AI audio}
+  - {slug: harvey, name: Harvey, industry: Legal AI}
+  - {slug: sierra, name: Sierra, industry: AI agents}
+  - {slug: vanta, name: Vanta, industry: Security compliance}
+  - {slug: cursor, name: Cursor, industry: Developer tools}
