@@ -4,7 +4,7 @@ from ingest.sources import SOURCES
 
 def test_example_config_uses_only_enabled_sources():
     companies = load_companies(DEFAULT_PATH)
-    assert 18 <= len(companies) <= 30 and {c.ats for c in companies} == {"greenhouse", "lever", "ashby"}
+    assert 40 <= len(companies) <= 100 and {c.ats for c in companies} == {"greenhouse", "lever", "ashby"}
     assert {c.ats for c in companies} <= {name for name, s in SOURCES.items() if s.enabled}
     assert len({(c.ats, c.slug) for c in companies}) == len(companies)
 
