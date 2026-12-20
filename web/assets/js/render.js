@@ -71,7 +71,7 @@ export function salaryText(s) {
   let f;
   try {
     f = new Intl.NumberFormat("en-US", { style: "currency", currency: s.currency || "USD", notation: "compact",
-      maximumFractionDigits: 1 });
+      minimumFractionDigits: 0, maximumFractionDigits: 1 });
   } catch {
     f = { format: (n) => `${fmt(n)} ${s.currency || ""}`.trim() };
   }

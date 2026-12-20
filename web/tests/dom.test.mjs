@@ -18,6 +18,10 @@ function page(query = "", source = createStaticSource(makeData(), { now: () => N
   return { dom, doc: dom.window.document, win: dom.window, app };
 }
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+async function until(cond, ms = 2000) { // jsdom runs history traversal asynchronously
+  const end = Date.now() + ms;
+  while (!cond()) { if (Date.now() > end) throw new Error("timed out"); await tick(5); }
+}
 const titles = (doc) => [...doc.querySelectorAll("#jobs .job-title")].map((n) => n.textContent).sort();
 
 test("hostile titles render as text, never as markup", () => {
@@ -77,7 +81,8 @@ test("clicking a facet updates the URL and results; Back restores the previous v
   assert.equal(win.location.search, "?category=ai&work_mode=hybrid");
   assert.deepEqual(titles(doc), ["Inference Engineer"]);
   win.history.back();
-  await tick(20);
+  await until(() => win.location.search === "?category=ai");
+  await tick(0);
   await app.whenIdle();
   assert.equal(win.location.search, "?category=ai");
   assert.equal(titles(doc).length, 5); // j1 j2 j3 j4 j8
