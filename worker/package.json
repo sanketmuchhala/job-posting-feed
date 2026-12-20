@@ -8,13 +8,16 @@
     "test": "vitest run",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "check": "wrangler deploy --dry-run --outdir dist"
+    "check": "wrangler deploy --dry-run --outdir dist",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json"
   },
   "dependencies": {
     "zod": "^4.1.12"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20251217.0",
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
     "vitest": "^4.0.0",
     "wrangler": "^4.50.0"
   }

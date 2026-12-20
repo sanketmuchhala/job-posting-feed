@@ -2,6 +2,21 @@
 
 Everything in this repository is built, tested and deployed automatically, except the account steps
 below, which need your logins. Do them in order. Each step says how to check that it worked.
+
+## Launch checklist (short version)
+
+1. Cloudflare cache rule for static paths (section 1).
+2. Cloudflare rate-limit rule on `/mcp` (section 2).
+3. Deploy the Worker: `cd worker && npx wrangler login && npm run deploy`; check `curl -sL jobsboard.dev/ai`
+   and `claude mcp add --transport http jobsboard https://jobsboard.dev/mcp` (section 3).
+4. Official MCP Registry: DNS TXT on the apex, `mcp-publisher publish` (section 4).
+5. Claim the server on Glama, then update the footer link and README badge (section 5).
+6. Add repository topics (`gemini-cli-extension`, `mcp`, `mcp-server`, `agent-skills`, `claude-code`, `webmcp`,
+   `open-data`, `job-board`) (section 5 and docs/launch/registry-submissions.md).
+7. Register the WebMCP Origin Trial and put the token in `config/webmcp_tokens.json` (section 6).
+8. Decide on the comparative token-cost benchmark and run it if you approve (section 7).
+9. Work through the free directory submissions in docs/launch/registry-submissions.md (slow queues first).
+10. Launch when the docs/launch/show-hn.md blockers are all checked.
 Steps 1-3 are described in full, with verification commands, in [docs/cloudflare-setup.md](docs/cloudflare-setup.md).
 
 ## 1. Cloudflare: cache static paths (Free plan)
@@ -93,6 +108,11 @@ run, decide (it sends logged-out requests to other companies' sites; robots.txt 
    optionally `benchmark/scan_readiness.py`; commit `benchmark/results/` (aggregate numbers only).
 4. Deploy the Worker first (section 3), or `jobsboard_mcp` is recorded as `http_405` (Pages does not accept POST).
 
-## Further steps
+## 8. Directory submissions and launch
 
-Phase 8 adds directory submissions and launch steps here.
+- Submissions (14 free listings, what each needs, what to skip): [docs/launch/registry-submissions.md](docs/launch/registry-submissions.md).
+- Show HN titles, first comment, blockers and rules: [docs/launch/show-hn.md](docs/launch/show-hn.md).
+- 30-day calendar, subreddit rules, X thread, carousel, pitches, weekly captions:
+  [docs/launch/social-and-outreach.md](docs/launch/social-and-outreach.md).
+- Railway: nothing to do; it redeploys from `main`. The hourly GitHub ingest and the Sunday "Weekly receipts"
+  workflow run on their own.

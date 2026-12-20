@@ -22,7 +22,7 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
 | 7.1 | SKILL.md + symlinks | done | tests/test_skill.py 6 passed (frontmatter, <500 lines, procedure, guardrails, both symlinks, served at the AI-catalog URL by a real build) | (7.1 commit) |
 | 7.2 | Token-cost benchmark | done (own targets only) | tests/test_benchmark.py 13 passed (robots, redirects, 401/402, challenge, tokens, spacing, cookies, no third-party content in results, chart, readiness); live run on jobsboard.dev only: /v1/ai.md 19.6 KB, 6,493 o200k tokens, 10/10 jobs, ~649 tokens/job; /mcp http_405 (Worker not deployed). Third-party targets not run: owner decision (MANUAL_STEPS 7) | (7.2 commit) |
 | 8.1 | README + launch kit | done | README hero (badges, quick links, curl/MCP/one-click/skill/raw data, DuckDB query, /stats chart, benchmark teaser, 1-line PR guide); docs/launch/{show-hn,registry-submissions,social-and-outreach}.md; every live URL in the hero checked (200) except the Worker routes (not deployed) | (8.1 commit) |
-| 8.2 | Full E2E verification | pending | | |
+| 8.2 | Full E2E verification | done | see "Final verification" below | (8.2 commit) |
 
 ## Phase 0 log
 
@@ -94,3 +94,35 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
   ai_coding_tools, job_reopens, pipeline_meta). Closures need two consecutive clean misses (was one).
   ENRICH_VERSION 1.3 re-enriches every job once (stack and AI-tool tags). Lineage backfill of the live
   database: ~3 ms per job, about a minute for 18k jobs, once.
+
+## Final verification (2026-12-20)
+
+All commands run locally on the committed code; the data checks use the newest stored database
+(`main-20261220T1618Z.db.xz`, written by scheduled run 50648469671 on d212499).
+
+| Check | Command | Result |
+|---|---|---|
+| Python tests | `uv run pytest -v` | 593 passed, 3 skipped (Postgres tests need `TEST_POSTGRES_URL`) |
+| Lint | `uv run ruff check .` | clean |
+| Manifests | `uv run python scripts/validate_manifests.py` | ok |
+| Roster | `uv run python scripts/validate_companies.py data/companies.csv` | 800 rows, 0 format errors |
+| Origin Trial | `uv run python scripts/check_origin_trial.py` | no tokens configured (owner step) |
+| Frontend tests | `npm test` | 47 passed, 0 failed |
+| Worker tests | `cd worker && npm test` | 46 passed (4 files) |
+| Worker types | `cd worker && npm run typecheck` (`tsc --noEmit`, src and tests) | 0 errors |
+| Worker bundle | `npx wrangler deploy --dry-run` | 809.58 KiB / 132.44 KiB gzip |
+| Export | `python -m ingest.export` on the stored DB | 25,501 active jobs, 6.8 s |
+| Compact index | gzip of `v1/index-compact.json` | 340,051 B (budget 350,000); 6,767 freshest of 10,497 CS roles fit |
+| Feeds / SVG | XML parse of every feed, chart, badge, sitemap | 109 feeds, 5 charts, 103 badges, 0 errors |
+| Markdown feeds | ai/fresh-24h/remote/h1b `.md` | no HTML, every row ends in a direct https link |
+| Shards | `v1/jobs/*/*.json` | 10,497 |
+| Weekly stats | `scripts/weekly_stats.py` | 10,497 open roles, 115 employers; 5 SVGs + OG SVG (PNG in CI) |
+| Live collection | scheduled run 50648469671 | stored in 513 s (fetch 296, enrich backfill 85, lineage 41, pack 74) |
+| Weekly receipts | dispatched run 50617071480 | all steps green; snapshots branch serves Parquet with `access-control-allow-origin: *` |
+| Live URLs | curl of 19 static URLs on jobsboard.dev | all 200; `/mcp` 301 and `/ai` 404 until the Worker is deployed |
+
+Not verified here: the Worker in production (needs the owner's Cloudflare login), the comparative benchmark
+(owner decision), visual checks of the board in a real browser, and Postgres-backed tests.
+
+Commits: `git log --oneline 352818e^..HEAD`.
+
