@@ -79,6 +79,19 @@ mcp-publisher publish                            # reads server.json
 3. Check: `uv run python scripts/check_origin_trial.py` prints the expiry. The weekly workflow fails 21 days
    before it, as a reminder to renew.
 
+## 7. Token-cost benchmark (third-party targets)
+
+The harness is in `benchmark/`; it has only been run against jobsboard.dev's own endpoints. Before the comparative
+run, decide (it sends logged-out requests to other companies' sites; robots.txt is honoured in code):
+
+1. Fill in documented URLs for `jobo_mcp` and `stablejobs` in `benchmark/targets.json` (left null rather than guessed),
+   and check the MeetFrank URL from the brief.
+2. Read each target's terms of service; remove any target whose terms forbid automated access even when robots.txt
+   allows it.
+3. Run `uv run --with tiktoken python benchmark/run_benchmark.py`, then `benchmark/render_chart.py`, and
+   optionally `benchmark/scan_readiness.py`; commit `benchmark/results/` (aggregate numbers only).
+4. Deploy the Worker first (section 3), or `jobsboard_mcp` is recorded as `http_405` (Pages does not accept POST).
+
 ## Further steps
 
 Phase 8 adds directory submissions and launch steps here.

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "queries": [
+    {"id": "q01", "q": "senior backend engineer"},
+    {"id": "q02", "q": "machine learning engineer"},
+    {"id": "q03", "q": "remote python"},
+    {"id": "q04", "q": "staff distributed systems"},
+    {"id": "q05", "q": "security engineer"},
+    {"id": "q06", "q": "frontend react engineer"},
+    {"id": "q07", "q": "site reliability engineer"},
+    {"id": "q08", "q": "data engineer"},
+    {"id": "q09", "q": "new grad software engineer"},
+    {"id": "q10", "q": "ios engineer"}
+  ]
+}

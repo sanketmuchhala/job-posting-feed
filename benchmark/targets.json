@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "_note": "url null = not configured: the owner fills in a real, documented URL before that target runs. {q} is the URL-encoded query. Every target is fetched logged out, only if robots.txt allows it.",
+  "targets": [
+    {"id": "linkedin_public_search", "kind": "html", "method": "GET",
+     "url": "https://www.linkedin.com/jobs/search?keywords={q}"},
+    {"id": "indeed_public_search", "kind": "html", "method": "GET",
+     "url": "https://www.indeed.com/jobs?q={q}"},
+    {"id": "workday_html_shell", "kind": "html", "method": "GET",
+     "url": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite?q={q}"},
+    {"id": "meetfrank_markdown", "kind": "markdown", "method": "GET",
+     "url": "https://meetfrank.com/ai/jobs/markdown?q={q}"},
+    {"id": "jobo_mcp", "kind": "mcp", "method": "POST", "url": null},
+    {"id": "stablejobs", "kind": "json", "method": "GET", "url": null},
+    {"id": "jobsboard_mcp", "kind": "mcp", "method": "POST", "url": "https://jobsboard.dev/mcp"},
+    {"id": "jobsboard_markdown", "kind": "markdown", "method": "GET", "url": "https://jobsboard.dev/v1/ai.md"}
+  ]
+}
