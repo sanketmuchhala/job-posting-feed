@@ -31,7 +31,7 @@ parallel.
 | `data/companies.csv` roster | `data/companies.csv` becomes the roster; `config/companies.yml` is read only if the CSV is missing | columns as specified, plus `board` for Workday sites |
 | `scripts/bootstrap_companies.py`, `scripts/validate_companies.py` | `scripts/` (CLIs), logic in `ingest/roster.py` | bootstrap only adds candidates that answer live |
 | `scripts/ats/*` fetchers | new workers next to the existing ones: `ingest/recruitee.py`, `ingest/pinpoint.py`, `ingest/hn.py`; SmartRecruiters stays disabled | one worker contract, one URL gate |
-| ETag / If-Modified-Since | `ingest/http.py` conditional GET, cache in `state/http_cache.json` | carried between runs next to the databases |
+| ETag / If-Modified-Since | `ingest/http.py` conditional GET; validators in the ledger's `http_cache` table (migration 0007) | see difference 9 |
 | Lever HTML glitch | `ingest/lever.py`: content-type check, retry, fail closed | |
 | `scripts/normalize.py`, `ledger.py`, `ingest.py` | `ingest/lineage.py` (lineage id, SimHash, repost, staleness), migration `0007_lineage.sql`, `scripts/ingest.py` wraps `ingest.run` | |
 | `state/ledger.parquet` | **SQLite in the release stays the ledger** (see differences); Parquet is the weekly open export | |
@@ -73,6 +73,11 @@ parallel.
    blueprint cites. They aren't measured.
 8. **Recruitee, Pinpoint and HN** are added only where robots.txt allows our User-Agent. Each is checked
    and recorded in `ATTRIBUTION.md` before it's enabled.
+
+9. **HTTP validators live in the database, not `state/http_cache.json`.** A 304 means "unchanged since the
+   data you hold". Keeping the validators in the same SQLite file as the data guarantees that pairing: if
+   a run's database isn't stored (failed, or superseded by the other scraper), its validators vanish with
+   it, so a later 304 can never hide jobs the stored database lacks.
 
 ## Cost and limits
 

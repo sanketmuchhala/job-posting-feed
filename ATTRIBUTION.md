@@ -57,6 +57,23 @@ provider changes its API.
   The gate accepts it only when the host's tenant is that company.
 - If Workday or a company objects, or the endpoint changes, switch the source off in `ingest/sources.py`.
 
+## Recruitee, Pinpoint, HN "Who is hiring?" (requested by the owner, 2026-12-20)
+
+- **Recruitee** careers-site API, `https://{slug}.recruitee.com/api/offers/` (docs.recruitee.com). robots.txt
+  of each `{slug}.recruitee.com` is honoured (checked 2026-12-20: it disallows only `/v/`). The apply link is
+  the offer's `careers_url`: the posting on `{slug}.recruitee.com` or the employer's own career domain.
+  Recruiter mailbox addresses and application questions in the payload are never stored.
+- **Pinpoint** careers-site feed, `https://{slug}.pinpointhq.com/postings.json` (developers.pinpointhq.com).
+  robots.txt checked 2026-12-20: `/postings.json` is allowed. The apply link is the posting's own page.
+- **Hacker News "Ask HN: Who is hiring?"** via the HN Algolia API (hn.algolia.com/api; no robots.txt) for
+  the monthly thread by the `whoishiring` account. Only comments whose first line names a role and that
+  link to an https page passing the gate (employer site or ATS page) are used; the link is the employer's,
+  never news.ycombinator.com. These links are re-checked daily, at most 1 request a second per host
+  (HEAD, or a 4 KB ranged GET when HEAD is refused). Only 404/410, a redirect to the home page, or a
+  "position filled" phrase expire one.
+- All three send the project's User-Agent, `JobsBoardDev/1.0 (+https://jobsboard.dev/about; open-ats-index)`,
+  and use conditional GET (ETag) where the server supports it.
+
 ## Disabled, and why
 
 | Source | Reason |

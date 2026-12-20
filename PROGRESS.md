@@ -6,9 +6,9 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
 
 | Phase | Milestone | Status | Verification | Commit |
 |---|---|---|---|---|
-| 0 | Audit, PROGRESS, MANUAL_STEPS, architecture plan | done | baseline: pytest 409 passed / 3 skipped; npm 39/39; ruff clean | (this commit) |
-| 1.1 | `data/companies.csv` roster + bootstrap/validate | in progress: tooling done, live bootstrap running | pytest 426 passed / 3 skipped; ruff clean; validate: 77 rows, 0 errors | see log |
-| 1.2 | Fetchers: ETag cache, Lever HTML guard, Recruitee, Pinpoint, HN | pending | | |
+| 0 | Audit, PROGRESS, MANUAL_STEPS, architecture plan | done | baseline: pytest 409 passed / 3 skipped; npm 39/39; ruff clean | 352818e |
+| 1.1 | `data/companies.csv` roster + bootstrap/validate | in progress: tooling done, live bootstrap running | pytest 426 passed / 3 skipped; ruff clean; validate: 77 rows, 0 errors | 778f650 |
+| 1.2 | Fetchers: ETag cache, Lever HTML guard, Recruitee, Pinpoint, HN | done | pytest 446 passed / 3 skipped; live smoke: HN 108, Recruitee 763, Pinpoint 805 records through the gate in 7 requests | 851a4e5 |
 | 1.3 | Lineage, SimHash, repost ledger, staleness, stack/AI-tool tags | pending | | |
 | 2.1 | Static artifacts: /v1, Markdown, CLI txt, Atom, badges | pending | | |
 | 2.2 | Workflows: hourly ingest, PR company check, CI | pending | | |

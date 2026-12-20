@@ -50,6 +50,9 @@ ENDPOINT_DOCS = {
     "lever": "https://github.com/lever/postings-api",
     "ashby": "https://developers.ashbyhq.com/docs/public-job-posting-api",
     "workday": "career-site JSON endpoint (no public docs; owner-approved 2026-12-20)",
+    "recruitee": "https://docs.recruitee.com/reference/offers",
+    "pinpoint": "https://developers.pinpointhq.com/docs/job-board-api",
+    "hn_whoishiring": "https://hn.algolia.com/api",
 }
 
 
