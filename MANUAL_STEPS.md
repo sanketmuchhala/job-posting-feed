@@ -2,15 +2,13 @@
 
 Everything in this repository is built, tested and deployed automatically, except the account steps
 below, which need your logins. Do them in order. Each step says how to check that it worked.
+Steps 1-3 are described in full, with verification commands, in [docs/cloudflare-setup.md](docs/cloudflare-setup.md).
 
 ## 1. Cloudflare: cache static paths (Free plan)
 
 Dashboard → jobsboard.dev → Caching → Cache Rules → Create rule "static-cache":
 
-- **Expression** (Edit expression):
-  ```
-  (http.host eq "jobsboard.dev") and (http.request.uri.path eq "/" or starts_with(http.request.uri.path, "/v1/") or starts_with(http.request.uri.path, "/stats") or starts_with(http.request.uri.path, "/feeds/") or starts_with(http.request.uri.path, "/badges/") or starts_with(http.request.uri.path, "/og/") or starts_with(http.request.uri.path, "/.well-known/") or starts_with(http.request.uri.path, "/data/") or http.request.uri.path eq "/mcp/server-card" or http.request.uri.path eq "/llms.txt")
-  ```
+- **Expression**: copy it from [docs/cloudflare-setup.md](docs/cloudflare-setup.md#1-cache-rule-1-static-cache).
 - Cache eligibility: **Eligible for cache**
 - Edge TTL: **Override origin, 15 minutes**
 - Browser TTL: **Override origin, 5 minutes**

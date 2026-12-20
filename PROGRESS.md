@@ -15,7 +15,7 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
 | 3 | Discovery manifests, LICENSE, AGENTS.md, registry files | done | pytest 537 passed / 3 skipped; `scripts/validate_manifests.py`: manifests ok (also in CI) | (phase 3 commit) |
 | 4.1 | Worker scaffold, routes, cache | done | vitest 11 passed; `wrangler deploy --dry-run`: 6.07 KiB (2.31 KiB gz), no bindings but ORIGIN | (4.1 commit) |
 | 4.2 | Stateless MCP server, 6 tools | done | vitest 32 passed (initialize both versions, rubric, all 6 tools, delta sync, cursor, output-schema conformance); bundle 801 KiB / 129.5 KiB gz | (4.2 commit) |
-| 4.3 | curl mode, Markdown negotiation, Worker tests, Cloudflare docs | pending | | |
+| 4.3 | curl mode, Markdown negotiation, Worker tests, Cloudflare docs | done | vitest 46 passed; real-data render through the bundled Worker (/ai table, list_fresh_jobs); bundle 809.6 KiB / 132.4 KiB gz | (4.3 commit) |
 | 5 | Frontend: badges, Atom links, WebMCP | pending | | |
 | 6.1 | Weekly stats, 5 SVG charts, OG card | pending | | |
 | 6.2 | Weekly receipts workflow, Parquet on `data` branch | pending | | |
