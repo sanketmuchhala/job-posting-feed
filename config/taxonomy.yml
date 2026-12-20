@@ -1,0 +1,469 @@
+# Computer Science role taxonomy. Version bumps whenever matching behaviour changes.
+#
+# Every subcategory slug is unique across the whole taxonomy. A role the brief lists under two
+# categories (Machine Learning Engineer, Research Scientist, Research Engineer) lives in ONE
+# primary category and names the others in `related`, so filter counts never double up.
+#
+# Fields per subcategory:
+#   slug, label           canonical id and display name
+#   aliases               role phrases matched on the normalized title (word boundaries, any position)
+#   weak_aliases          role phrases too broad on their own ("Developer", "Product Manager"): confidence is
+#                         lowered below the threshold unless a qualifier specialises the role
+#   patterns              extra regular expressions on the normalized title (optional)
+#   negative              regexes that veto this subcategory for a title (optional)
+#   priority              tie-breaker, higher wins (default 0); see ingest/classify.py for precedence
+#   generic               true: a broad role that a qualifier may specialise ("Software Engineer, Data Warehouse")
+#   qualifiers            domain phrases that specialise a generic role into THIS subcategory
+#   applies_to            which generic subcategories those qualifiers may specialise
+#   related               other category slugs this role relates to
+#   description           optional notes
+#
+# Matching runs on normalized text: lower case, ASCII, punctuation removed, abbreviations expanded
+# (swe -> software engineer, mle -> machine learning engineer, ...). Write aliases in that form.
+
+version: "1.0"
+
+categories:
+  - slug: data
+    label: Data Science & Analytics
+    subcategories:
+      - {slug: data-scientist, label: Data Scientist, aliases: [data scientist, data science], priority: 1}
+      - {slug: data-analyst, label: Data Analyst, aliases: [data analyst, data analytics analyst, analytics analyst, reporting analyst]}
+      - slug: data-engineer
+        label: Data Engineer
+        aliases: [data engineer, data engineering engineer, data pipeline engineer]
+        qualifiers: [data engineering, data pipelines, data pipeline]
+        applies_to: [software-engineer]
+      - {slug: analytics-engineer, label: Analytics Engineer, aliases: [analytics engineer]}
+      - {slug: business-intelligence-engineer, label: Business Intelligence Engineer, aliases: [business intelligence engineer, business intelligence developer]}
+      - {slug: business-intelligence-analyst, label: Business Intelligence Analyst, aliases: [business intelligence analyst]}
+      - {slug: statistician, label: Statistician, aliases: [statistician, biostatistician]}
+      - {slug: quantitative-analyst, label: Quantitative Analyst, aliases: [quantitative analyst, quant analyst]}
+      - {slug: quantitative-researcher, label: Quantitative Researcher, aliases: [quantitative researcher, quant researcher, quantitative research]}
+      - {slug: product-analyst, label: Product Analyst, aliases: [product analyst, product analytics]}
+      - slug: business-analyst
+        label: Business Analyst
+        aliases: [business systems analyst, technical business analyst]
+        weak_aliases: [business analyst]
+        description: Plain "Business Analyst" is a weak alias (below the confidence threshold) unless qualified.
+        priority: -1
+      - {slug: decision-scientist, label: Decision Scientist, aliases: [decision scientist]}
+      - {slug: data-architect, label: Data Architect, aliases: [data architect]}
+      - {slug: data-visualization-engineer, label: Data Visualization Engineer, aliases: [data visualization engineer, data visualization developer]}
+      - {slug: big-data-engineer, label: Big Data Engineer, aliases: [big data engineer]}
+      - slug: data-platform-engineer
+        label: Data Platform Engineer
+        aliases: [data platform engineer]
+        qualifiers: [data platform, data infrastructure]
+        applies_to: [software-engineer, data-engineer]
+      - {slug: data-quality-engineer, label: Data Quality Engineer, aliases: [data quality engineer]}
+      - {slug: data-governance-specialist, label: Data Governance Specialist, aliases: [data governance specialist, data governance analyst, data governance manager, data steward]}
+      - {slug: operations-research-scientist, label: Operations Research Scientist, aliases: [operations research scientist, operations research analyst]}
+
+  - slug: software-engineering
+    label: Software Engineering
+    subcategories:
+      - slug: software-engineer
+        label: Software Engineer
+        aliases: [software engineer, software development engineer, software dev engineer, member of technical staff, software engineering intern, software engineering internship]
+        generic: true
+      - {slug: software-developer, label: Software Developer, aliases: [software developer, programmer analyst, application developer], weak_aliases: [developer], generic: true, priority: -1}
+      - slug: frontend-engineer
+        label: Frontend Engineer
+        aliases: [frontend engineer, frontend developer, frontend software engineer, ui engineer, ui developer]
+        qualifiers: [frontend, ui platform, web frontend]
+        applies_to: [software-engineer, software-developer]
+      - slug: backend-engineer
+        label: Backend Engineer
+        aliases: [backend engineer, backend developer, backend software engineer, server engineer]
+        qualifiers: [backend]
+        applies_to: [software-engineer, software-developer]
+      - slug: full-stack-engineer
+        label: Full Stack Engineer
+        aliases: [full stack engineer, full stack developer, full stack software engineer]
+        qualifiers: [full stack]
+        applies_to: [software-engineer, software-developer]
+      - {slug: web-developer, label: Web Developer, aliases: [web developer, web engineer, wordpress developer]}
+      - slug: ios-engineer
+        label: iOS Engineer
+        aliases: [ios engineer, ios developer, ios software engineer]
+        qualifiers: [ios]
+        applies_to: [software-engineer, software-developer, mobile-engineer]
+      - slug: android-engineer
+        label: Android Engineer
+        aliases: [android engineer, android developer, android software engineer]
+        qualifiers: [android]
+        applies_to: [software-engineer, software-developer, mobile-engineer]
+      - slug: mobile-engineer
+        label: Mobile Engineer
+        aliases: [mobile engineer, mobile developer, mobile software engineer]
+        generic: true
+        qualifiers: [mobile]
+        applies_to: [software-engineer, software-developer]
+      - {slug: cross-platform-developer, label: Cross-Platform Developer, aliases: [cross platform developer, cross platform engineer, react native engineer, react native developer, flutter developer, flutter engineer]}
+      - {slug: desktop-application-engineer, label: Desktop Application Engineer, aliases: [desktop application engineer, desktop engineer, desktop software engineer, desktop application developer]}
+      - {slug: systems-engineer, label: Systems Engineer, aliases: [systems software engineer, software systems engineer], weak_aliases: [systems engineer, system engineer], description: Software systems roles. Plain "Systems Engineer" is ambiguous (aerospace, IT), so it is a weak alias (below the threshold, goes to review).}
+      - {slug: systems-programmer, label: Systems Programmer, aliases: [systems programmer]}
+      - slug: distributed-systems-engineer
+        label: Distributed Systems Engineer
+        aliases: [distributed systems engineer, distributed systems software engineer]
+        qualifiers: [distributed systems]
+        applies_to: [software-engineer]
+      - {slug: api-engineer, label: API Engineer, aliases: [api engineer, api developer]}
+      - {slug: integration-engineer, label: Integration Engineer, aliases: [integration engineer, integrations engineer, integration developer]}
+      - slug: embedded-software-engineer
+        label: Embedded Software Engineer
+        aliases: [embedded software engineer, embedded software developer, embedded engineer, embedded developer]
+        qualifiers: [embedded]
+        applies_to: [software-engineer, software-developer]
+        related: [hardware]
+      - {slug: firmware-engineer, label: Firmware Engineer, aliases: [firmware engineer, firmware developer, firmware software engineer, bsp engineer, android bsp engineer], related: [hardware], priority: 1}
+      - {slug: game-developer, label: Game Developer, aliases: [game developer, game engineer, gameplay engineer, gameplay programmer, game programmer]}
+      - {slug: graphics-engineer, label: Graphics Engineer, aliases: [graphics engineer, rendering engineer, graphics software engineer], qualifiers: [graphics, rendering], applies_to: [software-engineer]}
+      - {slug: compiler-engineer, label: Compiler Engineer, aliases: [compiler engineer, compiler software engineer], qualifiers: [compiler, compilers], applies_to: [software-engineer]}
+      - slug: developer-tools-engineer
+        label: Developer Tools Engineer
+        aliases: [developer tools engineer, developer productivity engineer, developer experience engineer, devtools engineer]
+        qualifiers: [developer infrastructure, developer tools, developer productivity, developer experience, devtools, devplatform, developer platform]
+        applies_to: [software-engineer]
+      - slug: qa-engineer
+        label: QA Engineer
+        aliases: [qa engineer, quality assurance engineer, quality engineer, qa analyst, qa tester, software tester, test engineer, software quality engineer]
+        qualifiers: [mobile qa, qa]
+        applies_to: [software-engineer]
+      - {slug: sdet, label: Software Development Engineer in Test, aliases: [software development engineer in test, software engineer in test], priority: 2}
+      - {slug: test-automation-engineer, label: Test Automation Engineer, aliases: [test automation engineer, automation test engineer, qa automation engineer]}
+      - {slug: performance-engineer, label: Performance Engineer, aliases: [performance engineer, performance software engineer], qualifiers: [performance engineering], applies_to: [software-engineer]}
+      - {slug: blockchain-engineer, label: Blockchain Engineer, aliases: [blockchain engineer, blockchain developer, protocol engineer], qualifiers: [blockchain, onchain, on chain], applies_to: [software-engineer]}
+      - {slug: web3-developer, label: Web3 Developer, aliases: [web3 developer, web3 engineer]}
+      - {slug: smart-contract-developer, label: Smart Contract Developer, aliases: [smart contract developer, smart contract engineer, solidity developer, solidity engineer]}
+
+  - slug: ai
+    label: Artificial Intelligence & Machine Learning
+    subcategories:
+      - slug: machine-learning-engineer
+        label: Machine Learning Engineer
+        aliases: [machine learning engineer, machine learning software engineer, deep learning software engineer, ml engineer]
+        qualifiers: [machine learning, ml]
+        applies_to: [software-engineer]
+        related: [data]
+        priority: 1
+      - {slug: ai-engineer, label: AI Engineer, aliases: [ai engineer, ai software engineer, artificial intelligence engineer, ai developer, ai applications engineer], qualifiers: [ai engineering, ai, artificial intelligence, generative ai], applies_to: [software-engineer]}
+      - {slug: applied-ai-engineer, label: Applied AI Engineer, aliases: [applied ai engineer, applied ai software engineer, forward deployed ai engineer, partner applied ai engineer, applied ai architect], qualifiers: [applied ai], applies_to: [software-engineer, ai-engineer]}
+      - {slug: generative-ai-engineer, label: Generative AI Engineer, aliases: [generative ai engineer, generative ai software engineer]}
+      - {slug: llm-engineer, label: LLM Engineer, aliases: [llm engineer, large language model engineer], qualifiers: [llm, llms, large language models], applies_to: [software-engineer, ai-engineer, machine-learning-engineer]}
+      - {slug: llm-application-engineer, label: LLM Application Engineer, aliases: [llm application engineer, llm applications engineer]}
+      - {slug: prompt-engineer, label: Prompt Engineer, aliases: [prompt engineer]}
+      - {slug: ai-agent-engineer, label: AI Agent Engineer, aliases: [ai agent engineer, agents engineer, agent engineer], qualifiers: [ai agents, agents platform], applies_to: [software-engineer, ai-engineer]}
+      - {slug: agentic-ai-engineer, label: Agentic AI Engineer, aliases: [agentic ai engineer, agentic engineer]}
+      - {slug: computer-vision-engineer, label: Computer Vision Engineer, aliases: [computer vision engineer, computer vision software engineer, perception engineer, perception software engineer], qualifiers: [computer vision], applies_to: [software-engineer]}
+      - {slug: nlp-engineer, label: NLP Engineer, aliases: [natural language processing engineer, nlp engineer], qualifiers: [natural language processing], applies_to: [software-engineer, machine-learning-engineer]}
+      - {slug: deep-learning-engineer, label: Deep Learning Engineer, aliases: [deep learning engineer]}
+      - {slug: reinforcement-learning-engineer, label: Reinforcement Learning Engineer, aliases: [reinforcement learning engineer, rl engineer]}
+      - slug: ai-researcher
+        label: AI Researcher
+        aliases: [ai researcher, machine learning researcher, ml researcher]
+        qualifiers: [ai evaluations, ai, machine learning, alignment, interpretability, agent safety, post training, pretraining, reinforcement learning, evaluations]
+        applies_to: [computer-science-researcher]
+      - slug: ai-research-scientist
+        label: AI Research Scientist
+        aliases: [ai research scientist, machine learning research scientist, ml research scientist, deep learning research scientist]
+        qualifiers: [ai, machine learning, alignment, safety and alignment, interpretability, post training, pretraining, reinforcement learning, llm, multimodal, agent safety]
+        applies_to: [research-scientist]
+        priority: 1
+      - {slug: research-engineer, label: Research Engineer, aliases: [research engineer, ai research engineer, machine learning research engineer, ml research engineer], related: [research], priority: 0}
+      - slug: applied-scientist
+        label: Applied Scientist
+        aliases: [applied scientist, ai applied scientist, applied machine learning scientist, applied ml scientist]
+        generic: true
+        related: [data, research]
+      - {slug: ai-infrastructure-engineer, label: AI Infrastructure Engineer, aliases: [ai infrastructure engineer, ai infra engineer], qualifiers: [ai infrastructure, ai infra, ai compute], applies_to: [software-engineer], related: [cloud-devops]}
+      - {slug: ml-infrastructure-engineer, label: ML Infrastructure Engineer, aliases: [ml infrastructure engineer, machine learning infrastructure engineer, ml platform engineer, machine learning platform engineer, ml systems engineer, machine learning systems engineer], qualifiers: [ml infrastructure, machine learning infrastructure, ml platform, machine learning platform, ml systems, ml performance, training infrastructure], applies_to: [software-engineer, machine-learning-engineer], related: [cloud-devops], priority: 1}
+      - {slug: mlops-engineer, label: MLOps Engineer, aliases: [mlops engineer, machine learning operations engineer], qualifiers: [mlops], applies_to: [software-engineer]}
+      - {slug: ai-platform-engineer, label: AI Platform Engineer, aliases: [ai platform engineer], qualifiers: [ai platform], applies_to: [software-engineer]}
+      - {slug: ai-evaluation-engineer, label: AI Evaluation Engineer, aliases: [ai evaluation engineer, evaluations engineer, evals engineer], qualifiers: [model evaluations, evals], applies_to: [software-engineer]}
+      - {slug: ai-safety-engineer, label: AI Safety Engineer, aliases: [ai safety engineer, safety engineer ai], qualifiers: [ai safety], applies_to: [software-engineer]}
+      - {slug: ai-reliability-engineer, label: AI Reliability Engineer, aliases: [ai reliability engineer]}
+      - {slug: inference-engineer, label: Inference Engineer, aliases: [inference engineer], qualifiers: [inference], applies_to: [software-engineer, machine-learning-engineer]}
+      - {slug: robotics-engineer, label: Robotics Engineer, aliases: [robotics engineer], related: [hardware], description: "Robotics Engineer is AI; Robotics Software Engineer is hardware (more specific alias wins)."}
+      - {slug: autonomous-systems-engineer, label: Autonomous Systems Engineer, aliases: [autonomous systems engineer, autonomy engineer, autonomy software engineer]}
+      - {slug: speech-recognition-engineer, label: Speech Recognition Engineer, aliases: [speech recognition engineer, speech engineer, asr engineer]}
+      - {slug: multimodal-ai-engineer, label: Multimodal AI Engineer, aliases: [multimodal ai engineer, multimodal engineer]}
+
+  - slug: cybersecurity
+    label: Cybersecurity
+    subcategories:
+      - slug: security-engineer
+        label: Security Engineer
+        aliases: [security engineer, information security engineer, cybersecurity engineer, cyber security engineer, security software engineer, security systems engineer]
+        generic: true
+      - {slug: cybersecurity-analyst, label: Cybersecurity Analyst, aliases: [cybersecurity analyst, cyber security analyst, information security analyst, security analyst]}
+      - {slug: soc-analyst, label: SOC Analyst, aliases: [security operations center analyst, soc analyst, security operations analyst]}
+      - {slug: security-operations-engineer, label: Security Operations Engineer, aliases: [security operations engineer], qualifiers: [security operations], applies_to: [security-engineer]}
+      - {slug: penetration-tester, label: Penetration Tester, aliases: [penetration tester, pentester, pen tester, offensive security engineer, red team engineer, red team operator], qualifiers: [offensive security, red team, penetration testing], applies_to: [security-engineer]}
+      - {slug: application-security-engineer, label: Application Security Engineer, aliases: [application security engineer], qualifiers: [application security], applies_to: [security-engineer, software-engineer]}
+      - {slug: product-security-engineer, label: Product Security Engineer, aliases: [product security engineer], qualifiers: [product security], applies_to: [security-engineer, software-engineer]}
+      - {slug: cloud-security-engineer, label: Cloud Security Engineer, aliases: [cloud security engineer], qualifiers: [cloud security], applies_to: [security-engineer, software-engineer], related: [cloud-devops]}
+      - {slug: network-security-engineer, label: Network Security Engineer, aliases: [network security engineer, network security architect], qualifiers: [network security], applies_to: [security-engineer], priority: 1}
+      - {slug: infrastructure-security-engineer, label: Infrastructure Security Engineer, aliases: [infrastructure security engineer], qualifiers: [infrastructure security], applies_to: [security-engineer, software-engineer]}
+      - {slug: security-architect, label: Security Architect, aliases: [security architect, cybersecurity architect]}
+      - {slug: security-researcher, label: Security Researcher, aliases: [security researcher, vulnerability researcher]}
+      - {slug: threat-intelligence-analyst, label: Threat Intelligence Analyst, aliases: [threat intelligence analyst, threat intelligence engineer, threat intel analyst, threat intelligence], qualifiers: [threat intelligence], applies_to: [security-engineer]}
+      - {slug: incident-response-engineer, label: Incident Response Engineer, aliases: [incident response engineer, incident responder, incident response analyst], qualifiers: [incident response], applies_to: [security-engineer]}
+      - {slug: digital-forensics-analyst, label: Digital Forensics Analyst, aliases: [digital forensics analyst, forensics analyst, forensic analyst]}
+      - {slug: detection-engineer, label: Detection Engineer, aliases: [detection engineer, detection and response engineer], qualifiers: [detection and response, detection, threat detection], applies_to: [security-engineer], priority: 1}
+      - {slug: iam-engineer, label: Identity and Access Management Engineer, aliases: [identity and access management engineer, identity engineer, access management engineer], qualifiers: [identity and access management, identity and access], applies_to: [security-engineer, software-engineer]}
+      - {slug: grc-specialist, label: Governance, Risk and Compliance Specialist, aliases: [governance risk and compliance specialist, governance risk and compliance analyst, governance risk and compliance engineer, security compliance analyst, security compliance engineer]}
+      - {slug: vulnerability-management-engineer, label: Vulnerability Management Engineer, aliases: [vulnerability management engineer, vulnerability engineer, vulnerability analyst], qualifiers: [vulnerability management], applies_to: [security-engineer]}
+      - {slug: devsecops-engineer, label: DevSecOps Engineer, aliases: [devsecops engineer], related: [cloud-devops]}
+      - {slug: privacy-engineer, label: Privacy Engineer, aliases: [privacy engineer, privacy software engineer], qualifiers: [privacy engineering], applies_to: [software-engineer]}
+      - {slug: security-consultant, label: Security Consultant, aliases: [security consultant, cybersecurity consultant]}
+      - {slug: security-automation-engineer, label: Security Automation Engineer, aliases: [security automation engineer], qualifiers: [security automation], applies_to: [security-engineer]}
+      - {slug: ai-security-engineer, label: AI Security Engineer, aliases: [ai security engineer], qualifiers: [ai security], applies_to: [security-engineer], related: [ai]}
+
+  - slug: cloud-devops
+    label: Cloud, Infrastructure & DevOps
+    subcategories:
+      - slug: cloud-engineer
+        label: Cloud Engineer
+        aliases: [cloud engineer, cloud software engineer, cloud infrastructure engineer]
+        qualifiers: [cloud infrastructure, cloud platform, cloud]
+        applies_to: [software-engineer, infrastructure-engineer]
+      - {slug: cloud-architect, label: Cloud Architect, aliases: [cloud architect, cloud solutions architect], priority: 1}
+      - {slug: aws-engineer, label: AWS Engineer, aliases: [aws engineer, aws cloud engineer, aws devops engineer]}
+      - {slug: azure-engineer, label: Azure Engineer, aliases: [azure engineer, azure cloud engineer, azure devops engineer]}
+      - {slug: gcp-engineer, label: GCP Engineer, aliases: [gcp engineer, google cloud engineer]}
+      - {slug: devops-engineer, label: DevOps Engineer, aliases: [devops engineer, dev ops engineer], qualifiers: [devops], applies_to: [software-engineer]}
+      - {slug: site-reliability-engineer, label: Site Reliability Engineer, aliases: [site reliability engineer, systems reliability engineer, reliability engineer], qualifiers: [site reliability, reliability engineering], applies_to: [software-engineer]}
+      - {slug: platform-engineer, label: Platform Engineer, aliases: [platform engineer, platform software engineer, infrastructure platform engineer], priority: -1}
+      - slug: infrastructure-engineer
+        label: Infrastructure Engineer
+        aliases: [infrastructure engineer, infrastructure software engineer, infra engineer]
+        generic: true
+        qualifiers: [infrastructure, infra]
+        applies_to: [software-engineer]
+        priority: -1
+      - {slug: kubernetes-engineer, label: Kubernetes Engineer, aliases: [kubernetes engineer], qualifiers: [kubernetes], applies_to: [software-engineer, infrastructure-engineer]}
+      - {slug: infrastructure-automation-engineer, label: Infrastructure Automation Engineer, aliases: [infrastructure automation engineer, infrastructure as code engineer]}
+      - {slug: build-and-release-engineer, label: Build and Release Engineer, aliases: [build and release engineer, release engineer, build engineer], qualifiers: [build and release, release engineering, build systems], applies_to: [software-engineer]}
+      - {slug: ci-cd-engineer, label: CI/CD Engineer, aliases: [ci cd engineer, cicd engineer, continuous integration engineer], qualifiers: [ci cd, cicd], applies_to: [software-engineer]}
+      - {slug: network-engineer, label: Network Engineer, aliases: [network engineer, network software engineer, network infrastructure engineer, network reliability engineer, network operations engineer], qualifiers: [networking, network], applies_to: [software-engineer, infrastructure-engineer]}
+      - {slug: systems-administrator, label: Systems Administrator, aliases: [systems administrator, system administrator, sysadmin, linux administrator]}
+      - {slug: linux-engineer, label: Linux Engineer, aliases: [linux engineer, linux systems engineer, linux kernel engineer], qualifiers: [linux kernel, linux], applies_to: [software-engineer]}
+      - {slug: infrastructure-architect, label: Infrastructure Architect, aliases: [infrastructure architect]}
+      - {slug: production-engineer, label: Production Engineer, aliases: [production engineer], qualifiers: [production engineering], applies_to: [software-engineer], generic: true}
+      - {slug: observability-engineer, label: Observability Engineer, aliases: [observability engineer, monitoring engineer], qualifiers: [observability], applies_to: [software-engineer]}
+      - {slug: cloud-finops-engineer, label: Cloud FinOps Engineer, aliases: [finops engineer, cloud finops engineer, cloud cost engineer]}
+
+  - slug: database
+    label: Database & Data Infrastructure
+    subcategories:
+      - {slug: database-engineer, label: Database Engineer, aliases: [database engineer, database developer], generic: true}
+      - {slug: database-administrator, label: Database Administrator, aliases: [database administrator]}
+      - {slug: database-architect, label: Database Architect, aliases: [database architect]}
+      - {slug: sql-developer, label: SQL Developer, aliases: [sql developer, sql engineer]}
+      - {slug: database-reliability-engineer, label: Database Reliability Engineer, aliases: [database reliability engineer], qualifiers: [database reliability, database operations], applies_to: [software-engineer, site-reliability-engineer, production-engineer], priority: 2}
+      - {slug: data-warehouse-engineer, label: Data Warehouse Engineer, aliases: [data warehouse engineer, data warehousing engineer, data warehouse developer], qualifiers: [data warehouse, data warehousing], applies_to: [software-engineer, data-engineer]}
+      - {slug: etl-developer, label: ETL Developer, aliases: [etl developer, etl engineer]}
+      - {slug: streaming-data-engineer, label: Streaming Data Engineer, aliases: [streaming data engineer, streaming engineer, kafka engineer], qualifiers: [streaming, stream processing, kafka], applies_to: [software-engineer, data-engineer]}
+      - {slug: storage-engineer, label: Storage Engineer, aliases: [storage engineer, storage software engineer], qualifiers: [storage, storage platform, storage io, file systems], applies_to: [software-engineer, infrastructure-engineer]}
+      - {slug: database-systems-engineer, label: Database Systems Engineer, aliases: [database systems engineer, database internals engineer], qualifiers: [database systems, distributed databases, database engine, database internals, databases, database], applies_to: [software-engineer, database-engineer]}
+      - {slug: database-performance-engineer, label: Database Performance Engineer, aliases: [database performance engineer], qualifiers: [database performance, query performance], applies_to: [software-engineer, database-engineer]}
+
+  - slug: hardware
+    label: Hardware, Robotics & Computing Systems
+    subcategories:
+      - {slug: computer-engineer, label: Computer Engineer, aliases: [computer engineer]}
+      - slug: hardware-engineer
+        label: Hardware Engineer
+        aliases: [hardware engineer, hardware design engineer, hardware systems engineer, electrical hardware engineer]
+        generic: true
+      - {slug: fpga-engineer, label: FPGA Engineer, aliases: [fpga engineer, fpga design engineer, fpga developer], qualifiers: [fpga], applies_to: [hardware-engineer, software-engineer]}
+      - {slug: asic-engineer, label: ASIC Engineer, aliases: [asic engineer, asic design engineer], qualifiers: [asic], applies_to: [hardware-engineer]}
+      - {slug: chip-design-engineer, label: Chip Design Engineer, aliases: [chip design engineer, silicon design engineer, silicon engineer, silicon design lead, rtl design engineer, physical design engineer], qualifiers: [chip design, silicon design, silicon, rtl design], applies_to: [hardware-engineer]}
+      - {slug: verification-engineer, label: Verification Engineer, aliases: [design verification engineer, verification engineer, dv engineer], qualifiers: [design verification], applies_to: [hardware-engineer]}
+      - {slug: gpu-engineer, label: GPU Engineer, aliases: [gpu engineer, gpu software engineer, gpu kernel engineer, cuda engineer], qualifiers: [gpu, gpus, cuda, gpu system software], applies_to: [software-engineer, hardware-engineer]}
+      - {slug: embedded-systems-engineer, label: Embedded Systems Engineer, aliases: [embedded systems engineer], qualifiers: [embedded systems], applies_to: [hardware-engineer]}
+      - {slug: iot-engineer, label: IoT Engineer, aliases: [iot engineer, internet of things engineer, iot developer]}
+      - {slug: robotics-software-engineer, label: Robotics Software Engineer, aliases: [robotics software engineer, robot software engineer], qualifiers: [robotics], applies_to: [software-engineer], related: [ai], priority: 1}
+      - {slug: controls-engineer, label: Controls Engineer, aliases: [control systems engineer, controls software engineer, control systems software engineer], weak_aliases: [controls engineer], description: "Plain Controls Engineer is often industrial, so it is a weak alias."}
+      - {slug: hpc-engineer, label: High-Performance Computing Engineer, aliases: [high performance computing engineer, hpc engineer, supercomputing engineer], qualifiers: [high performance computing, hpc, supercomputing], applies_to: [software-engineer]}
+      - {slug: quantum-computing-engineer, label: Quantum Computing Engineer, aliases: [quantum computing engineer, quantum software engineer, quantum engineer], qualifiers: [quantum computing, quantum], applies_to: [software-engineer]}
+      - {slug: semiconductor-software-engineer, label: Semiconductor Software Engineer, aliases: [semiconductor software engineer], qualifiers: [semiconductor], applies_to: [software-engineer]}
+
+  - slug: technical-product
+    label: Technical Product, Architecture & Consulting
+    subcategories:
+      - {slug: technical-product-manager, label: Technical Product Manager, aliases: [technical product manager, product manager technical, technical product management, product manager, product management], weak_aliases: [product lead], generic: true, priority: -1, description: "Product managers. The configured sources are technology employers, so a PM is counted as a technical PM (generic, 0.85) and refined into AI or data PMs by qualifiers."}
+      - {slug: ai-product-manager, label: AI Product Manager, aliases: [ai product manager, machine learning product manager], qualifiers: [ai, machine learning, ai foundations, llm], applies_to: [technical-product-manager]}
+      - {slug: data-product-manager, label: Data Product Manager, aliases: [data product manager], qualifiers: [data platform, data engineering, data infrastructure, analytics], applies_to: [technical-product-manager]}
+      - {slug: technical-program-manager, label: Technical Program Manager, aliases: [technical program manager, engineering program manager, technical program lead, technical program management], priority: 1}
+      - {slug: technical-project-manager, label: Technical Project Manager, aliases: [technical project manager, it project manager]}
+      - {slug: solutions-architect, label: Solutions Architect, aliases: [solutions architect, solution architect, delivery solutions architect]}
+      - {slug: software-architect, label: Software Architect, aliases: [software architect, application architect]}
+      - {slug: enterprise-architect, label: Enterprise Architect, aliases: [enterprise architect]}
+      - {slug: solutions-engineer, label: Solutions Engineer, aliases: [solutions engineer, solution engineer, pre sales engineer, presales engineer]}
+      - {slug: sales-engineer, label: Sales Engineer, aliases: [sales engineer, technical sales engineer]}
+      - {slug: customer-engineer, label: Customer Engineer, aliases: [customer engineer, customer success engineer]}
+      - {slug: implementation-engineer, label: Implementation Engineer, aliases: [implementation engineer, deployment engineer, forward deployed engineer, forward deployed architect], patterns: ['\bforward deployed (?!software )[a-z]+ engineer\b']}
+      - {slug: technical-consultant, label: Technical Consultant, aliases: [technical consultant, professional services consultant, technical solutions consultant, professional services engineer]}
+      - {slug: technology-consultant, label: Technology Consultant, aliases: [technology consultant, it consultant, technology analyst]}
+      - {slug: developer-advocate, label: Developer Advocate, aliases: [developer advocate, developer evangelist], priority: 1}
+      - {slug: developer-relations-engineer, label: Developer Relations Engineer, aliases: [developer relations engineer, devrel engineer, developer relations]}
+      - {slug: technical-account-manager, label: Technical Account Manager, aliases: [technical account manager, technical account management]}
+      - {slug: technical-support-engineer, label: Technical Support Engineer, aliases: [technical support engineer, support engineer, dedicated support engineer, ai support engineer, application support engineer, production support engineer]}
+      - {slug: technical-writer, label: Technical Writer, aliases: [technical writer, documentation engineer, api documentation writer]}
+
+  - slug: engineering-leadership
+    label: Engineering Leadership
+    subcategories:
+      - slug: engineering-manager
+        label: Engineering Manager
+        aliases: [engineering manager, manager of engineering, senior engineering manager, manager engineering, engineering management]
+        patterns: ['\b(?:manager|senior manager)(?: of)? (?:[a-z]+ ){0,3}?engineering\b']
+        description: "The pattern covers 'Manager, <X> Engineering'; it is discarded when a non-CS phrase falls inside it."
+        generic: true
+        priority: 3
+      - {slug: software-engineering-manager, label: Software Engineering Manager, aliases: [software engineering manager, software development manager, manager software engineering, manager software development], priority: 3}
+      - {slug: data-science-manager, label: Data Science Manager, aliases: [data science manager, manager data science, manager of data science, analytics manager, manager analytics engineering], qualifiers: [data science, analytics], applies_to: [engineering-manager], priority: 3}
+      - {slug: ai-engineering-manager, label: AI Engineering Manager, aliases: [ai engineering manager, machine learning engineering manager, ml engineering manager, manager machine learning], qualifiers: [machine learning, ml, ai, applied ai, ml performance, llm, inference], applies_to: [engineering-manager, software-engineering-manager], related: [ai], priority: 3}
+      - {slug: security-engineering-manager, label: Security Engineering Manager, aliases: [security engineering manager, manager security engineering, manager iam, manager identity and access management, manager detection engineering, manager detection and response], qualifiers: [security, detection, identity and access management, iam], applies_to: [engineering-manager, software-engineering-manager], related: [cybersecurity], priority: 3}
+      - {slug: infrastructure-manager, label: Infrastructure Manager, aliases: [infrastructure manager, infrastructure engineering manager, manager infrastructure engineering, manager site reliability engineering], qualifiers: [infrastructure, site reliability, platform infrastructure, reliability], applies_to: [engineering-manager, software-engineering-manager], related: [cloud-devops], priority: 3}
+      - {slug: technical-lead, label: Technical Lead, aliases: [technical lead, tech lead, technical leader], priority: 2}
+      - {slug: engineering-lead, label: Engineering Lead, aliases: [engineering lead, lead engineer, lead software engineer], priority: 2}
+      - {slug: head-of-engineering, label: Head of Engineering, aliases: [head of engineering, head of software engineering, head of platform engineering, head of infrastructure], priority: 4}
+      - {slug: head-of-ai, label: Head of AI, aliases: [head of ai, head of machine learning, head of applied ai], priority: 4}
+      - {slug: head-of-data, label: Head of Data, aliases: [head of data, head of data science, head of analytics, head of data engineering], priority: 4}
+      - {slug: director-of-engineering, label: Director of Engineering, aliases: [director of engineering, engineering director, director engineering, director software engineering, director of software engineering], priority: 4}
+      - {slug: senior-director-of-engineering, label: Senior Director of Engineering, aliases: [senior director of engineering, senior director engineering, senior engineering director], priority: 5}
+      - {slug: vp-of-engineering, label: VP of Engineering, aliases: [vice president of engineering, vice president engineering, vp of engineering, vp engineering, svp engineering, svp of engineering], priority: 5}
+      - {slug: cto, label: Chief Technology Officer, aliases: [chief technology officer], priority: 6}
+      - {slug: cio, label: Chief Information Officer, aliases: [chief information officer], priority: 6}
+      - {slug: ciso, label: Chief Information Security Officer, aliases: [chief information security officer], priority: 6}
+      - {slug: cdo, label: Chief Data Officer, aliases: [chief data officer], priority: 6}
+      - {slug: caio, label: Chief AI Officer, aliases: [chief ai officer, chief artificial intelligence officer], priority: 6}
+      - {slug: founding-engineer, label: Founding Engineer, aliases: [founding engineer, founding software engineer, founding ml engineer, founding ai engineer], priority: 4}
+      - {slug: technical-co-founder, label: Technical Co-Founder, aliases: [technical co founder, technical cofounder, cto co founder], priority: 6}
+
+  - slug: research
+    label: Research & Emerging Computing
+    subcategories:
+      - {slug: computer-science-researcher, label: Computer Science Researcher, aliases: [computer science researcher], weak_aliases: [researcher], generic: true, priority: -1}
+      - {slug: research-scientist, label: Research Scientist, aliases: [research scientist, scientist research], generic: true, related: [data, ai]}
+      - {slug: research-assistant, label: Research Assistant, aliases: [research assistant], negative: [clinical research assistant]}
+      - {slug: research-intern, label: Research Intern, aliases: [research intern, research internship]}
+      - {slug: computational-scientist, label: Computational Scientist, aliases: [computational scientist], qualifiers: [computational chemistry, computational physics, computational science], applies_to: [applied-scientist, research-scientist]}
+      - {slug: computational-biologist, label: Computational Biologist, aliases: [computational biologist, computational biology scientist], qualifiers: [computational biology], applies_to: [applied-scientist, research-scientist, data-scientist]}
+      - {slug: bioinformatics-engineer, label: Bioinformatics Engineer, aliases: [bioinformatics engineer, bioinformatics scientist, bioinformatician, bioinformatics software engineer], qualifiers: [bioinformatics], applies_to: [software-engineer, data-scientist]}
+      - {slug: hci-researcher, label: Human-Computer Interaction Researcher, aliases: [human computer interaction researcher, hci researcher, hci research scientist]}
+      - {slug: scientific-software-engineer, label: Scientific Software Engineer, aliases: [scientific software engineer, research software engineer, scientific programmer]}
+      - {slug: algorithm-engineer, label: Algorithm Engineer, aliases: [algorithm engineer, algorithms engineer, algorithm developer]}
+      - {slug: computational-research-engineer, label: Computational Research Engineer, aliases: [computational research engineer]}
+
+# Roles that are NOT Computer Science, even when the title mentions technology ("Account Executive, AI",
+# "Infrastructure Sales", "Recruiter, Software Engineering", "Mechanical Engineer"). These are role phrases,
+# not department words, so "Software Engineer, Marketing Tools" stays a software role.
+non_cs:
+  - account executive
+  - account manager
+  - account director
+  - sales
+  - business development
+  - partnerships
+  - partner manager
+  - recruiter
+  - recruiting
+  - recruitment
+  - sourcer
+  - talent acquisition
+  - marketing manager
+  - marketing
+  - growth marketing
+  - product marketing
+  - brand
+  - communications
+  - public relations
+  - designer
+  - design manager
+  - content designer
+  - copywriter
+  - counsel
+  - attorney
+  - lawyer
+  - paralegal
+  - legal
+  - accountant
+  - accounting
+  - controller
+  - tax
+  - treasury
+  - financial analyst
+  - finance
+  - payroll
+  - people partner
+  - people operations
+  - human resources
+  - hr business partner
+  - office manager
+  - executive assistant
+  - administrative assistant
+  - receptionist
+  - data entry
+  - customer service
+  - customer support representative
+  - customer success manager
+  - community manager
+  - mechanical engineer
+  - mechanical design engineer
+  - civil engineer
+  - structural engineer
+  - chemical engineer
+  - manufacturing engineer
+  - process engineer
+  - industrial engineer
+  - facilities
+  - procurement
+  - sourcing manager
+  - strategic sourcing
+  - supply chain
+  - logistics
+  - policy
+  - strategy
+  - go to market
+  - gtm
+  - enablement
+  - deal desk
+  - client partner
+  - mergers and acquisitions
+  - corporate development
+  - investor relations
+  - market research
+  - editorial
+  - video
+  - creative
+  - content
+  - program manager
+  - project manager
+  - supervisor
+  - operations manager
+  - operations specialist
+  - operations associate
+  - operations analyst
+  - operations lead
+  - revenue operations
+  - sales operations
+  - business operations
+  - risk operations
+  - people
+  - workplace
+  - real estate
+  - events
+  - actuarial
+  - underwriter
+  - claims
+  - compliance officer
+  - economist
+  - nurse
+  - physician
+  - clinician
+  - pharmacist
