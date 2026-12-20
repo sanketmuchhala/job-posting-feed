@@ -26,3 +26,8 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - run: npm test
+      - name: Worker tests
+        working-directory: worker
+        run: |
+          npm ci --no-audit --no-fund
+          npm test

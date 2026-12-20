@@ -1,0 +1,21 @@
+{
+  "name": "jobsboard-worker",
+  "private": true,
+  "type": "module",
+  "description": "jobsboard.dev Worker: stateless remote MCP at /mcp and curl-friendly tables at /ai, /h1b, /remote, /fresh, /backend.",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "wrangler deploy --dry-run --outdir dist"
+  },
+  "dependencies": {
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251217.0",
+    "vitest": "^4.0.0",
+    "wrangler": "^4.50.0"
+  }
+}

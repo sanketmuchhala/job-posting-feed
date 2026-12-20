@@ -13,7 +13,7 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
 | 2.1 | Static artifacts: /v1, Markdown, CLI txt, Atom, badges | done | pytest 527 passed / 3 skipped; real-data export (18,086 jobs, 7,396 CS): index-compact 317,186 B gzipped (all 7,396 rows, budget 350,000), jobs.json 450 KB gz, 7,396 shards, 78 Atom feeds (all parse), 72 badges (< 500 B), 4.7 s | (2.1 commit) |
 | 2.2 | Workflows: hourly ingest, PR company check, CI | done | pytest 528 passed / 3 skipped; workflow YAML parses; hourly cron `17 * * * *` (03:17 also runs expiry) | (2.2 commit) |
 | 3 | Discovery manifests, LICENSE, AGENTS.md, registry files | done | pytest 537 passed / 3 skipped; `scripts/validate_manifests.py`: manifests ok (also in CI) | (phase 3 commit) |
-| 4.1 | Worker scaffold, routes, cache | pending | | |
+| 4.1 | Worker scaffold, routes, cache | done | vitest 11 passed; `wrangler deploy --dry-run`: 6.07 KiB (2.31 KiB gz), no bindings but ORIGIN | (4.1 commit) |
 | 4.2 | Stateless MCP server, 6 tools | pending | | |
 | 4.3 | curl mode, Markdown negotiation, Worker tests, Cloudflare docs | pending | | |
 | 5 | Frontend: badges, Atom links, WebMCP | pending | | |

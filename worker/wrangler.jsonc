@@ -1,0 +1,24 @@
+// jobsboard.dev Worker. Cloudflare Workers Free: no KV, no Durable Objects, no paid features.
+// Routes are exact paths only: every other URL (the site, /v1/*, feeds, badges) is served by GitHub Pages
+// through Cloudflare's cache and never invokes this Worker, so static traffic cannot use the daily quota.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jobsboard",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "jobsboard.dev/mcp", "zone_name": "jobsboard.dev" },
+    { "pattern": "jobsboard.dev/mcp/server-card", "zone_name": "jobsboard.dev" },
+    { "pattern": "jobsboard.dev/ai", "zone_name": "jobsboard.dev" },
+    { "pattern": "jobsboard.dev/h1b", "zone_name": "jobsboard.dev" },
+    { "pattern": "jobsboard.dev/remote", "zone_name": "jobsboard.dev" },
+    { "pattern": "jobsboard.dev/fresh", "zone_name": "jobsboard.dev" },
+    { "pattern": "jobsboard.dev/backend", "zone_name": "jobsboard.dev" }
+  ],
+  "vars": {
+    "ORIGIN": "https://jobsboard.dev"
+  },
+  "observability": { "enabled": true, "head_sampling_rate": 0.1 }
+}
