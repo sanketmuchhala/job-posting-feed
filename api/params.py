@@ -12,7 +12,7 @@ Multi-select groups accept repeated keys and/or commas (?work_mode=remote&work_m
   remote_scope    e.g. US, EMEA, global, unspecified          (multi)
   company         company board slugs, e.g. stripe            (multi)
   city            city names as parsed from locations, case-insensitive, e.g. New York (multi)
-  ats             greenhouse lever ashby                      (multi)
+  ats             greenhouse lever ashby workday              (multi)
   visa            yes no conditional unknown                  (multi)
   status          classified uncategorized non_cs pending all (default classified: CS roles only)
   posted_within   7, 7d (days) or 24h (hours); 1 hour .. 365 days
@@ -62,7 +62,7 @@ SORTS = ("relevance", "newest", "oldest", "company", "salary_desc", "salary_asc"
 STATUSES = ("classified", "uncategorized", "non_cs", "pending", "all")
 WORK_MODES = ("remote", "hybrid", "onsite", "unknown")
 VISA = ("yes", "no", "conditional", "unknown")
-ATS = ("greenhouse", "lever", "ashby")
+ATS = ("greenhouse", "lever", "ashby", "workday")
 MAX_VALUES = 50
 MAX_PAGE_SIZE = 100
 

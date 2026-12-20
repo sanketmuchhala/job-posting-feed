@@ -7,7 +7,7 @@ export const LEVELS = ["intern", "entry", "mid", "senior", "staff", "principal",
   "executive", "unknown"];
 export const WORK_MODES = ["remote", "hybrid", "onsite", "unknown"];
 export const VISA = ["yes", "conditional", "no", "unknown"];
-export const ATS = ["greenhouse", "lever", "ashby"];
+export const ATS = ["greenhouse", "lever", "ashby", "workday"];
 export const STATUSES = ["classified", "uncategorized", "non_cs", "pending", "all"];
 export const SORTS = ["relevance", "newest", "oldest", "company", "salary_desc", "salary_asc"];
 export const PERIODS = ["year", "month", "week", "day", "hour"];

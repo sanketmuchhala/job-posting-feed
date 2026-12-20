@@ -13,7 +13,7 @@ export const VALUE_LABELS = {
     unknown: "Not stated" },
   work_mode: { remote: "Remote", hybrid: "Hybrid", onsite: "On site", unknown: "Not stated" },
   visa: { yes: "Sponsors visas", conditional: "Case by case", no: "No sponsorship", unknown: "Not stated" },
-  ats: { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby" },
+  ats: { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", workday: "Workday" },
 };
 export const STATUS_LABELS = { classified: "CS roles", uncategorized: "Needs review", non_cs: "Non-CS roles",
   pending: "Not yet classified", all: "All jobs" };

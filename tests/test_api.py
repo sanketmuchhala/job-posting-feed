@@ -326,3 +326,9 @@ def test_city_facet_is_case_insensitive_and_disjunctive(seeded):
     city = {f["value"]: f for f in body["facets"]["city"]}
     assert city["New York"]["selected"] is True and city["New York"]["count"] == 1
     assert "San Francisco" in city  # other cities still counted (own filter ignored)
+
+
+def test_workday_is_an_allowed_ats_filter():
+    from api.params import parse
+
+    assert parse("ats=workday").filters["ats"] == ["workday"]
