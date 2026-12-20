@@ -1,6 +1,11 @@
 name: Job board
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/jobboard.yml"
   schedule:
     - cron: "23 3,9,15,21 * * *"   # ingest every 6 hours; the 03:23 UTC run also does the expiry check
   workflow_dispatch:
