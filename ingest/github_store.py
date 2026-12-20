@@ -26,7 +26,7 @@ API = "https://api.github.com"
 UPLOADS = "https://uploads.github.com"
 DEFAULT_REPO = "sanketmuchhala/jobboard"
 TAG = "data"
-UA = "jobboard-pipeline/0.1 (job board ingest; contact via repository)"
+UA = "JobsBoardDev/1.0 (+https://jobsboard.dev/about; open-ats-index)"
 BOT = {"name": "jobboard-bot", "email": "jobboard-bot@users.noreply.github.com"}
 
 

@@ -2,9 +2,10 @@
 import argparse
 import logging
 import os
+from datetime import UTC, datetime
 
 from db import store
-from ingest import state
+from ingest import hn, state
 from ingest.backfill import backfill_classify, backfill_enrich
 from ingest.config import load_companies
 from ingest.http import PoliteClient
@@ -26,6 +27,14 @@ def collect(db, client, companies, check_expiry=False, budget_seconds=None):
             backfill_enrich(db)
             if check_expiry:
                 refresh(db, client, limit=800)
+            if any(c.ats == hn.ATS for c in companies):
+                # External HN links: one of 24 hourly buckets per run, at most 1 request/s per host.
+                now = datetime.now(UTC)
+                slow = PoliteClient(min_interval=1.0)
+                try:
+                    hn.check_due(db, slow, now.hour, now.replace(microsecond=0).isoformat().replace("+00:00", "Z"))
+                finally:
+                    slow.close()
         state.completed(db, report)
         return report
     except Exception:

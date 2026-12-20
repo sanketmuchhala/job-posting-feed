@@ -23,7 +23,7 @@ def pg(monkeypatch):
     monkeypatch.undo()  # the socket guard would block the local Postgres connection
     db = store.DB(URL)
     for table in ("job_locations", "classification_overrides", "job_postings", "quarantine", "ingest_log", "jobs",
-                  "collection_state", "schema_migrations"):
+                  "collection_state", "http_cache", "schema_migrations"):
         db.execute(f"DROP TABLE IF EXISTS {table} CASCADE")
     db.commit()
     store.migrate(db)

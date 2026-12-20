@@ -20,7 +20,7 @@ from datetime import UTC, datetime, timedelta
 from api.params import Params
 from db.store import DB
 from ingest.taxonomy import Taxonomy, load
-from ingest.url_validator import is_direct
+from ingest.url_validator import is_direct, owner_slug
 
 FACETS = ("category", "subcategory", "seniority", "work_mode", "country", "city", "company", "ats", "visa")
 FACET_LIMIT = {"company": 100, "country": 60, "city": 100}
@@ -213,7 +213,7 @@ def search(db: DB, p: Params, now: datetime | None = None, tax: Taxonomy | None 
                     [*w.args, *order_args, p.page_size, offset])
     results, withheld = [], 0
     for r in rows:
-        if not is_direct(r[21], r[3]):  # defence in depth: never serve a link that fails the gate
+        if not is_direct(r[21], owner_slug(r[23], r[3])):  # defence in depth: never serve a link that fails the gate
             withheld += 1
             continue
         results.append(_row(r, tax))

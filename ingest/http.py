@@ -4,6 +4,9 @@
 - At most 2 requests per second per host (or slower if robots.txt sets a Crawl-delay).
 - robots.txt is honoured for every URL; a disallowed URL is never requested.
 - 429 and 5xx are retried up to 3 times with exponential backoff (1, 2, 4 s) or Retry-After, capped at 60 s.
+- Conditional GET: with conditional=True, the request carries the If-None-Match / If-Modified-Since
+  validators remembered for that URL (`validators`, loaded from and saved to the database's http_cache
+  table by ingest.run), and an unchanged board answers 304 with no body.
 """
 
 from __future__ import annotations
@@ -19,7 +22,7 @@ import httpx
 
 log = logging.getLogger(__name__)
 
-USER_AGENT = "jobboard-pipeline/0.1 (job board ingest; contact via repository)"
+USER_AGENT = "JobsBoardDev/1.0 (+https://jobsboard.dev/about; open-ats-index)"
 MAX_WAIT = 60.0
 RETRIES = 3
 
@@ -47,6 +50,8 @@ class PoliteClient:
         self._last: dict[str, float] = {}
         self._robots: dict[str, RobotFileParser | None] = {}
         self.requests = 0
+        self.validators: dict[str, dict[str, str]] = {}  # url -> {"etag": ..., "last_modified": ...}
+        self.not_modified = 0
 
     def close(self) -> None:
         self._client.close()
@@ -95,8 +100,9 @@ class PoliteClient:
 
     # ----- requests -----
     def _send(self, method: str, url: str, host: str, *, params: dict | None = None,
-              accept: str | None = None, json: dict | None = None) -> httpx.Response:
-        headers = {"Accept": accept} if accept else None
+              accept: str | None = None, json: dict | None = None,
+              extra: dict[str, str] | None = None) -> httpx.Response:
+        headers = ({"Accept": accept} if accept else {}) | (extra or {}) or None
         for attempt in range(RETRIES + 1):
             self._pace(host)
             self._client.cookies.clear()
@@ -110,17 +116,51 @@ class PoliteClient:
             self.sleep(min(wait, MAX_WAIT))
         raise AssertionError("unreachable")
 
-    def get(self, url: str, *, params: dict | None = None, accept: str | None = None) -> httpx.Response:
+    def get(self, url: str, *, params: dict | None = None, accept: str | None = None,
+            conditional: bool = False, extra_headers: dict[str, str] | None = None) -> httpx.Response:
         if not self.allowed(url):
             raise RobotsDisallowed(url)
-        return self._send("GET", url, urlsplit(url).netloc.lower(), params=params, accept=accept)
+        key = cache_key(url, params)
+        extra: dict[str, str] = dict(extra_headers or {})
+        if conditional and key in self.validators:
+            v = self.validators[key]
+            if v.get("etag"):
+                extra["If-None-Match"] = v["etag"]
+            if v.get("last_modified"):
+                extra["If-Modified-Since"] = v["last_modified"]
+        resp = self._send("GET", url, urlsplit(url).netloc.lower(), params=params, accept=accept, extra=extra)
+        if conditional:
+            if resp.status_code == 304:
+                self.not_modified += 1
+            elif resp.status_code == 200:
+                etag, modified = resp.headers.get("ETag"), resp.headers.get("Last-Modified")
+                if etag or modified:
+                    self.validators[key] = {k: v for k, v in (("etag", etag), ("last_modified", modified)) if v}
+                else:
+                    self.validators.pop(key, None)
+        return resp
 
+    def head(self, url: str) -> httpx.Response:
+        """HEAD (link liveness checks). Same robots.txt and pacing rules."""
+        if not self.allowed(url):
+            raise RobotsDisallowed(url)
+        return self._send("HEAD", url, urlsplit(url).netloc.lower(), accept="text/html")
+
+    def forget(self, url: str, params: dict | None = None) -> None:
+        """Drop a URL's validators (used when one page cannot stand for the whole board)."""
+        self.validators.pop(cache_key(url, params), None)
 
     def post(self, url: str, *, json: dict) -> httpx.Response:
         """A read-only JSON query sent as POST (Workday's job search). Same robots.txt and pacing rules."""
         if not self.allowed(url):
             raise RobotsDisallowed(url)
         return self._send("POST", url, urlsplit(url).netloc.lower(), json=json)
+
+
+def cache_key(url: str, params: dict | None = None) -> str:
+    if not params:
+        return url
+    return url + "?" + "&".join(f"{k}={params[k]}" for k in sorted(params))
 
 
 def _retry_after(resp: httpx.Response) -> float | None:

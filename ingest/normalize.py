@@ -13,7 +13,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
-from ingest.url_validator import UrlKind, UrlRejected, classify_url, clean_url
+from ingest.url_validator import UrlKind, UrlRejected, classify_url, clean_url, owner_slug
 
 MAX_TEXT = 300
 MAX_DESCRIPTION = 20_000
@@ -126,7 +126,7 @@ def normalize(raw: dict, *, ats: str, company_slug: str, fetched_at: str) -> Job
         raise RecordRejected("missing external_id, title or company")
     try:
         url = clean_url(str(raw.get("apply_url") or ""))
-        kind = classify_url(url, company_slug)
+        kind = classify_url(url, owner_slug(ats, company_slug))
     except UrlRejected as exc:
         raise RecordRejected(str(exc)) from exc
     location = clean_text(raw.get("location"))

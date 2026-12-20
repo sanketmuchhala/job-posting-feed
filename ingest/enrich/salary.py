@@ -93,6 +93,12 @@ def from_structured(s: dict | None) -> Salary | None:
         period = _period(interval.replace("-", " "))
         if cur and _sane(lo, hi, period):
             return Salary(lo, hi, cur, period, interval[:200], "lever_salary_range")
+    gen = s.get("salary_range") or {}  # Recruitee / Pinpoint workers: {min, max, currency, period, source}
+    if gen:
+        lo, hi, cur = _num(gen.get("min")), _num(gen.get("max")), str(gen.get("currency") or "").upper()
+        period = _period(str(gen.get("period") or ""))
+        if cur and _sane(lo, hi, period):
+            return Salary(lo, hi, cur, period, str(gen.get("period") or "")[:200], str(gen.get("source") or "ats"))
     for r in s.get("pay_input_ranges") or []:
         lo, hi = _num(r.get("min_cents")), _num(r.get("max_cents"))
         lo, hi = (lo / 100 if lo else None), (hi / 100 if hi else None)

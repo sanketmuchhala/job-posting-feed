@@ -9,6 +9,15 @@ class BoardNotFound(LookupError):
     """The company has no public board under this slug."""
 
 
+class NotModified(Exception):  # noqa: N818 (a signal, not an error)
+    """The board answered 304: nothing changed since the last successful fetch."""
+
+
+class UpstreamGlitch(ValueError):
+    """The ATS answered 200 with something that is not the documented JSON (e.g. Lever's HTML glitch).
+    Treated like a failed fetch: the board's jobs are carried forward, none are closed."""
+
+
 @dataclass(frozen=True)
 class Company:
     ats: str

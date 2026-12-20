@@ -7,7 +7,7 @@ Jobs with isListed false are meant to be reachable only by direct link, so they 
 
 from __future__ import annotations
 
-from ingest.base import BoardNotFound, Company
+from ingest.base import BoardNotFound, Company, NotModified
 from ingest.http import PoliteClient
 
 ATS = "ashby"
@@ -15,7 +15,9 @@ API = "https://api.ashbyhq.com/posting-api/job-board/{slug}"
 
 
 def fetch(client: PoliteClient, company: Company, known: dict[str, str] | None = None) -> list[dict]:
-    resp = client.get(API.format(slug=company.slug), params={"includeCompensation": "true"})
+    resp = client.get(API.format(slug=company.slug), params={"includeCompensation": "true"}, conditional=True)
+    if resp.status_code == 304:
+        raise NotModified(f"ashby/{company.slug}")
     if resp.status_code == 404:
         raise BoardNotFound(f"ashby board {company.slug!r} not found")
     resp.raise_for_status()

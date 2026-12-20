@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from types import ModuleType
 
-from ingest import ashby, greenhouse, lever, smartrecruiters, workday
+from ingest import ashby, greenhouse, hn, lever, pinpoint, recruitee, smartrecruiters, workday
 
 
 @dataclass(frozen=True)
@@ -33,6 +33,15 @@ SOURCES: dict[str, Source] = {
     "workday": Source("workday", True, workday, "https://{tenant}.{wdN}.myworkdayjobs.com/{site} (no public API docs)",
                       "Career-site JSON endpoint; robots.txt honoured per tenant; apply URL is the company's own "
                       "Workday job page."),
+    # Requested by the owner in the master prompt of 2026-12-20; robots.txt checked that day (allowed).
+    "recruitee": Source("recruitee", True, recruitee, "https://docs.recruitee.com/reference/offers",
+                        "Careers-site offers API; {slug}.recruitee.com/robots.txt disallows only /v/; careers_url is "
+                        "the employer's posting."),
+    "pinpoint": Source("pinpoint", True, pinpoint, "https://developers.pinpointhq.com/docs/job-board-api",
+                       "Careers-site postings.json; {slug}.pinpointhq.com/robots.txt allows it; url is the posting."),
+    "hn_whoishiring": Source("hn_whoishiring", True, hn, "https://github.com/HackerNews/API ; https://hn.algolia.com/api",
+                             "Monthly 'Who is hiring?' thread via the HN Algolia API; only comments that name a role "
+                             "and link to the employer's own page."),
     # Disabled: https://api.smartrecruiters.com/robots.txt allows only LinkedInBot ("User-agent: * Disallow: /").
     # The worker stays so it can be switched on if that changes or written permission is obtained.
     "smartrecruiters": Source("smartrecruiters", False, smartrecruiters,

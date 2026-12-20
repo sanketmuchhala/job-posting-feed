@@ -19,7 +19,7 @@ import httpx
 
 from db import store
 from ingest import state as collection_state
-from ingest.base import BoardNotFound, Company
+from ingest.base import BoardNotFound, Company, NotModified
 from ingest.config import DEFAULT_PATH, load_companies
 from ingest.dedupe import dedupe
 from ingest.http import PoliteClient, RobotsDisallowed
@@ -47,6 +47,7 @@ class IngestReport:
     reasons: dict[str, int] = field(default_factory=dict)
     held_open: list[str] = field(default_factory=list)  # boards whose jobs were not closed this run
     deferred: list[str] = field(default_factory=list)  # boards not fetched: the run's time budget was spent
+    not_modified: int = 0  # boards that answered 304 to a conditional GET
 
 
 # A board that suddenly returns nothing, or a small fraction of what it had, is more likely an employer-side
@@ -87,6 +88,7 @@ def ingest(db: store.DB, client: PoliteClient, companies: list[Company],
     report = IngestReport(run_at=run_at)
     started = clock()
     companies = run_order(db, companies)
+    client.validators.update(store.load_validators(db))
     for ats in sorted({c.ats for c in companies}):
         src = SOURCES.get(ats)
         if src is None or not src.enabled or src.worker is None:
@@ -107,6 +109,14 @@ def ingest(db: store.DB, client: PoliteClient, companies: list[Company],
         worker = SOURCES[company.ats].worker
         try:
             raw = worker.fetch(client, company, store.known_urls(db, company.ats, company.slug))
+        except NotModified:
+            # 304: the board is exactly as last fetched, so every posting on it was seen again this run.
+            store.touch_board(db, company.ats, company.slug, run_at)
+            report.boards_ok += 1
+            report.not_modified += 1
+            ok.add((company.ats, company.slug))
+            store.log_ingest(db, run_at, company.ats, company.slug, "not_modified")
+            continue
         except (BoardNotFound, RobotsDisallowed, httpx.HTTPError, ValueError) as exc:
             outcome = {BoardNotFound: "not_found", RobotsDisallowed: "robots_disallowed"}.get(type(exc), "error")
             report.boards_failed += 1
@@ -147,6 +157,7 @@ def ingest(db: store.DB, client: PoliteClient, companies: list[Company],
         store.log_ingest(db, run_at, company.ats, company.slug, guard or "ok", seen=len(raw), quarantined=bad)
         log.info("%s/%s: %d jobs, %d quarantined", company.ats, company.slug, len(raw), bad)
     counts = store.upsert_groups(db, dedupe(jobs), run_at)
+    store.save_validators(db, client.validators, run_at)
     report.new, report.updated = counts["new"], counts["updated"]
     report.closed = store.close_missing(db, ok, run_at, run_at)
     return report

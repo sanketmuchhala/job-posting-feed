@@ -214,7 +214,7 @@ def test_api_on_postgres(monkeypatch):
     monkeypatch.undo()
     db = store.DB(os.environ["TEST_POSTGRES_URL"])
     for t in ("job_locations", "classification_overrides", "job_postings", "quarantine", "ingest_log", "jobs",
-              "collection_state", "schema_migrations"):
+              "collection_state", "http_cache", "schema_migrations"):
         db.execute(f"DROP TABLE IF EXISTS {t} CASCADE")
     db.commit()
     store.migrate(db)

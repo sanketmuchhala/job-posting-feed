@@ -317,6 +317,29 @@ def close_missing(db: DB, boards: set[tuple[str, str]], run_started: str, now: s
     return closed
 
 
+def touch_board(db: DB, ats: str, company_slug: str, now: str) -> None:
+    """A board answered 304: mark every posting on it (and its active jobs) as seen now."""
+    db.execute("UPDATE job_postings SET last_seen_at = ? WHERE ats = ? AND company_slug = ?", (now, ats, company_slug))
+    db.execute("UPDATE jobs SET last_seen_at = ? WHERE status = 'active' AND id IN "
+               "(SELECT job_id FROM job_postings WHERE ats = ? AND company_slug = ?)", (now, ats, company_slug))
+
+
+def load_validators(db: DB) -> dict[str, dict[str, str]]:
+    try:
+        rows = db.query("SELECT url, etag, last_modified FROM http_cache")
+    except Exception:  # noqa: BLE001 (a database from before migration 0007 has no table yet)
+        return {}
+    return {url: {k: v for k, v in (("etag", etag), ("last_modified", lm)) if v} for url, etag, lm in rows}
+
+
+def save_validators(db: DB, validators: dict[str, dict[str, str]], now: str) -> None:
+    db.execute("DELETE FROM http_cache")
+    for url, v in sorted(validators.items()):
+        db.execute("INSERT INTO http_cache (url, etag, last_modified, updated_at) VALUES (?, ?, ?, ?)",
+                   (url, v.get("etag"), v.get("last_modified"), now))
+    db.commit()
+
+
 def log_ingest(
     db: DB,
     run_at: str,

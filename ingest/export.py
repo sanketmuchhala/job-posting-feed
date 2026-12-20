@@ -26,7 +26,7 @@ from pathlib import Path
 from db import store
 from ingest.roles import FRONTLINE, LABELS, ROLES, classify_role
 from ingest.taxonomy import load as load_taxonomy
-from ingest.url_validator import is_direct
+from ingest.url_validator import is_direct, owner_slug
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 # The first 11 columns are the original contract and never move; new columns are only ever appended.
@@ -95,7 +95,7 @@ def board_data(db: store.DB, now: datetime) -> dict:
     jobs = []
     for (jid, title, company, location, work, posted, url, slug, first, ats, cat, sub, level, mode, scope, smin,
          smax, cur, period, visa, cstatus) in rows:
-        if not is_direct(url, slug):  # belt and braces: the gate already ran at ingest
+        if not is_direct(url, owner_slug(ats, slug)):  # belt and braces: the gate already ran at ingest
             continue
         jobs.append(
             [

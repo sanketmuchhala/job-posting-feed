@@ -48,7 +48,9 @@ ATS_HOSTS = {
 }
 # ATS-owned hosts that are not employer job pages (APIs, embeds, application back ends).
 ATS_NON_PAGES = {"boards-api.greenhouse.io", "api.lever.co", "api.ashbyhq.com", "api.smartrecruiters.com",
-                 "app.greenhouse.io", "hire.lever.co"}
+                 "app.greenhouse.io", "hire.lever.co", "api.recruitee.com", "app.recruitee.com", "app.pinpointhq.com"}
+# ATS hosts where the employer's board is the first host label: {company}.recruitee.com, {company}.pinpointhq.com.
+SUBDOMAIN_ATS = {"recruitee.com": "recruitee", "pinpointhq.com": "pinpoint"}
 
 TRACKING_PARAMS = {"ref", "source", "src", "gh_src", "lever-source", "lever-origin", "fbclid", "gclid", "trk",
                    "mc_cid", "mc_eid", "oga"}
@@ -56,7 +58,8 @@ TRACKING_PARAMS = {"ref", "source", "src", "gh_src", "lever-source", "lever-orig
 
 # Domains that must only ever appear as the registrable end of a host; seeing one earlier in a host
 # (boards.greenhouse.io.example.com, indeed.com-jobs.example) means a lookalike.
-BRAND_DOMAINS = ({"greenhouse.io", "lever.co", "ashbyhq.com", "smartrecruiters.com", "myworkdayjobs.com"}
+BRAND_DOMAINS = ({"greenhouse.io", "lever.co", "ashbyhq.com", "smartrecruiters.com", "myworkdayjobs.com",
+                  "recruitee.com", "pinpointhq.com"}
                  | AGGREGATORS | SHORTENERS)
 
 
@@ -139,6 +142,16 @@ def classify_url(url: str, company_slug: str = "") -> UrlKind:
         if company_slug and labels[0] != company_slug.lower():
             raise UrlRejected(f"Workday page belongs to {labels[0]!r}, not {company_slug!r}")
         return "ats"
+    for domain in SUBDOMAIN_ATS:
+        if host.endswith("." + domain):
+            labels = host[: -len(domain) - 1].split(".")
+            if len(labels) != 1 or labels[0] in ("www", "api", "app"):
+                raise UrlRejected(f"not a {SUBDOMAIN_ATS[domain]} careers host: {host}")
+            if company_slug and labels[0] != company_slug.lower():
+                raise UrlRejected(f"{SUBDOMAIN_ATS[domain]} page belongs to {labels[0]!r}, not {company_slug!r}")
+            if not parts.path.strip("/"):
+                raise UrlRejected(f"{SUBDOMAIN_ATS[domain]} URL without a posting: {url[:200]}")
+            return "ats"
     if host in ATS_HOSTS:
         segment = parts.path.strip("/").split("/", 1)[0]
         if not segment:
@@ -147,6 +160,15 @@ def classify_url(url: str, company_slug: str = "") -> UrlKind:
             raise UrlRejected(f"ATS page belongs to {segment!r}, not {company_slug!r}")
         return "ats"
     return "employer"
+
+
+# Sources whose single "board" carries many employers' links (HN "Who is hiring?"): the board slug cannot
+# own those URLs, so the gate checks them without a slug (every other rule still applies).
+MULTI_EMPLOYER = {"hn_whoishiring"}
+
+
+def owner_slug(ats: str, company_slug: str) -> str:
+    return "" if ats in MULTI_EMPLOYER else company_slug
 
 
 def is_direct(url: str, company_slug: str = "") -> bool:
