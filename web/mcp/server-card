@@ -1,0 +1,74 @@
+{
+  "name": "dev.jobsboard/jobs",
+  "title": "jobsboard.dev",
+  "version": "1.0.0",
+  "description": "Live tech jobs from employers' own ATS boards: direct apply links, freshness, repost history.",
+  "websiteUrl": "https://jobsboard.dev",
+  "repository": {
+    "url": "https://github.com/sanketmuchhala/jobboard",
+    "source": "github"
+  },
+  "supportedProtocolVersions": [
+    "2025-11-25",
+    "2026-07-28"
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://jobsboard.dev/mcp"
+    }
+  ],
+  "authentication": {
+    "required": false
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "search_jobs",
+      "description": "Search active tech roles by keyword, category, work model, seniority, visa, pay and stack.",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "get_job",
+      "description": "One role: Markdown description, direct apply URL, compensation and 90-day history.",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "list_fresh_jobs",
+      "description": "Roles first seen in the last N hours (default 24) that are not reposts.",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "get_company_ghost_stats",
+      "description": "Observational ATS statistics for one employer or a ranked cohort.",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "search",
+      "description": "Search alias for deep-research clients: id, title, url, snippet.",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "fetch",
+      "description": "Fetch alias for deep-research clients: id, title, text, url, metadata.",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    }
+  ],
+  "license": "MIT"
+}

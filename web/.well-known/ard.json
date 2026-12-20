@@ -1,0 +1,33 @@
+{
+  "specVersion": "1.0",
+  "publisher": {
+    "name": "jobsboard.dev",
+    "url": "https://jobsboard.dev"
+  },
+  "entries": [
+    {
+      "id": "urn:air:jobsboard.dev:mcp:jobs",
+      "type": "mcp-server",
+      "name": "dev.jobsboard/jobs",
+      "description": "Live tech jobs from employers' own ATS boards: direct apply links, freshness, repost history.",
+      "url": "https://jobsboard.dev/mcp/server-card",
+      "endpoint": "https://jobsboard.dev/mcp",
+      "representativeQueries": [
+        "remote backend engineer roles posted in the last 24 hours",
+        "AI/ML engineer jobs that sponsor visas with salary over $180k",
+        "how long do Stripe engineering postings usually stay open"
+      ]
+    },
+    {
+      "id": "urn:air:jobsboard.dev:skill:local-resume-job-scout",
+      "type": "agent-skill",
+      "name": "local-resume-job-scout",
+      "description": "Rank fresh direct-ATS roles against a resume that never leaves your machine.",
+      "url": "https://jobsboard.dev/skills/local-resume-job-scout/SKILL.md",
+      "representativeQueries": [
+        "find the 5 best fresh roles for my resume",
+        "which new grad roles match my projects, skipping reposted listings"
+      ]
+    }
+  ]
+}

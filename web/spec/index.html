@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Employer spec · jobsboard.dev</title>
+  <meta name="description" content="How employers get their open roles listed on jobsboard.dev: a public ATS board, Schema.org JobPosting, or a one-line pull request.">
+  <link rel="canonical" href="https://jobsboard.dev/spec/">
+  <script src="../assets/theme.js"></script>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="site-brand"><a class="site-title" href="../">Job board</a></div>
+      <nav class="header-actions" aria-label="Links">
+        <a class="nav-link" href="../">Jobs</a>
+        <a class="nav-link" href="../import.html">Import</a>
+        <a class="nav-link" href="./" aria-current="page">Spec</a>
+        <a class="nav-link" href="https://github.com/sanketmuchhala/jobboard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="section import-page" aria-labelledby="spec-title">
+        <div class="page-intro">
+          <p class="eyebrow">For employers · version 1.0</p>
+          <h1 id="spec-title">Get your open roles listed</h1>
+          <p>jobsboard.dev lists technology roles read from employers' own public job boards. Applicants always
+            land on your careers site or ATS: we never host applications, never resell candidate data, and never
+            auto-apply. Listing is free.</p>
+        </div>
+
+        <h2>1. Use a supported public ATS board (fastest)</h2>
+        <p>If your roles are on Greenhouse, Lever, Ashby, Workday, Recruitee or Pinpoint with a public job board,
+          we can read them through that provider's documented public API. Nothing to install.</p>
+
+        <h2>2. Open a one-line pull request</h2>
+        <p>Add one row to <a href="https://github.com/sanketmuchhala/jobboard/blob/main/data/companies.csv"><code>data/companies.csv</code></a>:</p>
+        <pre><code>company_slug,company_name,ats_provider,board_token,tier,sector,careers_url,notes
+acme,Acme,greenhouse,acme,B,devtools,https://boards.greenhouse.io/acme,added by Acme</code></pre>
+        <p>A check runs on the pull request: it calls your board's public API once, confirms it returns jobs with
+          direct apply links, and posts the result as a comment.</p>
+
+        <h2>3. Publish Schema.org <code>JobPosting</code> (recommended either way)</h2>
+        <p>Embed <a href="https://schema.org/JobPosting">JobPosting</a> JSON-LD on each job page. We use these fields
+          when present:</p>
+        <pre><code>&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org/",
+  "@type": "JobPosting",
+  "title": "Senior Backend Engineer",
+  "datePosted": "2027-01-02",
+  "validThrough": "2027-03-01T00:00",
+  "employmentType": "FULL_TIME",
+  "hiringOrganization": {"@type": "Organization", "name": "Acme", "sameAs": "https://acme.example"},
+  "jobLocationType": "TELECOMMUTE",
+  "applicantLocationRequirements": {"@type": "Country", "name": "US"},
+  "baseSalary": {"@type": "MonetaryAmount", "currency": "USD",
+                 "value": {"@type": "QuantitativeValue", "minValue": 180000, "maxValue": 220000, "unitText": "YEAR"}},
+  "directApply": true,
+  "url": "https://acme.example/careers/123"
+}
+&lt;/script&gt;</code></pre>
+
+        <h2>4. Optional: <code>/.well-known/jobs.json</code></h2>
+        <p>A machine-readable pointer to where your roles live, so crawlers need not guess:</p>
+        <pre><code>{
+  "version": "1.0",
+  "employer": "Acme",
+  "boards": [{"provider": "greenhouse", "token": "acme", "url": "https://boards.greenhouse.io/acme"}],
+  "contact": "https://acme.example/careers"
+}</code></pre>
+
+        <h2>What we publish about your roles</h2>
+        <p>Title, location, work model, stated compensation, stated visa sponsorship, technology tags, and two
+          observations: how many days a role has been visible and how often an equivalent role was reposted in the
+          last 90 days. These describe public ATS snapshots only, not your hiring intent; an evergreen role open for
+          months is common and is labelled neutrally. To be removed, open an issue on GitHub.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

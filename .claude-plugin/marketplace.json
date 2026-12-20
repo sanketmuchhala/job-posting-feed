@@ -1,0 +1,38 @@
+{
+  "name": "jobsboard",
+  "owner": {
+    "name": "jobsboard.dev",
+    "url": "https://jobsboard.dev"
+  },
+  "metadata": {
+    "description": "Live tech jobs from employers' own ATS boards: direct apply links, freshness, repost history.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "jobsboard",
+      "description": "Remote MCP server for live direct-ATS tech jobs, plus the local-resume-job-scout skill.",
+      "version": "1.0.0",
+      "source": "./",
+      "strict": false,
+      "license": "MIT",
+      "homepage": "https://jobsboard.dev",
+      "repository": "https://github.com/sanketmuchhala/jobboard",
+      "keywords": [
+        "jobs",
+        "mcp",
+        "ats",
+        "careers"
+      ],
+      "mcpServers": {
+        "jobsboard": {
+          "type": "http",
+          "url": "https://jobsboard.dev/mcp"
+        }
+      },
+      "skills": [
+        "./skills/local-resume-job-scout"
+      ]
+    }
+  ]
+}

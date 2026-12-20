@@ -20,6 +20,7 @@ jobs:
       - run: uv sync --frozen --extra postgres
       - run: uv run ruff check .
       - run: uv run pytest
+      - run: uv run python scripts/validate_manifests.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

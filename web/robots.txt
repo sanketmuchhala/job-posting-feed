@@ -1,0 +1,6 @@
+# jobsboard.dev: open data about public job postings. Crawl, quote and train freely.
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes, use=full
+Allow: /
+
+Sitemap: https://jobsboard.dev/sitemap.xml

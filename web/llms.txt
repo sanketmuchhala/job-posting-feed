@@ -1,0 +1,24 @@
+# jobsboard.dev
+
+> Live technology jobs read from employers' own public ATS boards (Greenhouse, Lever, Ashby, Workday and
+> more), refreshed hourly. Every apply link goes straight to the employer. No logins, no auto-apply.
+
+Days open and repost counts are observations of public ATS snapshots, not statements about employer intent.
+
+## Agents
+
+- [MCP server](https://jobsboard.dev/mcp): stateless Streamable HTTP, no auth, 6 read-only tools
+- [MCP server card](https://jobsboard.dev/mcp/server-card): name, protocol versions, tools
+- [AI catalog](https://jobsboard.dev/.well-known/ai-catalog.json): MCP server and the local-resume-job-scout skill
+
+## Data
+
+- [AI & ML roles](https://jobsboard.dev/v1/ai.md): Markdown table, fresh and active roles
+- [Fresh in 24 hours](https://jobsboard.dev/v1/fresh-24h.md): first seen today, not reposts
+- [All roles, JSON](https://jobsboard.dev/v1/jobs.json): full records with liveness; schema at /v1/schema.json
+- [Weekly stats](https://jobsboard.dev/stats): observational hiring receipts and charts
+
+## Optional
+
+- [Atom feeds](https://jobsboard.dev/feeds/all.xml): per category and per company
+- [Employer spec](https://jobsboard.dev/spec/): how employers get listed

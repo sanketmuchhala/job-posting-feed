@@ -412,6 +412,13 @@ def build(db, out: Path, now: datetime) -> dict:
         (feeds / "company" / f"{c['company_slug']}.xml").write_bytes(
             atom(items, f"company/{c['company_slug']}", f"{c['company']} roles", snapshot))
 
+    from ingest.manifests import sitemap
+    (out / "sitemap.xml").write_text(sitemap(snapshot[:10]))
+    skill = Path(__file__).resolve().parent.parent / "skills" / "local-resume-job-scout" / "SKILL.md"
+    if skill.is_file():  # served at the URL the AI catalog names
+        (out / "skills" / "local-resume-job-scout").mkdir(parents=True, exist_ok=True)
+        (out / "skills" / "local-resume-job-scout" / "SKILL.md").write_text(skill.read_text())
+
     badges = out / "badges"
     (badges / "company").mkdir(parents=True, exist_ok=True)
     (badges / "live-roles.svg").write_text(badge("jobsboard.dev", f"{len(recs):,} live ATS roles"))

@@ -42,7 +42,36 @@ curl -s https://jobsboard.dev/mcp -H 'content-type: application/json' -H 'accept
 curl jobsboard.dev/ai?limit=5
 ```
 
+## 4. Official MCP Registry (namespace `dev.jobsboard/*`)
+
+The registry proves you own jobsboard.dev with a DNS TXT record signed by an Ed25519 key. The private key
+stays on your machine: never commit it (`*.key` and `*.pem` are git-ignored).
+
+```sh
+brew install mcp-publisher                       # or the release binary from modelcontextprotocol/registry
+openssl genpkey -algorithm Ed25519 -out ~/jobsboard-registry.pem
+echo "v=MCPv1; k=ed25519; p=$(openssl pkey -in ~/jobsboard-registry.pem -pubout -outform DER | tail -c 32 | base64)"
+```
+
+Cloudflare → DNS → add a TXT record on `jobsboard.dev` with that printed value. Then, after the Worker is live
+(step 3), from the repository root:
+
+```sh
+mcp-publisher login dns --domain jobsboard.dev --private-key "$(openssl pkey -in ~/jobsboard-registry.pem -noout -text | grep -A3 priv: | tail -n +2 | tr -d ' :\n')"
+mcp-publisher publish                            # reads server.json
+```
+
+## 5. Glama, Gemini CLI gallery, Claude Code marketplace
+
+- Glama: sign in at glama.ai with GitHub, add the server `https://jobsboard.dev/mcp` and claim it with the
+  repository's `glama.json` (maintainer `sanketmuchhala`). The connector page should then be
+  `https://glama.ai/mcp/connectors/dev.jobsboard/jobs`, which the site footer links to (phase 5).
+- Gemini CLI: add the GitHub topic `gemini-cli-extension` to the repository (Settings → About → Topics). The
+  gallery indexes repositories with a root `gemini-extension.json`. Install check:
+  `gemini extensions install https://github.com/sanketmuchhala/jobboard`.
+- Claude Code: nothing to submit. Users run `/plugin marketplace add sanketmuchhala/jobboard`, then
+  `/plugin install jobsboard@jobsboard`.
+
 ## Further steps
 
-Phases 3, 5 and 8 add more steps here (registry DNS key, Origin Trial tokens, directory submissions,
-launch).
+Phases 5 and 8 add more steps here (Origin Trial tokens, directory submissions, launch).

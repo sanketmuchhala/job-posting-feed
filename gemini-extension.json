@@ -1,0 +1,12 @@
+{
+  "name": "jobsboard",
+  "version": "1.0.0",
+  "description": "Live tech jobs from employers' own ATS boards: direct apply links, freshness, repost history.",
+  "mcpServers": {
+    "jobsboard": {
+      "httpUrl": "https://jobsboard.dev/mcp",
+      "timeout": 30000
+    }
+  },
+  "contextFileName": "AGENTS.md"
+}
