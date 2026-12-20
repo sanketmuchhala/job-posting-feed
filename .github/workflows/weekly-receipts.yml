@@ -1,0 +1,78 @@
+name: Weekly receipts
+# Sunday 02:00 UTC: /stats charts + OG card from the newest stored databases, an open-data snapshot
+# (jobs.parquet, jobs.csv.gz, CC-BY-4.0), and a digest. Output goes to the orphan `snapshots` branch
+# (force-pushed; it holds only generated files) and jobboard.yml copies its site/ folder into Pages.
+# The branch is not called `data`: the release tag `data` exists and a branch of the same name would be
+# ambiguous in raw.githubusercontent.com URLs. Reads the stored data only; never contacts employers.
+on:
+  schedule:
+    - cron: '0 2 * * 0'
+  workflow_dispatch: {}
+permissions:
+  contents: write  # push the snapshots branch
+  actions: write   # dispatch jobboard.yml
+concurrency:
+  group: weekly-receipts
+  cancel-in-progress: false
+jobs:
+  receipts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Install rsvg-convert
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin
+      - name: Download the newest stored databases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p stored data
+          newest() { gh release view data --json assets --jq "[.assets[].name | select(startswith(\"$1-\"))] | sort | last // empty"; }
+          MAIN=$(newest main); ARC=$(newest archive)
+          if [ -z "$MAIN" ]; then echo "no stored main database"; exit 1; fi
+          gh release download data -p "$MAIN" -D stored
+          uv run python -m db.pack unpack "stored/$MAIN" data/main.db
+          uv run python -m db.migrate --database-url sqlite:///data/main.db
+          if [ -n "$ARC" ]; then
+            gh release download data -p "$ARC" -D stored
+            uv run python -m db.pack unpack "stored/$ARC" data/archive.db
+            uv run python -m db.migrate --database-url sqlite:///data/archive.db
+            echo "ARCHIVE=--archive sqlite:///data/archive.db" >> "$GITHUB_ENV"
+          fi
+      - name: Weekly stats, charts and OG card
+        run: uv run python scripts/weekly_stats.py --database-url sqlite:///data/main.db $ARCHIVE --out out/site
+      - name: Open-data snapshot (Parquet + CSV)
+        run: |
+          uv run --with 'pyarrow>=17' python scripts/export_snapshot.py --database-url sqlite:///data/main.db --out out/branch/latest
+          cp out/site/stats/stats.json out/branch/latest/stats.json
+      - name: Origin Trial token expiry
+        run: uv run python scripts/check_origin_trial.py
+      - name: Digest
+        run: |
+          WEEK=$(python3 -c "import json; print(json.load(open('out/site/stats/stats.json'))['week'])")
+          mkdir -p out/branch/digests
+          cp out/site/stats/digest.md "out/branch/digests/$WEEK.md"
+          cat out/site/stats/digest.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Push the snapshots branch
+        run: |
+          cp -R out/site out/branch/site
+          # keep earlier digests: they are small and make the weekly history readable
+          if git fetch --depth 1 origin refs/heads/snapshots:refs/remotes/origin/snapshots 2>/dev/null; then
+            git archive origin/snapshots digests 2>/dev/null | tar -x -C out/branch --skip-old-files || true
+          fi
+          cd out/branch
+          git init -q -b snapshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/snapshots
+      - name: Deploy the site with the new /stats
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run jobboard.yml --ref main

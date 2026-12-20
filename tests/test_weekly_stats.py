@@ -170,3 +170,9 @@ def test_reads_a_real_ledger(tmp_path):
     assert ws.main(["--database-url", f"sqlite:///{path}", "--out", str(tmp_path / "web"), "--now",
                     "2027-01-03T02:00:00Z", "--no-png"]) == 0
     assert (tmp_path / "web" / "stats" / "index.html").exists()
+
+
+def test_digest_is_written_with_the_week_and_the_link(built):
+    out, stats = built
+    text = (out / "stats" / "digest.md").read_text()
+    assert stats["week"] in text and "https://jobsboard.dev/stats/" in text and "public ATS snapshot" in text

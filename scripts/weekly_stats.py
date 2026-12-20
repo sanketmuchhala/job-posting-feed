@@ -37,7 +37,7 @@ from ingest.public import seniority as public_seniority  # noqa: E402
 
 SITE = "https://jobsboard.dev"
 REPO = "sanketmuchhala/jobboard"
-DATA_BRANCH_RAW = f"https://raw.githubusercontent.com/{REPO}/data/latest"
+DATA_BRANCH_RAW = f"https://raw.githubusercontent.com/{REPO}/snapshots/latest"
 BURN_IN_DAYS = 7
 MIN_N = 5
 WEEKS = 12
@@ -599,6 +599,26 @@ def page(week: str, generated: str, hl: dict, stats: dict, og_png: str) -> str:
 """
 
 
+def digest(stats: dict) -> str:
+    """Short Markdown digest for the workflow summary and the snapshots branch (ready to adapt for a post)."""
+    hl, race = stats["headline"], stats["agent_race"]["points"]
+    lines = [f"# jobsboard.dev weekly receipts · {stats['week']}", "",
+             f"- {hl['active_roles']:,} open tech roles across {hl['employers']:,} employers' own ATS boards",
+             f"- {hl['fresh_pct']:g}% first seen in the last 7 days; "
+             f"{hl['evergreen_pct']:g}% open 60+ days or reposted",
+             f"- {hl['pay_pct']:g}% state pay (all regions)"]
+    if race:
+        last = race[-1]
+        top = sorted(((last[k], n) for k, n in TOOLS), reverse=True)[:3]
+        lines.append("- Employers naming AI coding tools: " + ", ".join(f"{n} {v:.0f}%" for v, n in top))
+    for r in stats["transparency"]:
+        if r["n"]:
+            lines.append(f"- {r['ats'].title()} U.S. roles stating pay: {r['comp_ats'] + r['comp_description']:.0f}% "
+                         f"(n={r['n']})")
+    lines += ["", f"Charts and method: {SITE}/stats/", "", f"_{OBSERVATIONAL_NOTE}_", ""]
+    return "\n".join(lines)
+
+
 def build(jobs: list[Job], start: datetime | None, now: datetime, out: Path, png: bool = True) -> dict:
     week = now.strftime("%G-W%V")
     stats = {"week": week, "generated_at": stamp(now), "pipeline_start": stamp(start) if start else None,
@@ -619,6 +639,7 @@ def build(jobs: list[Job], start: datetime | None, now: datetime, out: Path, png
     og_svg.write_text(og_card(week, stats["headline"]))
     og_png = og_dir / f"stats-{week}.png"
     stats["og_png"] = rasterize(og_svg, og_png) if png else False
+    (out / "stats" / "digest.md").write_text(digest(stats))
     (out / "stats" / "stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n")
     (out / "stats" / "index.html").write_text(page(week, stamp(now), stats["headline"], stats, og_png.name))
     return stats

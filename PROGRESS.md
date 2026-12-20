@@ -17,8 +17,8 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
 | 4.2 | Stateless MCP server, 6 tools | done | vitest 32 passed (initialize both versions, rubric, all 6 tools, delta sync, cursor, output-schema conformance); bundle 801 KiB / 129.5 KiB gz | (4.2 commit) |
 | 4.3 | curl mode, Markdown negotiation, Worker tests, Cloudflare docs | done | vitest 46 passed; real-data render through the bundled Worker (/ai table, list_fresh_jobs); bundle 809.6 KiB / 132.4 KiB gz | (4.3 commit) |
 | 5 | Frontend: badges, Atom links, WebMCP | done | pytest 553 passed / 3 skipped (13 frontend/WebMCP); npm 47 passed; real-data export renders; visual check in a browser not done (no browser run in this session) | (phase 5 commit) |
-| 6.1 | Weekly stats, 5 SVG charts, OG card | pending | | |
-| 6.2 | Weekly receipts workflow, Parquet on `data` branch | pending | | |
+| 6.1 | Weekly stats, 5 SVG charts, OG card | done | tests/test_weekly_stats.py 14 passed; real-data run (14,252 open roles, 171 employers) rendered and checked visually (Quick Look); PNG needs rsvg-convert (CI installs it, not run locally) | 3bdb76c |
+| 6.2 | Weekly receipts workflow, Parquet on `snapshots` branch | done (workflow not yet run) | tests/test_export_snapshot.py 2 passed; real-data snapshot 14,252 rows: jobs.csv.gz 0.8 MB, jobs.parquet 0.9 MB (zstd, read back with pyarrow); workflow YAML parses | (6.2 commit) |
 | 7.1 | SKILL.md + symlinks | pending | | |
 | 7.2 | Token-cost benchmark | pending | | |
 | 8.1 | README + launch kit | pending | | |
@@ -41,6 +41,14 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
   ≥1 CS job, Greenhouse name match). Only "verified" boards were added. Tiers: the 160 boards with the most
   open CS jobs are tier A.
 - 1.2: conditional GET, Lever HTML guard, Recruitee / Pinpoint / HN workers, HN link liveness buckets.
+- 6.1: scripts/weekly_stats.py reads the SQLite ledger (main + optional archive), not a Parquet ledger (the
+  ledger stays SQLite, see Phase 1); output goes to web/stats and web/og layout (site root is web/, not site/).
+  Charts are hand-written SVG (no plotting dependency), palette validated with the dataviz validator; every chart
+  has a data table on the page. Lifespan and velocity show an explicit empty-state note until enough closures exist.
+- 6.2: the open-data branch is `snapshots`, not `data`: the release tag `data` already exists and git resolves
+  tags before branches, so raw.githubusercontent.com/.../data/latest/... would be ambiguous. pyarrow is not a
+  project dependency; the weekly workflow adds it with `uv run --with pyarrow`. /stats is generated weekly and
+  copied into Pages by jobboard.yml from the branch's site/ folder (not committed to main).
 - 5: the existing board (filters, slider pager, footer counts) is kept; additions: longevity badge per job
   (tier.js, same thresholds as ingest/lineage.py), "hide evergreen / recycled" toggle in URL state, static
   source and the API (`hide_stalled`), agent quick bar, Atom/JSON/llms.txt discovery links, footer links incl.

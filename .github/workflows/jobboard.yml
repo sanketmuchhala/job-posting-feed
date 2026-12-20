@@ -49,6 +49,15 @@ jobs:
           # change does not wait for the next collection run to store a migrated database.
           uv run python -m db.migrate --database-url sqlite:///data/main.db
           DATABASE_URL=sqlite:///data/main.db uv run python -m ingest.export --out public
+      - name: Add the weekly /stats pages (snapshots branch, written by weekly-receipts.yml)
+        run: |
+          if git fetch -q --depth 1 origin refs/heads/snapshots:refs/remotes/origin/snapshots 2>/dev/null; then
+            mkdir -p snap && git archive origin/snapshots site | tar -x -C snap
+            for d in stats og; do [ -d "snap/site/$d" ] && cp -R "snap/site/$d" "public/$d"; done
+            ls public/stats public/og
+          else
+            echo "no snapshots branch yet; /stats appears after the first weekly-receipts run"
+          fi
       - name: Point the board at the live API (optional)
         env:
           API_BASE: ${{ vars.JOBBOARD_API_BASE }}
