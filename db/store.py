@@ -64,17 +64,39 @@ def connect(url: str | None = None) -> DB:
     return db
 
 
+DIALECTS = ("sqlite", "postgres")
+
+
+def migration_files(dialect: str) -> list[tuple[str, Path]]:
+    """(version, path) in order. NNNN_name.sql runs everywhere; NNNN_name.<dialect>.sql only on that dialect.
+    A dialect-specific file shares its version with nothing else, e.g. 0003_fts for 0003_fts.sqlite.sql."""
+    out = []
+    for path in sorted(MIGRATIONS.glob("*.sql")):
+        parts = path.name.removesuffix(".sql").split(".")
+        if len(parts) == 2:
+            if parts[1] not in DIALECTS:
+                raise ValueError(f"unknown dialect in migration {path.name}")
+            if parts[1] != dialect:
+                continue
+        elif len(parts) != 1:
+            raise ValueError(f"bad migration name {path.name}")
+        out.append((parts[0], path))
+    return out
+
+
 def migrate(db: DB) -> list[str]:
+    """Apply pending migrations, each in order and recorded in schema_migrations. Migrations are additive."""
     db.execute("CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL)")
     done = {r[0] for r in db.query("SELECT version FROM schema_migrations")}
     applied = []
-    for path in sorted(MIGRATIONS.glob("*.sql")):
-        if path.stem in done:
+    for version, path in migration_files(db.dialect):
+        if version in done:
             continue
         for statement in _statements(path.read_text()):
             db.execute(statement)
-        db.execute("INSERT INTO schema_migrations (version, applied_at) VALUES (?, CURRENT_TIMESTAMP)", (path.stem,))
-        applied.append(path.stem)
+        db.execute("INSERT INTO schema_migrations (version, applied_at) VALUES (?, CURRENT_TIMESTAMP)", (version,))
+        db.commit()
+        applied.append(version)
     db.commit()
     return applied
 
@@ -140,7 +162,9 @@ def _values(job: Job) -> tuple:
 
 
 def upsert_groups(db: DB, groups: list[Group], now: str) -> dict[str, int]:
-    counts = {"new": 0, "updated": 0}
+    from db.classification import apply as classify_job  # local import: db.classification imports this module
+
+    counts = {"new": 0, "updated": 0, "classify_errors": 0}
     for group in groups:
         primary = group.primary
         jid = _find_existing(db, group)
@@ -163,6 +187,15 @@ def upsert_groups(db: DB, groups: list[Group], now: str) -> dict[str, int]:
                 "company_slug = excluded.company_slug, job_id = excluded.job_id, apply_url = excluded.apply_url, "
                 "fetched_at = excluded.fetched_at, last_seen_at = excluded.last_seen_at",
                 (m.ats, m.external_id, m.company_slug, jid, m.apply_url, m.fetched_at, now),
+            )
+        ((title,),) = db.query("SELECT title FROM jobs WHERE id = ?", (jid,))
+        try:
+            classify_job(db, jid, title, now)
+        except Exception as e:  # the job is kept either way; it stays 'pending' with the error recorded
+            counts["classify_errors"] += 1
+            db.execute(
+                "UPDATE jobs SET classification_status = 'pending', classification_evidence = ? WHERE id = ?",
+                (f'{{"error": {str(type(e).__name__)!r}}}'.replace("'", '"'), jid),
             )
     db.commit()
     return counts
