@@ -1,0 +1,427 @@
+# HELD-OUT check set: 60 titles drawn at random (seed 20261219) from the live pool, excluding the
+# proposed benchmark, de-duplicated by title. Labelled by the assistant BEFORE the classifier was run on
+# them, and committed before evaluation. Not tuned against: if the classifier is changed to fix a miss
+# here, this set stops being held out and a new one must be drawn. Pending owner review.
+status: holdout-assistant-labelled
+taxonomy_version: "1.0"
+titles:
+  - title: "Sr. Client Partner, Restaurant"
+    company: "Pinterest"
+    ats: greenhouse
+    external_id: "8438893"
+    fetched_at: 2026-12-20T01:32:34Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Software Engineer, Implicit Signals"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "c7bcdaec-9714-44b0-8ba8-adc824594b54"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: software-engineering
+    expected_subcategory: software-engineer
+  - title: "Product Designer, Payments"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "3813977e-5940-456d-bf5a-16efcdc3a6dc"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Strategic Account Executive -  San Francisco"
+    company: "GitLab"
+    ats: greenhouse
+    external_id: "8895531002"
+    fetched_at: 2026-12-20T01:32:34Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "ML Silicon Performance Lead"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "67c8b37d-f856-4edf-adb7-1a5b0d07f6b3"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: hardware
+    expected_subcategory: chip-design-engineer
+  - title: "Product Marketing Manager, Expressive Design"
+    company: "Figma"
+    ats: greenhouse
+    external_id: "6281209004"
+    fetched_at: 2026-12-20T01:32:32Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "GTM Motions & Skills Enablement Lead"
+    company: "Databricks"
+    ats: greenhouse
+    external_id: "8843892002"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Sr. Designated Support Engineer - Spark"
+    company: "Databricks"
+    ats: greenhouse
+    external_id: "8661520002"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: technical-product
+    expected_subcategory: technical-support-engineer
+  - title: "Measurement Science Manager"
+    company: "Instacart"
+    ats: greenhouse
+    external_id: "8368861"
+    fetched_at: 2026-12-20T01:32:36Z
+    expected_category: engineering-leadership
+    expected_subcategory: data-science-manager
+  - title: "Video Lead"
+    company: "Notion"
+    ats: ashby
+    external_id: "7fd77861-6fe7-45ba-958a-97ebe33f642d"
+    fetched_at: 2026-12-20T01:32:46Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Bank Controller"
+    company: "Ramp"
+    ats: ashby
+    external_id: "611472be-800f-4c85-907d-d864d515fbe2"
+    fetched_at: 2026-12-20T01:32:45Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Data Scientist, Safety"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "90c711dc-5f50-46e3-a5ab-82359a56d683"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: data
+    expected_subcategory: data-scientist
+  - title: "Product Manager, Agent Safety"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "c33c271c-bb15-4b26-b63c-180a23e1d0f1"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: technical-product
+    expected_subcategory: ai-product-manager
+  - title: "Payments Infrastructure Product Manager"
+    company: "Coinbase"
+    ats: greenhouse
+    external_id: "8356838"
+    fetched_at: 2026-12-20T01:32:31Z
+    expected_category: technical-product
+    expected_subcategory: technical-product-manager
+  - title: "Senior Client Partner, Large Customer Sales \u2013 DACH"
+    company: "Reddit"
+    ats: greenhouse
+    external_id: "8398820"
+    fetched_at: 2026-12-20T01:32:34Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Account Director, Startups - Nordics"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "9c5161d9-6b13-4a88-b8b9-f17857965897"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Product Finance Director, AI Products & GPU Investment Strategy"
+    company: "Databricks"
+    ats: greenhouse
+    external_id: "8823189002"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Meritocracy Fellowship"
+    company: "Palantir"
+    ats: lever
+    external_id: "7fa0ceca-c30e-48de-9b27-f98469c374f3"
+    fetched_at: 2026-12-20T01:32:41Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Senior Revenue Operations Support Manager (Singapore/Sydney)"
+    company: "Cloudflare"
+    ats: greenhouse
+    external_id: "8440324"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Strategy & Execution Manager - Deal Desk Transformation"
+    company: "Databricks"
+    ats: greenhouse
+    external_id: "8762400002"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Software Engineer, Developer Platform"
+    company: "Notion"
+    ats: ashby
+    external_id: "1fc309c8-da20-4ff2-84c7-8b863ece2b0a"
+    fetched_at: 2026-12-20T01:32:46Z
+    expected_category: software-engineering
+    expected_subcategory: developer-tools-engineer
+  - title: "Senior IT Product Manager, Salesforce CRM"
+    company: "GitLab"
+    ats: greenhouse
+    external_id: "8855883002"
+    fetched_at: 2026-12-20T01:32:34Z
+    expected_category: technical-product
+    expected_subcategory: technical-product-manager
+  - title: "Senior Analyst, Mergers and Acquisitions"
+    company: "Oscar Health"
+    ats: greenhouse
+    external_id: "8379636"
+    fetched_at: 2026-12-20T01:32:35Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Senior Software Engineer (EAA)"
+    company: "Coinbase"
+    ats: greenhouse
+    external_id: "7483221"
+    fetched_at: 2026-12-20T01:32:31Z
+    expected_category: software-engineering
+    expected_subcategory: software-engineer
+  - title: "Technical Business Development Manager, Startup & VC Ecosystem"
+    company: "Databricks"
+    ats: greenhouse
+    external_id: "8885667002"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Account Director, Healthcare"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "93d9be71-6502-4e48-94c2-1c17724e2bc7"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Staff Software Engineer, Lakeflow Pipelines DR"
+    company: "Databricks"
+    ats: greenhouse
+    external_id: "8798198002"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: software-engineering
+    expected_subcategory: software-engineer
+  - title: "Market Researcher"
+    company: "Notion"
+    ats: ashby
+    external_id: "b741addb-c38b-4b62-9786-ea86a30953d2"
+    fetched_at: 2026-12-20T01:32:46Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Senior Product Designer"
+    company: "Robinhood"
+    ats: greenhouse
+    external_id: "8469741"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Editorial Director, Brand & Creative Partnerships"
+    company: "Stripe"
+    ats: greenhouse
+    external_id: "8203216"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Account Executive, Platforms Large Users (Grower)"
+    company: "Stripe"
+    ats: greenhouse
+    external_id: "8330795"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Staff Software Engineer \u2013 Cloud & Embedded Systems Configuration"
+    company: "Zoox"
+    ats: lever
+    external_id: "4c616be1-4d0c-42fc-9413-cc78b2f8df20"
+    fetched_at: 2026-12-20T01:32:44Z
+    expected_category: software-engineering
+    expected_subcategory: embedded-software-engineer
+  - title: "Research Recruiter"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "dce5cb86-31f1-4faa-8ed5-96fc52b0a324"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Group Product Manager, Money Movement"
+    company: "Coinbase"
+    ats: greenhouse
+    external_id: "8234060"
+    fetched_at: 2026-12-20T01:32:31Z
+    expected_category: technical-product
+    expected_subcategory: technical-product-manager
+  - title: "Senior Staff Software Engineer - App and Partner Ecosystem"
+    company: "Databricks"
+    ats: greenhouse
+    external_id: "7807722002"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: software-engineering
+    expected_subcategory: software-engineer
+  - title: "Director, Go-To-Market Strategy"
+    company: "Zoox"
+    ats: lever
+    external_id: "fc12408e-d0e0-4838-adba-f9fccb67442d"
+    fetched_at: 2026-12-20T01:32:44Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Performance Marketing Manager"
+    company: "Ramp"
+    ats: ashby
+    external_id: "f4545aaa-c98b-4134-b250-f12dc46ad6a8"
+    fetched_at: 2026-12-20T01:32:45Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Associate General Counsel, Tech Transactions"
+    company: "Reddit"
+    ats: greenhouse
+    external_id: "8473292"
+    fetched_at: 2026-12-20T01:32:34Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Community Engagement Program Manager, Data Centers"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "a7c93962-2e9c-44ec-98b0-600a9ecff0da"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Treasury Specialist, Digital Assets"
+    company: "Stripe"
+    ats: greenhouse
+    external_id: "8467481"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Business Development Representative, Benelux"
+    company: "Notion"
+    ats: ashby
+    external_id: "c65b26b9-df54-481a-817b-c6551be2373b"
+    fetched_at: 2026-12-20T01:32:46Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Corporate Systems Intern (Summer 2027)"
+    company: "Robinhood"
+    ats: greenhouse
+    external_id: "8383411"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: technical-product
+    expected_subcategory: technology-consultant
+  - title: "Senior Named Account Executive, UAE (Public Sector)"
+    company: "Cloudflare"
+    ats: greenhouse
+    external_id: "8179405"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Research Engineer / Research Scientist, Health"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "6785d983-8831-46d0-9c81-443f83664948"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: ai
+    expected_subcategory: research-engineer
+  - title: "Strategic Account Executive, Financial Services - US Central"
+    company: "GitLab"
+    ats: greenhouse
+    external_id: "8897559002"
+    fetched_at: 2026-12-20T01:32:34Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Recruiting Coordinator Lead"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "1f68b933-1b7f-46dd-9c55-6fe09f47fab7"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Senior Counsel, Trademark"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "e74c8ec3-3317-4fea-bb66-703dc2d55a51"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Provider Data Operations Supervisor"
+    company: "Oscar Health"
+    ats: greenhouse
+    external_id: "8334720"
+    fetched_at: 2026-12-20T01:32:35Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Software Engineer, Early Career (AI)"
+    company: "Notion"
+    ats: ashby
+    external_id: "85947779-6b87-466a-98bc-30a640448c28"
+    fetched_at: 2026-12-20T01:32:46Z
+    expected_category: ai
+    expected_subcategory: ai-engineer
+  - title: "Account Executive, Product Sales - Open Issuance"
+    company: "Stripe"
+    ats: greenhouse
+    external_id: "8190057"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Sales Operations Manager (London, United Kingdom)"
+    company: "Figma"
+    ats: greenhouse
+    external_id: "6295398004"
+    fetched_at: 2026-12-20T01:32:32Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Frontend Software Engineer, Dots"
+    company: "OpenAI"
+    ats: ashby
+    external_id: "3b34eb10-25b0-4a97-bd6d-05fc90ad4981"
+    fetched_at: 2026-12-20T01:32:47Z
+    expected_category: software-engineering
+    expected_subcategory: frontend-engineer
+  - title: "Android Engineer II, Money Experience"
+    company: "Robinhood"
+    ats: greenhouse
+    external_id: "8477799"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: software-engineering
+    expected_subcategory: android-engineer
+  - title: "Staff Software Engineer, Risk Engineering"
+    company: "Stripe"
+    ats: greenhouse
+    external_id: "8120494"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: software-engineering
+    expected_subcategory: software-engineer
+  - title: "Japan Enterprise Account Manager"
+    company: "Stripe"
+    ats: greenhouse
+    external_id: "8351589"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Equity and Reporting Accounting"
+    company: "Stripe"
+    ats: greenhouse
+    external_id: "8240148"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Specialist Solutions Architect, Data"
+    company: "Stripe"
+    ats: greenhouse
+    external_id: "8144262"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: technical-product
+    expected_subcategory: solutions-architect
+  - title: "Program Manager, Card Network Office (Card Networks)"
+    company: "Stripe"
+    ats: greenhouse
+    external_id: "8081754"
+    fetched_at: 2026-12-20T01:32:30Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Senior Systems Engineer, Fail Operational Safety Strategy"
+    company: "Zoox"
+    ats: lever
+    external_id: "8e0180cd-9002-4b0a-a3e4-b5edcebe58a8"
+    fetched_at: 2026-12-20T01:32:44Z
+    expected_category: null
+    expected_subcategory: null
+  - title: "Solutions Architect - Consumer Packaged Goods (CPG)"
+    company: "Databricks"
+    ats: greenhouse
+    external_id: "8780675002"
+    fetched_at: 2026-12-20T01:32:33Z
+    expected_category: technical-product
+    expected_subcategory: solutions-architect
