@@ -218,3 +218,15 @@ def test_backfill_cli(tmp_path, capsys):
     assert "would process 0" in capsys.readouterr().out
     assert backfill.main(["--database-url", url, "--rebuild-fts"]) == 0
     assert "rebuilt jobs_fts" in capsys.readouterr().out
+
+
+def test_city_spellings_are_canonical_but_otherwise_kept():
+    from ingest.enrich.location import canonical_city
+
+    assert canonical_city("New York City") == "New York"
+    assert canonical_city("NYC") == "New York"
+    assert canonical_city("Bangalore") == "Bengaluru"
+    assert canonical_city("new  york") == "New York"
+    assert canonical_city("McLean") == "McLean"
+    assert canonical_city("New York Metropolitan Area") == "New York Metropolitan Area"
+    assert canonical_city(None) is None

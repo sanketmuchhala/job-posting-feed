@@ -2,7 +2,7 @@
 // and the same query string is sent unchanged to /api/jobs (see api/params.py for the server's rules).
 // Pure functions only (no DOM), so they run under node:test.
 
-export const MULTI = ["category", "subcategory", "seniority", "work_mode", "country", "company", "ats", "visa"];
+export const MULTI = ["category", "subcategory", "seniority", "work_mode", "country", "city", "company", "ats", "visa"];
 export const LEVELS = ["intern", "entry", "mid", "senior", "staff", "principal", "lead", "manager", "director",
   "executive", "unknown"];
 export const WORK_MODES = ["remote", "hybrid", "onsite", "unknown"];
@@ -21,17 +21,19 @@ const VALID = {
   seniority: (v) => LEVELS.includes(v),
   work_mode: (v) => WORK_MODES.includes(v),
   country: (v) => /^[A-Z]{2}$/.test(v),
+  city: (v) => /^[\p{L}][\p{L}\p{N} .'-]{0,59}$/u.test(v),
   company: (v) => /^[a-z0-9][a-z0-9_.-]{0,99}$/.test(v),
   ats: (v) => ATS.includes(v),
   visa: (v) => VISA.includes(v),
 };
-const NORMALIZE = { country: (v) => v.toUpperCase(), company: (v) => v.toLowerCase() };
+const NORMALIZE = { country: (v) => v.toUpperCase(), company: (v) => v.toLowerCase(),
+  city: (v) => v.split(/\s+/).filter(Boolean).join(" ") };
 
 export function emptyState() {
   const filters = {};
   MULTI.forEach((g) => { filters[g] = []; });
   return { q: "", filters, status: "classified", posted_within: null, has_salary: null, salary_currency: null,
-    salary_period: null, salary_min: null, sort: null, page: 1 };
+    salary_period: null, salary_min: null, salary_max: null, sort: null, page: 1 };
 }
 
 // Links shared before the CS rewrite used type/work/posted/state; translate them so old links keep working.
@@ -99,8 +101,10 @@ export function parseState(search) {
   const cur = (p.get("salary_currency") || "").toUpperCase();
   if (/^[A-Z]{3}$/.test(cur)) s.salary_currency = cur;
   if (PERIODS.includes(p.get("salary_period"))) s.salary_period = p.get("salary_period");
-  const min = Number(p.get("salary_min"));
-  if (p.get("salary_min") && Number.isFinite(min) && min >= 0 && s.salary_currency && s.salary_period) s.salary_min = min;
+  for (const name of ["salary_min", "salary_max"]) {
+    const v = Number(p.get(name));
+    if (p.get(name) && Number.isFinite(v) && v >= 0 && s.salary_currency && s.salary_period) s[name] = v;
+  }
   if (SORTS.includes(p.get("sort"))) s.sort = p.get("sort");
   const page = Number(p.get("page"));
   if (Number.isInteger(page) && page >= 1 && page <= 100000) s.page = page;
@@ -111,7 +115,8 @@ export function parseState(search) {
 export function clean(s) {
   if (s.sort === "relevance" && !s.q.trim()) s.sort = null;
   if (s.sort && s.sort.startsWith("salary_") && !(s.salary_currency && s.salary_period)) s.sort = null;
-  if (s.salary_min != null && !(s.salary_currency && s.salary_period)) s.salary_min = null;
+  if (!(s.salary_currency && s.salary_period)) { s.salary_min = null; s.salary_max = null; }
+  if (s.salary_min != null && s.salary_max != null && s.salary_min > s.salary_max) s.salary_max = null;
   return s;
 }
 
@@ -129,6 +134,7 @@ export function toQuery(s) {
   if (s.salary_currency) p.set("salary_currency", s.salary_currency);
   if (s.salary_period) p.set("salary_period", s.salary_period);
   if (s.salary_min != null) p.set("salary_min", String(s.salary_min));
+  if (s.salary_max != null) p.set("salary_max", String(s.salary_max));
   if (s.sort && s.sort !== (s.q.trim() ? "relevance" : "newest")) p.set("sort", s.sort);
   if (s.page > 1) p.set("page", String(s.page));
   return p.toString();
@@ -165,7 +171,7 @@ export function activeCount(s) {
   let n = MULTI.reduce((a, g) => a + s.filters[g].length, 0);
   if (s.posted_within) n++;
   if (s.has_salary != null) n++;
-  if (s.salary_currency || s.salary_period || s.salary_min != null) n++;
+  if (s.salary_currency || s.salary_period || s.salary_min != null || s.salary_max != null) n++;
   if (s.status !== "classified") n++;
   return n;
 }

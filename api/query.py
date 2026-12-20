@@ -22,14 +22,17 @@ from db.store import DB
 from ingest.taxonomy import Taxonomy, load
 from ingest.url_validator import is_direct
 
-FACETS = ("category", "subcategory", "seniority", "work_mode", "country", "company", "ats", "visa")
-FACET_LIMIT = {"company": 100, "country": 60}
+FACETS = ("category", "subcategory", "seniority", "work_mode", "country", "city", "company", "ats", "visa")
+FACET_LIMIT = {"company": 100, "country": 60, "city": 100}
 COLUMN = {
     "category": "j.category", "subcategory": "j.subcategory", "seniority": "j.seniority",
     "work_mode": "j.work_mode", "remote_scope": "j.remote_scope", "company": "j.company_slug", "ats": "j.ats",
     "visa": "j.visa_sponsorship",
 }
-POSTED = "COALESCE(j.posted_at, j.first_seen_at)"
+# The employer's original posting time only; first_seen_at is our ingestion time and is never used as a
+# posting date. Jobs without one never match posted_within and sort after dated jobs.
+POSTED = "j.posted_at"
+UNDATED_LAST = "CASE WHEN j.posted_at IS NULL THEN 1 ELSE 0 END"
 SALARY_KEY = "COALESCE(j.salary_max, j.salary_min)"
 SELECT = (
     "j.id, j.title, j.company, j.company_slug, j.location, j.city, j.region, j.country, j.remote_scope, "
@@ -81,9 +84,12 @@ def build_where(db: DB, p: Params, now: datetime, exclude: str | None = None) ->
     if p.salary_period:
         w.sql.append("j.salary_period = ?")
         w.args.append(p.salary_period)
-    if p.salary_min is not None:
+    if p.salary_min is not None:  # range overlap: the job's top of range reaches the requested minimum
         w.sql.append(f"{SALARY_KEY} >= ?")
         w.args.append(p.salary_min)
+    if p.salary_max is not None:  # ... and its bottom of range is within the requested maximum
+        w.sql.append("COALESCE(j.salary_min, j.salary_max) <= ?")
+        w.args.append(p.salary_max)
     if p.has_salary is True:
         w.sql.append("(j.salary_min IS NOT NULL OR j.salary_max IS NOT NULL)")
     elif p.has_salary is False:
@@ -107,23 +113,23 @@ def _order(db: DB, p: Params) -> tuple[str, list]:
             return (
                 "CASE WHEN j.rowid IN (SELECT rowid FROM jobs_fts WHERE jobs_fts MATCH ?) THEN 0 ELSE 1 END, "
                 "(SELECT bm25(jobs_fts, 10.0, 3.0, 1.0) FROM jobs_fts WHERE jobs_fts MATCH ? AND rowid = j.rowid), "
-                f"{POSTED} DESC, j.id",
+                f"{UNDATED_LAST}, {POSTED} DESC, j.id",
                 [fts5_match(tokens, "title"), fts5_match(tokens)],
             )
         q = " ".join(tokens)
         return (
             "CASE WHEN to_tsvector('english', j.title) @@ plainto_tsquery('english', ?) THEN 0 ELSE 1 END, "
-            f"ts_rank(j.search_tsv, plainto_tsquery('english', ?)) DESC, {POSTED} DESC, j.id",
+            f"ts_rank(j.search_tsv, plainto_tsquery('english', ?)) DESC, {UNDATED_LAST}, {POSTED} DESC, j.id",
             [q, q],
         )
     return {
-        "newest": (f"{POSTED} DESC, j.id", []),
-        "oldest": (f"{POSTED} ASC, j.id", []),
+        "newest": (f"{UNDATED_LAST}, {POSTED} DESC, j.id", []),
+        "oldest": (f"{UNDATED_LAST}, {POSTED} ASC, j.id", []),
         "company": ("j.company, j.title, j.id", []),
         "salary_desc": (f"CASE WHEN {SALARY_KEY} IS NULL THEN 1 ELSE 0 END, {SALARY_KEY} DESC, j.id", []),
         "salary_asc": (f"CASE WHEN {SALARY_KEY} IS NULL THEN 1 ELSE 0 END, "
                        f"COALESCE(j.salary_min, j.salary_max) ASC, j.id", []),
-    }.get(p.sort, (f"{POSTED} DESC, j.id", []))
+    }.get(p.sort, (f"{UNDATED_LAST}, {POSTED} DESC, j.id", []))
 
 
 def _row(r: tuple, tax: Taxonomy) -> dict:
@@ -152,6 +158,9 @@ def facets(db: DB, p: Params, now: datetime, tax: Taxonomy) -> dict:
         if group == "country":
             sql = (f"SELECT l.country, COUNT(DISTINCT j.id) FROM jobs j JOIN job_locations l ON l.job_id = j.id "
                    f"WHERE {where} AND l.country IS NOT NULL GROUP BY l.country ORDER BY 2 DESC, 1 LIMIT {limit}")
+        elif group == "city":
+            sql = (f"SELECT MIN(l.city), COUNT(DISTINCT j.id) FROM jobs j JOIN job_locations l ON l.job_id = j.id "
+                   f"WHERE {where} AND l.city IS NOT NULL GROUP BY lower(l.city) ORDER BY 2 DESC, 1 LIMIT {limit}")
         elif group == "company":
             sql = (f"SELECT j.company_slug, COUNT(*) FROM jobs j WHERE {where} "
                    f"GROUP BY j.company_slug ORDER BY 2 DESC, 1 LIMIT {limit}")
@@ -177,12 +186,15 @@ def facets(db: DB, p: Params, now: datetime, tax: Taxonomy) -> dict:
                 item["label"] = tax.subcategories[value].label
                 item["category"] = tax.subcategories[value].category
             items.append(item)
-        have = {i["value"] for i in items}
+        fold = (lambda v: str(v).lower()) if group == "city" else (lambda v: v)
+        chosen = {fold(v) for v in p.filters.get(group, [])}
+        have = {fold(i["value"]) for i in items}
         for v in p.filters.get(group, []):
-            if v not in have:
+            if fold(v) not in have:
                 items.append({"value": v, "count": 0, "selected": True})
+                have.add(fold(v))
         for i in items:
-            if i["value"] in p.filters.get(group, []):
+            if fold(i["value"]) in chosen:
                 i["selected"] = True
         out[group] = items
     return out

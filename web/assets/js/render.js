@@ -5,7 +5,7 @@ import { PERIODS, POSTED } from "./state.js";
 
 export const GROUP_LABELS = {
   category: "Category", subcategory: "Specialty", seniority: "Seniority", work_mode: "Work mode",
-  country: "Country", company: "Company", ats: "Job board", visa: "Visa sponsorship",
+  country: "Country", city: "City", company: "Company", ats: "Job board", visa: "Visa sponsorship",
 };
 export const VALUE_LABELS = {
   seniority: { intern: "Intern", entry: "Entry level", mid: "Mid level", senior: "Senior", staff: "Staff",
@@ -82,8 +82,9 @@ export function salaryText(s) {
   return range + code + per;
 }
 
+// The employer's posting date only; when a board gives none, no date is shown (never our ingestion time).
 export function postedLabel(job, now = new Date()) {
-  const d = job.posted_at || (job.first_seen_at || "").slice(0, 10);
+  const d = job.posted_at;
   if (!d) return "";
   const day = new Date(d.slice(0, 10) + "T00:00:00Z");
   const today = new Date(now.toISOString().slice(0, 10) + "T00:00:00Z");
@@ -133,8 +134,14 @@ export function renderResults(doc, list, results, now) {
   list.replaceChildren(...results.map((j) => jobRow(doc, j, now)));
 }
 
-export function renderMessage(doc, list, text) {
-  list.replaceChildren(el(doc, "li", { class: "empty", text }));
+export function renderMessage(doc, list, text, onRetry) {
+  const li = el(doc, "li", { class: "empty" }, el(doc, "span", { text }));
+  if (onRetry) {
+    const b = el(doc, "button", { class: "btn retry", type: "button", text: "Retry" });
+    b.addEventListener("click", onRetry);
+    li.append(" ", b);
+  }
+  list.replaceChildren(li);
 }
 
 // ----- sidebar -----
@@ -166,9 +173,13 @@ export function buildSidebar(doc, root) {
         el(doc, "option", { value: "", text: "Currency" }), CURRENCIES.map((c) => el(doc, "option", { value: c, text: c }))),
       el(doc, "select", { id: "salary_period", class: "select", "aria-label": "Pay period" },
         el(doc, "option", { value: "", text: "Period" }), PERIODS.map((p) => el(doc, "option", { value: p, text: `per ${p}` })))),
-    el(doc, "input", { id: "salary_min", class: "search", type: "number", min: "0", step: "1000", inputmode: "numeric",
-      placeholder: "Minimum (needs currency + period)", "aria-label": "Minimum salary" }),
-    el(doc, "p", { class: "facet-hint", text: "Amounts are never converted between currencies." }));
+    el(doc, "div", { class: "salary-row" },
+      el(doc, "input", { id: "salary_min", class: "search", type: "number", min: "0", step: "1000", inputmode: "numeric",
+        placeholder: "Min", "aria-label": "Minimum salary" }),
+      el(doc, "input", { id: "salary_max", class: "search", type: "number", min: "0", step: "1000", inputmode: "numeric",
+        placeholder: "Max", "aria-label": "Maximum salary" })),
+    el(doc, "p", { class: "facet-hint", text: "Pick a currency and period to set a range. A job matches when its "
+      + "pay range overlaps yours. Amounts are never converted between currencies." }));
   root.replaceChildren(
     facetGroup(doc, "category"),
     facetGroup(doc, "subcategory", { search: "Filter specialties" }),
@@ -176,6 +187,7 @@ export function buildSidebar(doc, root) {
     facetGroup(doc, "work_mode"),
     posted,
     facetGroup(doc, "country", { search: "Filter countries" }),
+    facetGroup(doc, "city", { search: "Filter cities" }),
     salary,
     facetGroup(doc, "visa"),
     facetGroup(doc, "company", { search: "Filter companies" }),
@@ -228,9 +240,10 @@ export function chipsFor(state, facets) {
   if (state.posted_within) chips.push({ kind: "posted_within", text: state.posted_within === 1 ? "Past 24 hours" : `Past ${state.posted_within} days` });
   if (state.has_salary === true) chips.push({ kind: "has_salary", text: "Lists pay" });
   if (state.has_salary === false) chips.push({ kind: "has_salary", text: "No pay listed" });
-  if (state.salary_currency || state.salary_period || state.salary_min != null) {
-    const parts = [state.salary_min != null ? `≥ ${fmt(state.salary_min)}` : "", state.salary_currency || "",
-      state.salary_period ? `/ ${state.salary_period}` : ""].filter(Boolean);
+  if (state.salary_currency || state.salary_period || state.salary_min != null || state.salary_max != null) {
+    const range = state.salary_min != null && state.salary_max != null ? `${fmt(state.salary_min)}–${fmt(state.salary_max)}`
+      : state.salary_min != null ? `≥ ${fmt(state.salary_min)}` : state.salary_max != null ? `≤ ${fmt(state.salary_max)}` : "";
+    const parts = [range, state.salary_currency || "", state.salary_period ? `/ ${state.salary_period}` : ""].filter(Boolean);
     chips.push({ kind: "salary", text: `Pay ${parts.join(" ")}` });
   }
   if (state.status !== "classified") chips.push({ kind: "status", text: STATUS_LABELS[state.status] });

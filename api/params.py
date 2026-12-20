@@ -17,6 +17,8 @@ Multi-select groups accept repeated keys and/or commas (?work_mode=remote&work_m
   status          classified uncategorized non_cs pending all (default classified: CS roles only)
   posted_within   7, 7d (days) or 24h (hours); 1 hour .. 365 days
   salary_min      number; needs salary_currency and salary_period (currencies are never converted)
+  salary_max      number; same rule. Range-overlap semantics: a job with pay range [lo, hi] matches
+                  [salary_min, salary_max] when hi >= salary_min and lo <= salary_max (a single figure is lo = hi)
   salary_currency ISO 4217 code, e.g. USD
   salary_period   year month week day hour
   has_salary      true / false
@@ -45,8 +47,8 @@ from ingest.taxonomy import Taxonomy, load
 
 MULTI = ("category", "subcategory", "seniority", "work_mode", "country", "remote_scope", "company", "ats", "visa",
          "city")
-SINGLE = ("q", "status", "posted_within", "salary_min", "salary_currency", "salary_period", "has_salary", "sort",
-          "page", "page_size", "remote")
+SINGLE = ("q", "status", "posted_within", "salary_min", "salary_max", "salary_currency", "salary_period",
+          "has_salary", "sort", "page", "page_size", "remote")
 KEY_ALIASES = {"visa_sponsorship": "visa", "currency": "salary_currency"}
 VALUE_ALIASES = {
     "seniority": {"new-grad": "entry", "new_grad": "entry", "newgrad": "entry", "entry-level": "entry",
@@ -78,6 +80,7 @@ class Params:
     status: str = "classified"
     posted_within_hours: int | None = None
     salary_min: float | None = None
+    salary_max: float | None = None
     salary_currency: str | None = None
     salary_period: str | None = None
     has_salary: bool | None = None
@@ -200,15 +203,20 @@ def parse(query_string: str, tax: Taxonomy | None = None) -> Params:
         if single["salary_period"] not in PERIODS or single["salary_period"] == "unknown":
             errors.append("salary_period must be one of year, month, week, day, hour")
         p.salary_period = single["salary_period"]
-    if "salary_min" in single:
+    for name in ("salary_min", "salary_max"):
+        if name not in single:
+            continue
         try:
-            p.salary_min = float(single["salary_min"])
-            if not 0 <= p.salary_min <= 100_000_000:
+            value = float(single[name])
+            if not 0 <= value <= 100_000_000:
                 raise ValueError
+            setattr(p, name, value)
         except ValueError:
-            errors.append("salary_min must be a non-negative number")
+            errors.append(f"{name} must be a non-negative number")
         if not (p.salary_currency and p.salary_period):
-            errors.append("salary_min needs salary_currency and salary_period (amounts are never converted)")
+            errors.append(f"{name} needs salary_currency and salary_period (amounts are never converted)")
+    if p.salary_min is not None and p.salary_max is not None and p.salary_min > p.salary_max:
+        errors.append("salary_min must not exceed salary_max")
     if "has_salary" in single:
         v = single["has_salary"].lower()
         if v not in ("true", "false", "1", "0"):

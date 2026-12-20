@@ -66,6 +66,21 @@ _SPLIT_MULTI = re.compile(r"\s*(?:•|·|;|\||/(?=\s)|\bor\b|\n)\s*")
 _SPLIT_PARTS = re.compile(r"\s*(?:,|\s-\s|–|—|\(|\))\s*")
 
 
+
+# Only unambiguous spellings of the same city; anything else is kept exactly as posted.
+CITY_ALIASES = {"new york city": "New York", "nyc": "New York", "bangalore": "Bengaluru",
+                "san francisco bay area": "San Francisco Bay Area"}
+
+
+def canonical_city(city: str | None) -> str | None:
+    if not city:
+        return city
+    city = " ".join(city.split())
+    if city.lower() in CITY_ALIASES:
+        return CITY_ALIASES[city.lower()]
+    return city.title() if city.islower() else city  # "new york" -> "New York"; mixed case is kept as posted
+
+
 @dataclass(frozen=True)
 class Place:
     raw: str
@@ -162,6 +177,7 @@ def parse_one(raw: str) -> Place:
         region = None
     if city and REMOTE.search(city):
         city = None
+    city = canonical_city(city)
     if remote:
         scope = scope or country or "unspecified"
     return Place(raw=text, city=city, region=region, country=country, remote=remote,
@@ -176,7 +192,7 @@ def parse_locations(location: str, structured: dict | None = None) -> list[Place
     s = structured or {}
     addr = s.get("address") or {}
     first = places[0]
-    city = first.city or (str(addr.get("addressLocality") or "").strip() or None)
+    city = first.city or canonical_city(str(addr.get("addressLocality") or "").strip() or None)
     country = first.country or (country_code(str(addr.get("addressCountry") or "")) if addr.get("addressCountry")
                                 else None) or (str(s.get("country")).upper() if s.get("country") in COUNTRIES
                                                else None)

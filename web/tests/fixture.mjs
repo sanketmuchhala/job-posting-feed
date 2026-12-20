@@ -4,7 +4,7 @@ const day = (n) => new Date(NOW.getTime() - n * 86400000).toISOString().slice(0,
 
 const COLUMNS = ["id", "title", "company", "location", "work_model", "posted", "url", "tracks", "first_seen", "role",
   "ats", "category", "subcategory", "seniority", "work_mode", "countries", "remote_scope", "salary_min", "salary_max",
-  "salary_currency", "salary_period", "visa", "classification", "company_slug"];
+  "salary_currency", "salary_period", "visa", "classification", "company_slug", "cities"];
 
 // id, title, company, slug, days ago, category, subcategory, seniority, work mode, countries, salary, visa, status, url
 const ROWS = [
@@ -19,6 +19,8 @@ const ROWS = [
   ["j9", "Chief of Staff", "Initech", "initech", 2, null, null, "unknown", "remote", ["US"], null, "unknown", "uncategorized"],
   ["j10", "Frontend Engineer <img src=x onerror=alert(1)>", "Evil & Co", "evilco", 1, "software-engineering", "frontend-engineer", "entry", "onsite", ["DE"], null, "unknown", "classified"],
 ];
+
+const CITIES = { j3: ["San Francisco"], j5: ["New York"], j6: ["New York"], j8: ["London", "New York"] };
 
 export function makeData({ url } = {}) {
   return {
@@ -40,7 +42,8 @@ export function makeData({ url } = {}) {
       id, title, company, countries.join("; "), mode, day(d),
       url && url[id] !== undefined ? url[id] : `https://jobs.lever.co/${slug}/${id}`, 4,
       `${day(d)}T00:00:00Z`, 0, "lever", cat, sub, level, mode, countries, null,
-      sal ? sal[0] : null, sal ? sal[1] : null, sal ? sal[2] : null, sal ? sal[3] : null, visa, status, slug]),
+      sal ? sal[0] : null, sal ? sal[1] : null, sal ? sal[2] : null, sal ? sal[3] : null, visa, status, slug,
+      CITIES[id] || []]),
     counts: { open: ROWS.length, companies: 4 },
   };
 }

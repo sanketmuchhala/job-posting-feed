@@ -179,3 +179,35 @@ test("mobile drawer opens, closes on Escape and reports aria-expanded", async ()
   assert.ok(!doc.body.classList.contains("drawer-open"));
   assert.equal(btn.getAttribute("aria-expanded"), "false");
 });
+
+test("errors show a Retry control that reloads", async () => {
+  const data = createStaticSource(makeData(), { now: () => NOW });
+  let fail = true;
+  const source = { kind: "server", async search(state) { if (fail) throw new Error("down"); return data.search(state); } };
+  const { doc, app } = page("", source);
+  await app.whenIdle();
+  const retry = doc.querySelector("#jobs .retry");
+  assert.ok(retry, "retry button rendered");
+  assert.match(doc.getElementById("result-count").textContent, /Could not load/);
+  fail = false;
+  retry.click();
+  await app.whenIdle();
+  assert.ok(doc.querySelectorAll("#jobs .job").length > 0);
+});
+
+test("city group and salary range controls are wired to the URL", async () => {
+  const { doc, win, app } = page("?status=all&salary_currency=USD&salary_period=year");
+  await app.whenIdle();
+  const ny = doc.querySelector('input[data-group="city"][value="New York"]');
+  ny.checked = true;
+  ny.dispatchEvent(new win.Event("change", { bubbles: true }));
+  await app.whenIdle();
+  const max = doc.getElementById("salary_max");
+  assert.equal(max.disabled, false);
+  max.value = "160000";
+  max.dispatchEvent(new win.Event("change", { bubbles: true }));
+  await app.whenIdle();
+  assert.equal(win.location.search,
+    "?city=New+York&status=all&salary_currency=USD&salary_period=year&salary_max=160000");
+  assert.deepEqual(titles(doc), ["Backend Engineer"]);
+});

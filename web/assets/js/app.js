@@ -46,8 +46,10 @@ export function start({ doc = document, win = window, source, now = () => new Da
     $("has_salary").checked = state.has_salary === true;
     $("salary_currency").value = state.salary_currency || "";
     $("salary_period").value = state.salary_period || "";
-    if (doc.activeElement !== $("salary_min")) $("salary_min").value = state.salary_min != null ? state.salary_min : "";
-    $("salary_min").disabled = !salaryOk;
+    for (const id of ["salary_min", "salary_max"]) {
+      if (doc.activeElement !== $(id)) $(id).value = state[id] != null ? state[id] : "";
+      $(id).disabled = !salaryOk;
+    }
     const n = activeCount(state);
     $("filter-count").textContent = n ? String(n) : "";
     $("clear-all").hidden = !(n || state.q.trim());
@@ -61,7 +63,8 @@ export function start({ doc = document, win = window, source, now = () => new Da
       renderFacet(doc, g, group, lastBody.facets[group] || [], { filterText: filterText[group] || "",
         expanded: expanded.has(group), state });
     });
-    const sal = [state.has_salary === true ? "pay" : "", state.salary_currency || ""].filter(Boolean).length;
+    const sal = [state.has_salary === true ? "pay" : "", state.salary_currency || "",
+      state.salary_min != null || state.salary_max != null ? "range" : ""].filter(Boolean).length;
     doc.querySelector('details[data-group="salary"] .facet-selected').textContent = sal ? String(sal) : "";
     doc.querySelector('details[data-group="posted_within"] .facet-selected').textContent = state.posted_within ? "1" : "";
   }
@@ -100,8 +103,8 @@ export function start({ doc = document, win = window, source, now = () => new Da
     }, (err) => {
       if (my !== seq || (err && err.name === "AbortError")) return;
       const detail = err && err.details && err.details.length ? ` (${err.details.join("; ")})` : "";
-      renderMessage(doc, $("jobs"), `Jobs could not be loaded${detail}. Try again in a minute.`);
-      $("result-count").textContent = "";
+      renderMessage(doc, $("jobs"), `Jobs could not be loaded${detail}.`, () => run());
+      $("result-count").textContent = "Could not load jobs";
     }).finally(() => {
       if (my === seq) $("jobs").removeAttribute("aria-busy");
     });
@@ -127,9 +130,9 @@ export function start({ doc = document, win = window, source, now = () => new Da
     else if (t.name === "posted_within") commit(update(state, { posted_within: t.value ? Number(t.value) : null }));
     else if (t.id === "has_salary") commit(update(state, { has_salary: t.checked ? true : null }));
     else if (t.id === "salary_currency" || t.id === "salary_period") commit(update(state, { [t.id]: t.value || null }));
-    else if (t.id === "salary_min") {
+    else if (t.id === "salary_min" || t.id === "salary_max") {
       const v = t.value === "" ? null : Number(t.value);
-      commit(update(state, { salary_min: Number.isFinite(v) && v >= 0 ? v : null }));
+      commit(update(state, { [t.id]: Number.isFinite(v) && v >= 0 ? v : null }));
     }
   });
   $("facets").addEventListener("input", (e) => {
@@ -149,7 +152,9 @@ export function start({ doc = document, win = window, source, now = () => new Da
     const k = c.dataset.kind;
     if (k === "filter") commit(toggle(state, c.dataset.group, c.dataset.value));
     else if (k === "q") { $("q").value = ""; commit(update(state, { q: "", sort: null })); }
-    else if (k === "salary") commit(update(state, { salary_currency: null, salary_period: null, salary_min: null }));
+    else if (k === "salary") {
+      commit(update(state, { salary_currency: null, salary_period: null, salary_min: null, salary_max: null }));
+    }
     else if (k === "status") commit(update(state, { status: "classified" }));
     else commit(update(state, { [k]: null }));
   });

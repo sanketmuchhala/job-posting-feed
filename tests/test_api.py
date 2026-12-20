@@ -296,3 +296,33 @@ def test_brief_example_requests_return_only_matching_jobs(seeded, qs):
 def test_city_filter(seeded):
     assert titles(run(seeded, "city=new%20york")) == ["Data Scientist"]
     assert titles(run(seeded, "city=London")) == ["Inference Engineer"]
+
+
+def test_salary_range_overlap_semantics(seeded):
+    # seeded USD/year ranges: ML Engineer 180k-220k, Backend 150k-170k
+    base = "status=all&salary_currency=USD&salary_period=year"
+    assert titles(run(seeded, base + "&salary_max=160000")) == ["Backend Engineer"]
+    assert titles(run(seeded, base + "&salary_min=165000&salary_max=185000")) == [
+        "Backend Engineer", "Machine Learning Engineer"]  # both ranges overlap [165k, 185k]
+    assert titles(run(seeded, base + "&salary_min=171000&salary_max=179000")) == []
+    with pytest.raises(P.ParamError, match="must not exceed"):
+        P.parse(base + "&salary_min=2&salary_max=1")
+    with pytest.raises(P.ParamError, match="salary_max needs"):
+        P.parse("salary_max=1")
+
+
+def test_ingestion_time_is_never_used_as_posting_date(seeded):
+    seeded.execute("UPDATE jobs SET posted_at = NULL WHERE title = 'Backend Engineer'")  # first_seen is today
+    seeded.commit()
+    assert "Backend Engineer" not in titles(run(seeded, "posted_within=7d"))
+    newest = run(seeded, "category=software-engineering&category=ai")["results"]
+    assert newest[-1]["title"] == "Backend Engineer"  # undated jobs sort after dated ones
+    assert run(seeded, "category=software-engineering&category=ai&sort=oldest")["results"][-1]["title"] == \
+        "Backend Engineer"
+
+
+def test_city_facet_is_case_insensitive_and_disjunctive(seeded):
+    body = run(seeded, "status=all&city=new%20york")
+    city = {f["value"]: f for f in body["facets"]["city"]}
+    assert city["New York"]["selected"] is True and city["New York"]["count"] == 1
+    assert "San Francisco" in city  # other cities still counted (own filter ignored)

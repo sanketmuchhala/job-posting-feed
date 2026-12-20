@@ -32,7 +32,7 @@ WEB = Path(__file__).resolve().parent.parent / "web"
 LEGACY_COLUMNS = ["id", "title", "company", "location", "work_model", "posted", "url", "tracks", "first_seen", "role",
                   "ats"]
 CS_COLUMNS = ["category", "subcategory", "seniority", "work_mode", "countries", "remote_scope", "salary_min",
-              "salary_max", "salary_currency", "salary_period", "visa", "classification", "company_slug"]
+              "salary_max", "salary_currency", "salary_period", "visa", "classification", "company_slug", "cities"]
 COLUMNS = LEGACY_COLUMNS + CS_COLUMNS
 ROLE_INDEX = {rid: i for i, (rid, _) in enumerate(ROLES)}
 CSV_COLUMNS = [
@@ -82,12 +82,15 @@ def board_data(db: store.DB, now: datetime) -> dict:
         "FROM jobs WHERE status = 'active' ORDER BY COALESCE(posted_at, first_seen_at) DESC, id"
     )
     countries: dict[str, list[str]] = {}
-    for jid, country in db.query(
-        "SELECT l.job_id, l.country FROM job_locations l JOIN jobs j ON j.id = l.job_id "
-        "WHERE j.status = 'active' AND l.country IS NOT NULL ORDER BY l.job_id, l.position"
+    cities: dict[str, list[str]] = {}
+    for jid, country, city in db.query(
+        "SELECT l.job_id, l.country, l.city FROM job_locations l JOIN jobs j ON j.id = l.job_id "
+        "WHERE j.status = 'active' ORDER BY l.job_id, l.position"
     ):
-        if country not in countries.setdefault(jid, []):
+        if country and country not in countries.setdefault(jid, []):
             countries[jid].append(country)
+        if city and city not in cities.setdefault(jid, []):
+            cities[jid].append(city)
     jobs = []
     for (jid, title, company, location, work, posted, url, slug, first, ats, cat, sub, level, mode, scope, smin,
          smax, cur, period, visa, cstatus) in rows:
@@ -119,6 +122,7 @@ def board_data(db: store.DB, now: datetime) -> dict:
                 visa or "unknown",
                 cstatus or "pending",
                 slug,
+                cities.get(jid, []),
             ]
         )
     tax = load_taxonomy()

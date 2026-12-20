@@ -68,3 +68,30 @@ test("old exports without the CS columns still load", async () => {
   const b = await createStaticSource(data, { now: () => NOW }).search(parseState("?status=all"));
   assert.equal(b.meta.total, 10);
 });
+
+test("city filter is case-insensitive and its facet is disjunctive", async () => {
+  const b = await run("?city=new%20york");
+  assert.deepEqual(titles(b), ["Backend Engineer", "Data Scientist", "Inference Engineer"]);
+  const city = Object.fromEntries(b.facets.city.map((f) => [f.value, f]));
+  assert.equal(city["New York"].selected, true);
+  assert.equal(city["San Francisco"].count, 1);
+});
+
+test("salary range uses overlap semantics", async () => {
+  const base = "?status=all&salary_currency=USD&salary_period=year";
+  assert.deepEqual(titles(await run(base + "&salary_max=160000")), ["Backend Engineer"]);
+  assert.deepEqual(titles(await run(base + "&salary_min=165000&salary_max=185000")),
+    ["Backend Engineer", "Machine Learning Engineer"]);
+  assert.equal((await run(base + "&salary_min=171000&salary_max=179000")).meta.total, 0);
+});
+
+test("ingestion time is never used as a posting date", async () => {
+  const data = makeData();
+  const at = data.columns.indexOf("posted");
+  data.jobs.find((r) => r[0] === "j5")[at] = ""; // Backend Engineer: no employer posting date
+  const s = createStaticSource(data, { now: () => NOW });
+  const recent = await s.search(parseState("?posted_within=7"));
+  assert.ok(!recent.results.some((r) => r.id === "j5"));
+  const all = await s.allMatches(parseState("?category=software-engineering&category=ai"));
+  assert.equal(all.at(-1).id, "j5");
+});

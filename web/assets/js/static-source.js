@@ -3,12 +3,14 @@
 // same response shape ({results, meta, facets}). Differences from the server, by design:
 //   - search matches title, company and location only (the export has no descriptions), every word must appear;
 //   - relevance = all words in the title first, then newest;
-//   - dates are compared by day (the export keeps posting dates, not times).
+//   - dates are compared by day (the export keeps posting dates, not times);
+//   - jobs without an employer posting date never match "posted within" and sort last (the ingestion time
+//     is never used as a posting date).
 // Facets are disjunctive: each group is counted with every other filter applied but not its own.
 
 import { MULTI, PAGE_SIZE, effectiveSort } from "./state.js";
 
-const FACET_LIMIT = { company: 100, country: 60 };
+const FACET_LIMIT = { company: 100, country: 60, city: 100 };
 const DEFAULT_LIMIT = 500;
 
 export function loadJobs(data) {
@@ -16,7 +18,7 @@ export function loadJobs(data) {
   data.columns.forEach((c, i) => { at[c] = i; });
   const has = (c) => c in at;
   return data.jobs.map((r) => {
-    const posted = r[at.posted] || (r[at.first_seen] || "").slice(0, 10);
+    const posted = r[at.posted] || null;
     const j = {
       id: r[at.id], title: r[at.title] || "", company: r[at.company] || "", location: r[at.location] || "",
       apply_url: r[at.url], ats: r[at.ats], posted_at: r[at.posted] || null, first_seen_at: r[at.first_seen],
@@ -26,6 +28,7 @@ export function loadJobs(data) {
       seniority: has("seniority") ? r[at.seniority] : "unknown",
       work_mode: has("work_mode") ? r[at.work_mode] : "unknown",
       countries: has("countries") ? r[at.countries] || [] : [],
+      cities: has("cities") ? r[at.cities] || [] : [],
       remote_scope: has("remote_scope") ? r[at.remote_scope] : null,
       visa_sponsorship: has("visa") ? r[at.visa] : "unknown",
       classification_status: has("classification") ? r[at.classification] : "pending",
@@ -53,11 +56,16 @@ function value(j, group) {
 
 function inGroup(j, group, selected) {
   if (group === "country") return j.countries.some((c) => selected.has(c));
+  if (group === "city") return j.cities.some((c) => selected.has(c.toLowerCase()));
   return selected.has(value(j, group));
 }
 
 function salaryKey(j) {
   return j.salary ? (j.salary.max != null ? j.salary.max : j.salary.min) : null;
+}
+
+function salaryLow(j) {
+  return j.salary ? (j.salary.min != null ? j.salary.min : j.salary.max) : null;
 }
 
 function baseFilter(state, now) {
@@ -74,7 +82,8 @@ function baseFilter(state, now) {
     if (state.has_salary === false && j.salary) return false;
     if (state.salary_currency && (!j.salary || j.salary.currency !== state.salary_currency)) return false;
     if (state.salary_period && (!j.salary || j.salary.period !== state.salary_period)) return false;
-    if (state.salary_min != null && !(salaryKey(j) >= state.salary_min)) return false;
+    if (state.salary_min != null && !(salaryKey(j) >= state.salary_min)) return false; // range overlap
+    if (state.salary_max != null && !(salaryLow(j) <= state.salary_max)) return false;
     return true;
   };
 }
@@ -82,13 +91,14 @@ function baseFilter(state, now) {
 function comparator(state) {
   const sort = effectiveSort(state);
   const words = tokens(state.q);
-  const newest = (a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const undated = (a, b) => (!a.day) - (!b.day);
+  const newest = (a, b) => undated(a, b) || (a.day < b.day ? 1 : a.day > b.day ? -1 : byId(a, b));
   if (sort === "relevance") {
     const inTitle = (j) => (words.every((w) => j._title.includes(w)) ? 0 : 1);
     return (a, b) => inTitle(a) - inTitle(b) || newest(a, b);
   }
-  if (sort === "oldest") return (a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : byId(a, b));
+  if (sort === "oldest") return (a, b) => undated(a, b) || (a.day < b.day ? -1 : a.day > b.day ? 1 : byId(a, b));
   if (sort === "company") {
     return (a, b) => a.company.localeCompare(b.company) || a.title.localeCompare(b.title) || byId(a, b);
   }
@@ -107,7 +117,7 @@ function comparator(state) {
 function publicRow(j, labels) {
   return {
     id: j.id, title: j.title, company: j.company, company_slug: j.company_slug, location: j.location,
-    country: j.country, countries: j.countries, remote_scope: j.remote_scope, work_mode: j.work_mode,
+    country: j.country, countries: j.countries, cities: j.cities, remote_scope: j.remote_scope, work_mode: j.work_mode,
     category: j.category, category_label: labels.category[j.category] || null,
     subcategory: j.subcategory, subcategory_label: labels.subcategory[j.subcategory] || null,
     seniority: j.seniority, salary: j.salary, visa_sponsorship: j.visa_sponsorship, posted_at: j.posted_at,
@@ -118,6 +128,13 @@ function publicRow(j, labels) {
 
 export function createStaticSource(data, { now = () => new Date() } = {}) {
   const jobs = loadJobs(data);
+  // Cities are grouped case-insensitively, shown with one spelling (the same choice as the API: MIN()).
+  const spelling = new Map();
+  jobs.forEach((j) => j.cities.forEach((c) => {
+    const k = c.toLowerCase();
+    if (!spelling.has(k) || c < spelling.get(k)) spelling.set(k, c);
+  }));
+  jobs.forEach((j) => { j.cities = [...new Set(j.cities.map((c) => spelling.get(c.toLowerCase())))]; });
   const tax = data.taxonomy || { version: null, categories: [], subcategories: [] };
   const labels = { category: {}, subcategory: {}, parent: {}, company: {} };
   tax.categories.forEach(([slug, label]) => { labels.category[slug] = label; });
@@ -126,11 +143,12 @@ export function createStaticSource(data, { now = () => new Date() } = {}) {
 
   function matchAll(state) {
     const base = baseFilter(state, now());
-    const groups = MULTI.filter((g) => state.filters[g].length).map((g) => [g, new Set(state.filters[g])]);
+    const groups = MULTI.filter((g) => state.filters[g].length).map((g) =>
+      [g, new Set(g === "city" ? state.filters[g].map((v) => v.toLowerCase()) : state.filters[g])]);
     const counts = {};
     MULTI.forEach((g) => { counts[g] = new Map(); });
     const bump = (g, j) => {
-      const vals = g === "country" ? j.countries : [value(j, g)];
+      const vals = g === "country" ? j.countries : g === "city" ? j.cities : [value(j, g)];
       for (const v of vals) if (v != null) counts[g].set(v, (counts[g].get(v) || 0) + 1);
     };
     const matches = [];
@@ -153,10 +171,12 @@ export function createStaticSource(data, { now = () => new Date() } = {}) {
       let items = [...counts[g].entries()].map(([v, n]) => ({ value: v, count: n }));
       items.sort((a, b) => b.count - a.count || (a.value < b.value ? -1 : a.value > b.value ? 1 : 0));
       items = items.slice(0, FACET_LIMIT[g] || DEFAULT_LIMIT);
-      const have = new Set(items.map((i) => i.value));
-      selected.forEach((v) => { if (!have.has(v)) items.push({ value: v, count: 0 }); });
+      const fold = (v) => (g === "city" ? String(v).toLowerCase() : v);
+      const chosen = new Set(selected.map(fold));
+      const have = new Set(items.map((i) => fold(i.value)));
+      selected.forEach((v) => { if (!have.has(fold(v))) { items.push({ value: v, count: 0 }); have.add(fold(v)); } });
       items.forEach((i) => {
-        if (selected.includes(i.value)) i.selected = true;
+        if (chosen.has(fold(i.value))) i.selected = true;
         if (g === "company") i.label = labels.company[i.value] || i.value;
         if (g === "category" && labels.category[i.value]) i.label = labels.category[i.value];
         if (g === "subcategory" && labels.subcategory[i.value]) {
