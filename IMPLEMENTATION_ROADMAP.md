@@ -1,233 +1,258 @@
 # Jobboard: GitHub Automation and Learning Roadmap
 
-**Status:** Proposed implementation; no workflow or application changes made by saving this document.
+**Status:** Proposed implementation. This document changes no running services or workflows.
 
-**Goal:** Run a reliable employer-job collector through GitHub Actions, keep its data visibly and durably on GitHub, deploy UI changes without contacting employer APIs, and learn GitHub through small, reviewable changes.
+**Goal:** Collect employer jobs through GitHub Actions, serve current data directly through a read-only API, deploy website code independently, and learn GitHub through small, reviewable changes.
 
-## 1. Current architecture and the problem
+**Architecture decision:** A completed scrape must not trigger a website or API deployment. The collector updates a persistent hosted database; the already-deployed API reads that database; the browser requests updated results. GitHub Releases provide optional backups/downloads, not the live serving path or mandatory restore point for every collection.
 
-The existing `Job board` workflow combines tests, database restoration, ingestion, enrichment backfill, expiry checks, export, and Pages deployment. A UI push therefore runs the collectors before the updated page can publish. SQLite is currently preserved through Actions cache, which can be evicted and is not a durable source of truth.
+This replaces the earlier Release-backed design that rebuilt the static website after every collection.
 
-The RTX tracker demonstrates the useful separation: a scheduled checking bot and a distinct Pages workflow. Reuse that separation, with explicit workflow chaining and durable job snapshots.
+## 1. Current state and the RTX comparison
+
+The current jobboard workflow combines tests, database restoration from Actions cache, ingestion, enrichment, expiry, export, and GitHub Pages deployment. Its browser loads the deployed `data/jobs.json` file. That file changes only when a new Pages artifact containing it is published; `cache: "no-cache"` does not make it query the database.
+
+The RTX tracker primarily reads a Railway API: the browser tries `/api/check`, then `/api/status`, and finally a saved repository snapshot. It refreshes stock information every 60 seconds. Fresh API responses do not require a website deployment. Its collector/checking workflow and Pages workflow are separate.
+
+Jobboard already contains a read-only WSGI API with `/api/jobs`, `/api/taxonomy`, and `/api/health`, plus Docker/Postgres configuration. Its current frontend still reads static JSON. The existence of these files does not establish that the API or database is deployed on a public host.
 
 Target flow:
 
 ```text
-Schedule/manual collection -> employer APIs -> validated database + feeds -> GitHub Release
-Successful collection      -> deploy that exact snapshot -> GitHub Pages
-UI merge into main          -> latest good saved snapshot + new UI -> GitHub Pages
-Pull request                -> lint + tests + UI/contract checks -> review -> merge
-Issue assigned to an agent  -> proposed implementation PR -> the same checks and review
+Scheduled Actions collector -> employer ATS APIs -> persistent hosted Postgres
+Browser -> read-only HTTPS jobs API -> the same Postgres database
+UI merge -> tests -> GitHub Pages deploy (no ingestion or database dependency)
+Backend merge -> tests -> API deployment (no collection required)
+Optional snapshot job -> sanitized downloads/backups -> GitHub Release
+Issue assigned to an agent -> implementation PR -> checks and human review
 ```
 
-The browser continues to load static JSON and filter jobs locally. It never connects to SQLite or Postgres. Apply links continue to open employer postings. The collector uses deterministic Python and public employer ATS APIs; it does not require an LLM.
+The browser never connects directly to Postgres and never receives database credentials. GitHub Pages hosts HTML/CSS/JavaScript; the hosted API serves JSON. Collection remains ordinary deterministic Python, with no model call per job.
 
-## 2. Three workflows
+## 2. Persistent database and API
 
-### A. Collect jobs
+### Hosting and credentials
+
+Use a hosted Postgres database and a separately deployed Python API service. Railway is the initial hosting target to match the existing RTX operational experience; confirm account access, resource limits, and costs before provisioning. No resources are created by this roadmap.
+
+Separate credentials by responsibility:
+
+- GitHub Actions secret `COLLECTOR_DATABASE_URL`: database writer used only by trusted scheduled/manual collection on `main`; map it to the collector's existing `DATABASE_URL` environment variable.
+- API service `DATABASE_URL`: read-only application role. The API cannot insert, update, delete, or migrate tables.
+- Migration/admin credential: used only for deliberate schema migrations, never embedded in the website or supplied to PR jobs.
+- Website config `API_BASE_URL`: public HTTPS service URL. This is configuration, not a secret.
+
+Require encrypted database connections. Use a provider-supported connection path reachable from hosted Actions; validate access from a disposable workflow without printing the connection string. Keep connection limits bounded for the small API service.
+
+### Reuse the existing API
+
+Extend the current API rather than creating a second parser/query implementation:
+
+- Preserve `/api/jobs` filtering, sorting, pagination, and validated parameters.
+- Preserve `/api/taxonomy` and `/api/health`.
+- Add `/api/status` for sanitized collection metadata: latest committed data revision, last completed collection time, last successful collection time, health, and feed age.
+- Give successful collection updates a monotonically increasing revision. Publish it after the collection's intended database updates complete; never advance it for a failed transaction.
+- Use short public response caching, initially 60 seconds for status and job queries. The API reads only committed data.
+- Do not run collection or schema migrations in HTTP request handlers. The current one-time request-path migration behavior must be removed for the production read-only role and replaced with an explicit migration command.
+- Serve the WSGI app through a production server behind HTTPS; do not expose the development `wsgiref` server publicly. Add a dedicated API container/start command instead of reusing the Docker image's current collector default unchanged.
+- Keep the API independent of GitHub Release availability. A Release outage must not stop job browsing.
+
+Use normal additive migrations for the shared database. Existing rows, first-seen dates, classifications, manual overrides, and source outcomes must survive the move. Validate row counts and representative records during migration.
+
+### Bootstrap and recovery
+
+The first deployment imports the existing trusted SQLite state into Postgres through a reviewed one-time migration. If no trusted state exists, explicitly approve an empty bootstrap and initial collection. A network error or missing Release must never silently bootstrap an empty production database.
+
+Use provider-managed/private database backups as the primary database disaster-recovery mechanism. Document restore ownership, backup retention, and a restore drill. Public Release snapshots are supplementary exports, not substitutes for a verified private backup of operational state.
+
+Only one production scheduler owns collection. When Actions takes over, disable the Docker service's independent scheduled ingestion to prevent duplicate collection. Keep Docker as a local development option.
+
+## 3. GitHub workflows and learning responsibilities
+
+### A. Collect jobs — no deployment
 
 Create `.github/workflows/collect-jobs.yml` with workflow name **Collect jobs**.
 
-- Triggers: manual dispatch and every six hours at 03:23, 09:23, 15:23, and 21:23 UTC.
-- Use two cron expressions: `23 3 * * *` and `23 9,15,21 * * *`. Identify the nightly expiry run from the triggering cron expression, not the runner's actual clock hour; scheduled runs can start late.
-- Manual inputs: `refresh` (boolean, default false) and `bootstrap` (boolean, default false).
-- Run on the default branch only. Serialize collection with a concurrency group and `cancel-in-progress: false`.
-- Grant `contents: write` for publishing snapshots. Do not grant Pages or issue-writing permission until needed.
-- Checkout the triggering source commit, install frozen dependencies, and run lint/tests.
-- Restore the newest complete, supported feed snapshot from GitHub Releases. Verify its manifest and database checksum before opening it.
-- Run existing ingestion, validation, deduplication, and enrichment/backfill commands.
-- Run expiry checks on the nightly cron or when `refresh=true`.
-- Preserve previously known jobs for employer boards that fail to fetch. A failed request is not proof that every job on that board closed.
-- Export active jobs using the existing `jobboard/direct-v1` JSON format and CSV format.
-- Take a consistent SQLite backup after database operations finish. Run `PRAGMA integrity_check` against that backup.
-- Validate feeds, counts, timestamps, apply URLs, database integrity, and asset checksums before publication.
-- Publish a complete snapshot Release only after all validation succeeds.
-- Write a concise Actions job summary and upload diagnostics without secrets.
+- Trigger manually and every six hours at 03:23, 09:23, 15:23, and 21:23 UTC.
+- Use `23 3 * * *` and `23 9,15,21 * * *`; identify the nightly run from its triggering cron expression, not the runner's actual start hour.
+- Manual input: `refresh` (boolean, default false) for an explicit expiry pass.
+- Run only trusted code on `main`; serialize collection with `cancel-in-progress: false`. Use a database-level collection lock as well, preventing overlap with accidental external/manual writers.
+- Grant `contents: read` by default. Ordinary ingestion needs database access, not repository write or Pages permissions.
+- Install frozen dependencies and run the collector's preflight checks.
+- Connect to persistent Postgres; do not restore a disposable SQLite database from Actions cache.
+- Run existing ingestion, normalization, validation, deduplication, enrichment/backfill, and the scheduled/manual expiry pass.
+- Keep prior records for boards that fail. A fetch failure is not evidence that every job on that board closed.
+- Persist source outcomes, measured counts, and the completed revision in the database.
+- Write the Actions summary and optional sanitized diagnostic artifact.
+- Finish without invoking deployment, calling Pages APIs, or committing generated data to trigger another workflow.
 
-**Bootstrap rule:** if no valid snapshot exists, stop with an actionable error unless `bootstrap=true` was explicitly supplied. Never silently start an empty database because a download, token, or restore failed. The first approved manual run uses bootstrap; subsequent normal runs restore durable state.
+A degraded collection may preserve old data for failed sources while updating successful sources. If all sources fail or integrity checks fail, record the failure without replacing the last successful feed timestamp. Keep existing committed jobs readable.
 
-A partially failed collection may publish only when at least one configured board succeeded and the prior data for failed boards was retained. Mark that snapshot degraded and include source outcomes. If all boards fail or validation fails, publish nothing and keep the previous good snapshot.
+Actions cache is limited to performance optimizations such as dependency downloads. It is not the production database or authoritative job-data store.
 
-### B. Deploy website
+### B. Deploy website — no collection
 
 Create `.github/workflows/deploy-pages.yml` with workflow name **Deploy jobboard**.
 
-Triggers:
+- Trigger on UI/deployment-config changes merged to `main`, plus manual dispatch.
+- Do not trigger on collector completion. No `workflow_run` edge from collection to Pages is needed in this architecture.
+- Build the static website and inject its public API base URL.
+- Validate relative links, the separate Import page, frontend syntax, and mocked browser behavior.
+- Upload and deploy the Pages artifact using the `github-pages` environment.
+- Grant only `contents: read`, `pages: write`, and `id-token: write`.
+- Serialize deployments and skip obsolete queued UI commits so an older build cannot overwrite a newer deployment.
+- Do not fetch employer endpoints, export the production database, or require production database credentials to build the UI.
+- Keep the last good website live if deployment fails.
 
-- Push to `main` affecting `web/**` or this deployment workflow.
-- Successful completion of **Collect jobs** through `workflow_run`.
-- Manual dispatch, optionally specifying a snapshot tag for rollback.
-
-Behavior:
-
-1. For a collector completion, verify the upstream workflow belongs to this repository, ran on `main`, and concluded successfully. Select the snapshot whose manifest records that exact upstream run ID.
-2. For a UI push or ordinary manual dispatch, select the newest complete supported feed snapshot by release publication time. Ignore unrelated software releases.
-3. For a rollback, select the explicitly requested retained snapshot.
-4. Build from `web/` and the selected `jobs.json` and `jobs.csv` assets. Do not call ingestion, enrichment, expiry, or employer endpoints.
-5. Validate the assembled site, including the separate Import page and relative asset/feed links.
-6. Upload the Pages artifact and deploy using the existing `github-pages` environment.
-7. Record both the UI commit SHA and feed snapshot tag in the deployment summary.
-
-Grant only `contents: read`, `pages: write`, and `id-token: write`. Use a shared deployment concurrency group to serialize publishes, without cancelling an in-progress publish. Before publishing, skip obsolete queued UI commits so an older build cannot overwrite a newer deployment.
-
-If a snapshot is unavailable, invalid, or incompatible, fail before deployment and preserve the currently live website. No automatic fresh ingestion or empty-feed fallback is permitted in this workflow.
-
-Use `workflow_run` for the collector-to-deployer connection. Do not rely on a commit made with `GITHUB_TOKEN` to trigger another push workflow.
+Website deployment does not make old data fresh. Display the API's collection timestamps rather than the website deployment time.
 
 ### C. Check pull requests
 
 Create `.github/workflows/ci.yml` with workflow name **Check jobboard**.
 
-- Trigger on pull requests targeting `main`; run on relevant source/config/workflow changes pushed to `main` as well.
-- Grant `contents: read` only. No publishing, deployment credentials, production data writes, or live employer collection.
-- Install frozen dependencies; run Ruff and pytest with deterministic fixtures.
-- Validate workflow syntax and exercise publication/deployment logic through mocked GitHub responses.
-- Check JavaScript syntax, HTML references, feed contracts, and direct-employer apply links.
-- Add browser smoke coverage for desktop/mobile, light/dark mode, filtering, pagination, CSV download, and Import copy controls.
-- Make one stable aggregate check, **Required checks**, the ruleset's required status. Expected optional skips must be explicit; mandatory browser checks must not silently skip on hosted CI.
+- Run on PRs targeting `main` and relevant source/config/workflow pushes to `main`.
+- Use `contents: read` only. No production database secrets, publishing credentials, live ingestion, or deployments.
+- Install frozen dependencies; run Ruff and deterministic pytest fixtures.
+- Test SQLite and Postgres behavior, explicit migrations, and the production API's read-only database role.
+- Check JavaScript syntax, HTML references, API/query contracts, safe apply URLs, and workflow syntax.
+- Run desktop/mobile and light/dark browser smoke tests with mocked API responses.
+- Provide one stable **Required checks** status for branch rules. Mandatory browser checks must not silently skip on hosted CI.
+- Never execute untrusted PR code with elevated credentials through `pull_request_target`.
 
-Keep fork PR workflows unprivileged. Do not use `pull_request_target` to execute untrusted PR code with publishing credentials.
+### Backend deployment and optional snapshot automation
 
-## 3. Durable, visible data through GitHub Releases
+Backend changes have their own deployment lifecycle. Add a separately scoped API deployment workflow or the hosting provider's verified GitHub integration; it runs after backend changes pass checks, not after each scrape. Document the production entry point and deployed commit. A data-only update does not restart or rebuild the API.
 
-Publish each validated collection as a separate snapshot Release:
+If snapshot publication is enabled, use a separate nightly/manual job with `contents: write` only for its publication step. It must not redeploy the website or API. Additional automation exists because it has a concrete responsibility, not to make every collection run perform unrelated work.
 
-```text
-Tag: feed-<UTC timestamp>-<Actions run ID>
-Example shape: feed-YYYYMMDDTHHMMSSZ-123456789
-```
+GitHub token event behavior still matters for optional bot commits: `GITHUB_TOKEN` pushes generally do not start another push workflow. Core collection-to-browser freshness deliberately has no dependency on such events.
 
-Create the Release as a draft, upload all assets, verify the asset inventory, and publish it last. Once published, treat snapshot assets as immutable. Never overwrite bytes inside a published snapshot. Snapshot selection must use the `feed-` prefix and supported manifest version, not the repository's generic "latest release" endpoint.
+## 4. Browser and Import-page behavior
 
-Required assets:
+Replace the static-data-only path with the existing jobs API:
+
+1. On initial load, fetch taxonomy, status, and the first page of filtered jobs.
+2. Search, filters, sorting, and pagination request `/api/jobs`; preserve shareable URL state and translate supported legacy filter links deliberately.
+3. Poll `/api/status` every 60 seconds while the tab is visible. Pause polling in hidden tabs and check again when the tab becomes visible.
+4. When the data revision changes, refresh the current results once. Preserve filters, search text, selection, and scroll where possible; clamp invalid page numbers if the result set shrank.
+5. Provide an explicit Refresh action. Never call the collector from an ordinary browser refresh.
+6. Display last successful collection time and a stale warning after 12 hours. API cache plus polling should expose committed new data in approximately two minutes under normal conditions, without a new deployment.
+
+Serve structured API errors without exposing internals. Keep already displayed results visible during a temporary request failure and label them as previously loaded. A static snapshot fallback may be offered as explicitly stale; it must never appear as a successful live response.
+
+Keep stable JSON/CSV download links on the Import page through read-only API export endpoints or a public data store populated by the collector. Define the export source and generation timestamp explicitly. Filtered exports use the same validated query semantics as browsing, with bounded streaming/size limits; they must not accidentally export only the first pagination page.
+
+Configure CORS for the public Pages origin and documented public-data consumers. No database URL, GitHub token, or private API credential belongs in frontend JavaScript. Public API reads must have appropriate request limits and caching.
+
+## 5. Releases: optional downloads and recovery snapshots
+
+Releases remain useful for learning, auditing, and downloading a dated feed, but they are no longer the live database path.
+
+An optional nightly/manual snapshot publishes a separate Release tagged `feed-<UTC timestamp>-<Actions run ID>`:
 
 | Asset | Purpose |
 |---|---|
-| `jobs.db` | Consistent SQLite checkpoint for the next collector run |
-| `jobs.json` | Existing compact website feed |
-| `jobs.csv` | Spreadsheet feed |
-| `manifest.json` | Snapshot identity, provenance, source outcomes, counts, and integrity metadata |
+| `jobs.json` | Dated portable website/feed export |
+| `jobs.csv` | Dated spreadsheet download |
+| `manifest.json` | Revision, generation time, source outcomes, counts, and checksums |
+| `jobs.db` | Optional reviewed SQLite export of public job data, not the production Postgres database |
 
-Manifest version 1 contains:
+Create a draft Release, upload and validate all assets, then publish it. Treat published snapshots as immutable. Retain 30 complete snapshots and protect explicitly pinned recovery/download snapshots.
 
-- `manifest_version: 1` and `data_schema: "jobboard/direct-v1"`.
-- `snapshot_tag`, UTC `generated_at`, `producer_run_id`, `producer_run_attempt`, and `source_commit_sha`.
-- `health`: `healthy` or `degraded`.
-- Counts: configured boards, succeeded/failed boards, fetched, quarantined, new, updated, closed, exported active jobs, and companies.
-- Per-board outcomes with sanitized errors and last successful observation time.
-- Asset descriptors for `jobs.db`, `jobs.json`, and `jobs.csv`: exact basename, byte size, and lowercase SHA-256 checksum.
-- Database schema/migration identifiers, so an older collector refuses a snapshot it cannot read.
+The manifest records version, data schema, collection revision, UTC generation time, source commit, producer run ID, health, measured counts, source outcomes, and exact asset sizes/SHA-256 checksums. A snapshot failure must not undo a successful collection or interrupt the live API.
 
-The manifest does not include a checksum of itself. Hash descriptors refer to the exact uploaded bytes. Restore/download logic follows GitHub API pagination and handles API errors and redirects without leaking authorization headers.
+Public Releases expose their files. Exclude credentials, connection strings, `.env`, database roles/permissions, private review notes, resume/application data, and unreviewed logs. An optional SQLite export is a sanitized portable data product; do not upload a raw production database dump and describe it as harmless public data.
 
-Retain the latest **30 validated snapshots**, protecting any snapshot currently deployed or explicitly pinned for rollback. Run retention only after a new snapshot is published successfully; never delete the only good checkpoint. Actions cache may speed dependency installation or downloads, but Releases are authoritative.
+The existing compact feed format and any separately agreed Customize-Resume import contract remain distinct interfaces. Do not silently replace either while adding API-backed browsing.
 
-Before the first public database upload, inspect all tables and confirm the checkpoint contains only intended jobboard data. Exclude credentials, `.env`, connection strings, application/resume data, private review notes, and tokens. Keep debug logs out of public assets unless sanitized. Public repository Releases make their uploaded assets publicly downloadable.
+## 6. Visibility, GitHub practice, and coding agents
 
-This snapshot manifest is internal jobboard infrastructure. It does not replace the website's existing compact JSON schema or silently change any separately agreed Customize-Resume import contract.
-
-## 4. Reliability and observability
-
-Every collector summary should answer:
+Each collector summary reports actual values:
 
 ```text
 Boards: configured / succeeded / failed
-Jobs: fetched / new / updated / closed / quarantined / exported
-Snapshot: tag and Release link, or reason nothing was published
-Next action: retry failed sources, investigate validation, or none
+Jobs: fetched / new / updated / closed / quarantined / active
+Database: completed revision and last successful collection time
+Health: healthy / degraded / failed, with sanitized per-source reasons
+Snapshot: optional Release link, or not requested
+Deployment: not needed for a data refresh
 ```
 
-Use measured counts, not fixed sample numbers. Include per-board durations and validation reasons. Distinguish an empty successful board response from a network failure or unsupported payload.
+Record per-board durations and distinguish empty successful responses from failures. After two consecutive failed collection runs, create/update one `collector-health` issue; avoid duplicate issues per run/company. Grant `issues: write` only to that job. Resolve it after recovery.
 
-Record the chosen snapshot's generation time and age in deployment summaries. Add a visible site warning when its feed is more than 12 hours old. A fresh UI deployment must not disguise stale job data by replacing the feed's generation timestamp with the deployment time.
+Use GitHub features through small, explicit tasks:
 
-After two consecutive failed collection runs, create or update one issue labeled `collector-health`; avoid one issue per company or repeated duplicate issues. Grant `issues: write` only to that health-report job. Resolve the issue after a successful healthy run. Source failures must not automatically launch an agent with deployment credentials.
+| Feature | Practical jobboard use |
+|---|---|
+| Issue forms | Broken listings and employer requests with reproduction details |
+| Labels/milestones | Separate UI, ingestion, API, data, and infrastructure work |
+| Projects | Planned → In progress → Review → Done |
+| Feature branches/PR templates | Behavior, tests, screenshots, and rollback notes |
+| Actions summaries/artifacts | Collection reports and reproducible CI diagnostics |
+| Releases | Inspect/download optional dated snapshots |
+| Rulesets | Require checks and PRs; block force pushes/deletion on main |
+| Dependabot | Weekly Python and Actions dependency PRs |
+| CODEOWNERS | Request review for workflows, database migrations, and adapters |
+| Coding agents | Implement bounded Issues on reviewable branches |
 
-GitHub Actions schedules are best effort, not a strict uptime guarantee. Document how to run collection manually and how to restore a disabled schedule. Provide links to Actions, Releases, and the current deployment from the README.
+For a solo repository, require checks and PRs without an impossible self-approval requirement. Add one human approval/CODEOWNER review when another maintainer is available. Verify account/repository feature availability before promising enforcement or agent access.
 
-## 5. GitHub learning path
+Agent tasks should specify fixture examples, protected files, test commands, and acceptance criteria. Start with a malformed-response regression test, an employer adapter, mobile accessibility, or a CI fix. Agents maintain code; scheduled collection remains deterministic Python. Keep production database/deployment credentials out of agent tasks and do not enable autonomous merges initially.
 
-Introduce each feature through a small issue and pull request so its purpose is clear.
+## 7. Phased implementation and acceptance
 
-| Feature | Concrete jobboard use | Learning outcome |
-|---|---|---|
-| Issue forms | Report broken links and request an employer | Reproducible requirements and structured triage |
-| Labels and milestones | Separate ingestion, UI, data, and infrastructure work | Scope and prioritization |
-| Projects board | Planned → In progress → Review → Done | Tracking work across issues and PRs |
-| Feature branches and PR template | Describe behavior, tests, screenshots, and rollback | Reviewable changes and Git history |
-| Actions | Collection, CI, deployment, summaries, artifacts | Event triggers, permissions, dependencies, debugging |
-| Releases | Inspect/download database and feed snapshots | Durable build/data publication and provenance |
-| Rulesets | Require CI; block force pushes and branch deletion on main | Safe merging and protected history |
-| Dependabot | Weekly Python and GitHub Actions updates | Dependency maintenance through PRs |
-| CODEOWNERS | Request review for workflows and ingest adapters | Clear review ownership |
-| Coding agents | Implement bounded issues on a branch | Agent instructions, evaluation, and human review |
+### Phase 1 — Database and API foundation
 
-For a solo repository, require passing checks and PRs without requiring an impossible self-approval. If another human maintainer is available, enable one approval and CODEOWNER review for workflow changes. Verify feature availability for the repository/account before promising ruleset enforcement or coding-agent access.
+- Provision the approved hosting resources and separate migration/writer/reader roles.
+- Migrate trusted existing data; verify identities, first-seen history, overrides, and counts.
+- Remove request-path migrations; deploy the read-only API with a production WSGI server.
+- Add collection revision/status metadata, HTTPS/CORS, and bounded caching.
+- Acceptance: API reads persisted jobs; reader credentials cannot write; invalid/unavailable database access produces safe errors; no migration or scraping occurs on a GET.
 
-### Coding-agent boundaries
+### Phase 2 — Independent frontend and collection
 
-Add repository instructions describing employer-only sources, direct apply URLs, deterministic validation, tests, and protected files. Give an agent a single issue, concrete acceptance criteria, and fixture examples. It opens a PR; the same CI and review process applies.
+- Wire the website and Import page to the API/export source.
+- Split collection and Pages workflows; remove collection-to-deployment coupling.
+- Retire automatic triggers on the old combined workflow at cutover to avoid duplicate collection/deployment.
+- Make Actions the sole production scheduler; disable the independent Docker ingestion loop in production.
+- Acceptance: a controlled collection changes browser results without a new Pages/API deployment; a UI deployment makes zero employer API requests; empty and stale states are honest.
 
-Useful first issues:
+### Phase 3 — GitHub checks and operational recovery
 
-- Add a synthetic fixture for a malformed ATS response and fix the parser.
-- Add an employer through the existing company verification process.
-- Improve mobile filter accessibility with screenshots.
-- Diagnose a failed CI test and propose the smallest repair.
+- Add deterministic CI, PR/issue templates, ownership, Dependabot, and supported branch rules.
+- Add health summaries/issues and a database restore runbook.
+- Demonstrate one UI rollback, one backend rollback, and one provider backup restore in a safe environment.
+- Acceptance: failing required checks block merging, PR jobs receive no production secrets, duplicate collectors are prevented, and failures preserve previously committed data.
 
-Agents maintain code. Scheduled collection remains ordinary Python with no model calls per job. Keep publishing and deployment credentials out of agent tasks. Do not enable autonomous merges initially.
+### Phase 4 — Optional snapshots and agent learning
 
-## 6. Phased implementation and acceptance
+- Add reviewed nightly/manual Release snapshots, retention, and download documentation.
+- Create the learning Project and finish one bounded agent task through a PR where account features permit.
+- Acceptance: snapshot publication/restore drills are tested without making Releases a dependency of live browsing; the agent PR passes normal checks and human review.
 
-### Phase 1 — Contracts and checkpoint helpers
+## 8. Test and rollout checklist
 
-- Define and validate the manifest and snapshot asset inventory.
-- Implement SQLite backup/integrity checks and Release restore/publish helpers.
-- Test using a fake GitHub transport; no live publishing from unit tests.
-- Acceptance: restore preserves job identities/first-seen history; corrupt, missing, incompatible, or mixed assets are rejected; bootstrap is explicit.
+- [ ] Initial trusted-state migration and explicit empty bootstrap are tested.
+- [ ] Actions can reach hosted Postgres using writer credentials without printing secrets.
+- [ ] API reader role cannot write or migrate; browser cannot obtain database credentials.
+- [ ] Successful/degraded/all-failed collections update status and preserve data correctly.
+- [ ] Nightly expiry selection works even when the schedule starts late.
+- [ ] A new committed data revision appears in the existing website without any deployment.
+- [ ] Polling preserves filters, handles changed counts, pauses in hidden tabs, and labels stale results.
+- [ ] UI-only deployment performs zero collection/expiry/export-database operations.
+- [ ] Search/filter/pagination and complete CSV/JSON export semantics match.
+- [ ] API timeout, CORS, HTTP errors, invalid parameters, and fallback states are tested.
+- [ ] Optional Release publication failures do not affect collection or API availability.
+- [ ] No collector workflow completion triggers Pages/API deployment.
+- [ ] Required pytest/Ruff/browser checks pass on hosted CI before cutover.
 
-### Phase 2 — Separate collector and deployment workflows
-
-- Introduce collection and deployment workflows while retaining the old workflow for manual recovery only.
-- Remove automatic triggers from the old combined workflow at the same rollout step to avoid duplicate collectors.
-- Bootstrap/publish one reviewed snapshot and manually deploy it.
-- Acceptance: UI-only deployment generates zero employer API calls; successful collection deploys its exact snapshot; failed collection leaves the previous site/data usable.
-
-### Phase 3 — PR checks and repository workflow
-
-- Add deterministic CI, stable required status, PR template, issue forms, ownership, and Dependabot.
-- Enable supported branch rules only after the required check has run successfully.
-- Retire the old combined workflow after the new flows pass acceptance.
-- Acceptance: a deliberately failing fixture blocks a PR; ordinary documentation-only work is not stuck waiting for a skipped required check; secrets are unavailable to untrusted PR jobs.
-
-### Phase 4 — Visibility, recovery, and agent practice
-
-- Add health summaries/issues, feed-age warnings, retention, and a README architecture/runbook.
-- Create a learning Project and complete one small issue through a coding-agent PR where the account supports it.
-- Acceptance: one data rollback and one UI rollback are demonstrated; a repeated failure updates a single health issue; the agent PR remains subject to the same checks and review.
-
-## 7. Test and recovery checklist
-
-- [ ] Scheduled/manual collection triggers work; nightly expiry still runs when a schedule starts late.
-- [ ] A UI-only deploy never invokes ingestion, expiry, or employer HTTP endpoints.
-- [ ] The first approved bootstrap works; ordinary restore failure never creates an empty authoritative database.
-- [ ] Successful, degraded, all-failed, malformed-response, and rate-limited collections behave as specified.
-- [ ] Draft publication failure does not replace the newest complete published snapshot.
-- [ ] Hash/size mismatch, missing assets, schema incompatibility, and pagination are tested.
-- [ ] Secrets and signed download URLs do not appear in summaries, manifests, logs, or public assets.
-- [ ] `workflow_run` validates the upstream repository, branch, workflow, conclusion, and exact run identity.
-- [ ] New UI + existing feed, new feed + current UI, and explicit rollback all deploy correctly.
-- [ ] Published JSON/CSV contain only active, valid direct-employer listings.
-- [ ] Retention preserves the current and pinned checkpoints.
-- [ ] Current pytest/Ruff checks and required browser tests pass on hosted CI.
-
-Rollback procedure: keep the existing Pages deployment serving while a replacement is being checked. To undo UI changes, revert the UI commit and redeploy with a known-good snapshot. To undo a bad data snapshot, manually deploy an earlier retained tag and use that checkpoint for the next controlled collection. Do not silently rewrite published snapshot assets.
+Keep the old deployed website available until the API-backed version passes smoke tests. A rollback may temporarily restore the clearly dated static-feed version, but must not silently claim that its data is live. Database rollback/restoration is an explicit operational action; it is never hidden inside a UI deployment.
 
 ## References
 
-- GitHub workflow chaining and token event behavior: https://docs.github.com/en/actions/concepts/security/github_token
+- Token event behavior: https://docs.github.com/en/actions/concepts/security/github_token
 - Workflow triggers: https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow
-- Coding-agent tasks and review: https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/kick-off-a-task
-- Existing local references: RTX tracker `check-stock.yml` and `pages.yml`; jobboard's current combined workflow, `ingest/run.py`, and `ingest/export.py`.
+- Coding-agent tasks: https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/kick-off-a-task
+- Local references: RTX `assets/app.js` API-first reads and polling; jobboard `api/app.py`, `api/server.py`, `api/params.py`, `docker-compose.yml`, and the combined workflow.
 
-**Implementation boundary:** this roadmap authorizes no automatic code changes, repository settings changes, agent assignments, deployments, or publication. Implement each phase through a separate reviewed PR when requested.
+**Implementation boundary:** roadmap only. Provisioning, database migration, workflow edits, API/frontend changes, agent assignments, and deployment require separate implementation requests and reviewed changes.
