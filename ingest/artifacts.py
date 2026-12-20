@@ -362,6 +362,7 @@ def build(db, out: Path, now: datetime) -> dict:
         if j.get("lineage_id"):
             by_lineage[j["lineage_id"]].append(j)
     by_cid = {canonical_id(j["ats"], j["company_slug"], j["external_id"]): j for j in active}
+    descriptions: dict[str, str] = {}
     for r in recs:
         j = by_cid[r["canonical_id"]]
         lineage_jobs = sorted(by_lineage.get(r["lineage_id"] or "", []), key=_began)
@@ -369,7 +370,8 @@ def build(db, out: Path, now: datetime) -> dict:
                     "first_seen_at": _began(h), "status": "open" if h["status"] == "active" else "closed",
                     "closed_at": h.get("status_changed_at") if h["status"] != "active" else None}
                    for h in lineage_jobs]
-        _dump(out / shard_path(r["canonical_id"]), {**r, "description_markdown": jd_markdown(j.get("description")),
+        descriptions[r["canonical_id"]] = jd_markdown(j.get("description"))
+        _dump(out / shard_path(r["canonical_id"]), {**r, "description_markdown": descriptions[r["canonical_id"]],
                                                      "lineage_history": history,
                                                      "observational_note": OBSERVATIONAL_NOTE})
 
@@ -414,8 +416,13 @@ def build(db, out: Path, now: datetime) -> dict:
         (feeds / "company" / f"{c['company_slug']}.xml").write_bytes(
             atom(items, f"company/{c['company_slug']}", f"{c['company']} roles", snapshot))
 
+    from ingest import seo
     from ingest.manifests import sitemap
-    (out / "sitemap.xml").write_text(sitemap(snapshot[:10]))
+    pages = seo.build(out, recs, by_cid, descriptions)
+    (out / "sitemap.xml").write_text(sitemap(snapshot[:10], pages["paths"]))
+    index = out / "index.html"
+    if index.is_file():  # crawlable links to the landing pages from the JavaScript board
+        index.write_text(index.read_text().replace(seo.BROWSE_MARKER, seo.browse_links(pages["browse"])))
     skill = Path(__file__).resolve().parent.parent / "skills" / "local-resume-job-scout" / "SKILL.md"
     if skill.is_file():  # served at the URL the AI catalog names
         (out / "skills" / "local-resume-job-scout").mkdir(parents=True, exist_ok=True)
@@ -433,7 +440,7 @@ def build(db, out: Path, now: datetime) -> dict:
             badge(f"{c['company']} open roles", f"{c['open_count']}{median}"))
     return {"jobs": len(recs), "fresh_24h": len(fresh), "compact_included": compact["meta"]["included"],
             "compact_gzip_bytes": compact_gz, "companies": len(companies), "feeds": len(FEEDS) + len(top),
-            "badges": 3 + len(top), "etag": etag}
+            "badges": 3 + len(top), "pages": len(pages["paths"]), "etag": etag}
 
 
 def _began(job: dict) -> str:

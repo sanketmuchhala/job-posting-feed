@@ -3,8 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Job board · Computer science jobs straight from employers</title>
-  <meta name="description" content="Open jobs pulled from employers' own public job boards, with Apply links that go straight to the employer. No sign-up, no middlemen.">
+  <title>Tech jobs straight from employers' job boards · jobsboard.dev</title>
+  <meta name="description" content="Live software, AI/ML, data and infrastructure jobs read hourly from employers' own Greenhouse, Lever, Ashby and Workday boards. Apply links go straight to the employer. No sign-up.">
+  <link rel="canonical" href="https://jobsboard.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="jobsboard.dev">
+  <meta property="og:title" content="Tech jobs straight from employers' job boards">
+  <meta property="og:description" content="Live tech roles read hourly from employers' own ATS boards. Direct apply links, no sign-up, open data, MCP server.">
+  <meta property="og:url" content="https://jobsboard.dev/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://jobsboard.dev/#site","name":"jobsboard.dev","url":"https://jobsboard.dev/","description":"Live technology jobs read from employers' own public ATS boards, with direct apply links."},{"@type":"Dataset","name":"jobsboard.dev open technology job postings","description":"Active technology job postings read hourly from employers' own public ATS boards (Greenhouse, Lever, Ashby, Workday and more), with direct apply links, first-seen dates and observed repost counts.","url":"https://jobsboard.dev/","isAccessibleForFree":true,"creator":{"@type":"Person","name":"Sanket Muchhala","url":"https://github.com/sanketmuchhala"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://jobsboard.dev/v1/jobs.json"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://jobsboard.dev/data/jobs.csv"}]}]}</script>
   <script src="assets/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -108,6 +116,9 @@
         <a href="llms.txt">llms.txt</a>
         <a href="spec/">For employers</a>
         <a href="https://glama.ai/mcp/connectors" rel="noopener">Glama MCP directory</a>
+      </nav>
+      <nav class="footer-links footer-browse" aria-label="Browse roles">
+        <!-- seo-browse -->
       </nav>
       <p class="footer-note">Days open and repost counts are observations of public ATS snapshots, not statements about employer intent.</p>
       <div class="footer-meta"><span id="summary"></span><span id="updated"></span></div>

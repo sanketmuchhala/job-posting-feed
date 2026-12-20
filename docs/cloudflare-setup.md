@@ -16,7 +16,7 @@ Dashboard → jobsboard.dev → **Caching → Cache Rules → Create rule**. Nam
 "Edit expression" and paste:
 
 ```
-(http.host eq "jobsboard.dev") and (http.request.uri.path eq "/" or starts_with(http.request.uri.path, "/v1/") or starts_with(http.request.uri.path, "/stats") or starts_with(http.request.uri.path, "/feeds/") or starts_with(http.request.uri.path, "/badges/") or starts_with(http.request.uri.path, "/og/") or starts_with(http.request.uri.path, "/.well-known/") or starts_with(http.request.uri.path, "/data/") or starts_with(http.request.uri.path, "/spec") or starts_with(http.request.uri.path, "/skills/") or http.request.uri.path in {"/llms.txt" "/robots.txt" "/sitemap.xml" "/import.html"})
+(http.host eq "jobsboard.dev") and (http.request.uri.path eq "/" or starts_with(http.request.uri.path, "/v1/") or starts_with(http.request.uri.path, "/stats") or starts_with(http.request.uri.path, "/feeds/") or starts_with(http.request.uri.path, "/badges/") or starts_with(http.request.uri.path, "/og/") or starts_with(http.request.uri.path, "/.well-known/") or starts_with(http.request.uri.path, "/data/") or starts_with(http.request.uri.path, "/spec") or starts_with(http.request.uri.path, "/skills/") or starts_with(http.request.uri.path, "/jobs/") or starts_with(http.request.uri.path, "/roles/") or http.request.uri.path in {"/llms.txt" "/robots.txt" "/sitemap.xml" "/import.html"})
 ```
 
 Then:

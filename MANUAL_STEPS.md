@@ -70,7 +70,7 @@ Cloudflare → DNS → add a TXT record on `jobsboard.dev` with that printed val
 (step 3), from the repository root:
 
 ```sh
-mcp-publisher login dns --domain jobsboard.dev --private-key "$(openssl pkey -in ~/jobsboard-registry.pem -noout -text | grep -A3 priv: | tail -n +2 | tr -d ' :\n')"
+mcp-publisher login dns --domain jobsboard.dev --private-key "$(openssl pkey -in ~/jobsboard-registry.pem -outform DER | tail -c 32 | xxd -p -c 64)"
 mcp-publisher publish                            # reads server.json
 ```
 

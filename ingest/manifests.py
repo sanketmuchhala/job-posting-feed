@@ -173,8 +173,10 @@ STATIC_PAGES = ["/", "/import.html", "/spec/", "/stats/", "/v1/ai.md", "/v1/fres
                 "/v1/h1b.md", "/v1/jobs.json", "/v1/schema.json", "/llms.txt", "/feeds/all.xml"]
 
 
-def sitemap(lastmod: str) -> str:
-    urls = "".join(f"  <url><loc>{SITE}{p}</loc><lastmod>{lastmod}</lastmod></url>\n" for p in STATIC_PAGES)
+def sitemap(lastmod: str, pages: list[str] = ()) -> str:
+    """STATIC_PAGES plus the generated HTML pages (ingest.seo). Paths are already URL-safe."""
+    urls = "".join(f"  <url><loc>{SITE}{p}</loc><lastmod>{lastmod}</lastmod></url>\n"
+                   for p in [*STATIC_PAGES, *(p for p in pages if p not in STATIC_PAGES)])
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
 

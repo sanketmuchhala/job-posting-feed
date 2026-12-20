@@ -363,3 +363,23 @@ code {
 .footer-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; }
 .footer-note { margin: 0; font-size: 11px; color: var(--text-muted); max-width: 640px; }
 .pill-tier { cursor: help; }
+
+/* ----- crawlable pages (ingest/seo.py) ----- */
+.seo h1 { font-size: 26px; line-height: 1.25; margin: 8px 0 12px; letter-spacing: -.01em; }
+.seo h2 { font-size: 16px; margin: 32px 0 12px; }
+.crumbs { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+.crumbs a { color: var(--text-secondary); }
+.seo-intro, .seo-where, .seo-more { color: var(--text-secondary); font-size: 14px; line-height: 1.6; max-width: 760px; }
+.seo-list { list-style: none; padding: 0; margin: 0; }
+.seo-list li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.seo-list a { font-weight: 500; }
+.seo-meta { font-size: 12px; color: var(--text-muted); }
+.seo-cols { columns: 2 260px; column-gap: 32px; }
+.seo-cols li { break-inside: avoid; }
+.seo-facts { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 12px 0; }
+.seo-facts li { font-size: 12px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-secondary); }
+.seo-observed, .seo-stack { font-size: 12px; color: var(--text-muted); }
+.seo-description { font-size: 14px; line-height: 1.7; max-width: 760px; }
+.seo-description li { margin: 4px 0; }
+.seo-links { margin-top: 24px; font-size: 13px; }
+.seo-apply { display: inline-block; margin: 8px 0; }

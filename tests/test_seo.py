@@ -1,0 +1,132 @@
+"""Crawlable HTML pages (ingest/seo.py): one page per role with JobPosting JSON-LD, landing pages, sitemap."""
+
+import json
+import re
+import xml.etree.ElementTree as ET
+from datetime import timedelta
+
+import pytest
+
+from ingest import lineage, seo
+from ingest.export import export
+from tests.conftest import NOW
+from tests.fakes import FakeWeb, ats_routes
+from tests.test_ingest import run
+
+LD = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
+
+
+@pytest.fixture
+def site(db, tmp_path):
+    run(db, FakeWeb(ats_routes()))
+    lineage.run(db, NOW)
+    export(db, tmp_path, now=NOW + timedelta(hours=1))
+    return tmp_path
+
+
+def _recs(site):
+    return json.loads((site / "v1/jobs.json").read_text())["jobs"]
+
+
+def _ld(text):
+    return [json.loads(x) for x in LD.findall(text)]
+
+
+def test_every_role_has_a_page_with_a_direct_apply_link(site):
+    recs = _recs(site)
+    assert recs
+    for r in recs:
+        text = (site / seo.job_path(r).lstrip("/") / "index.html").read_text()
+        assert f'href="{seo.esc(r["apply_url"])}"' in text
+        assert f'<link rel="canonical" href="https://jobsboard.dev{seo.job_path(r)}">' in text
+
+
+def test_job_posting_json_ld_has_googles_required_fields(site):
+    seen = 0
+    for r in _recs(site):
+        docs = _ld((site / seo.job_path(r).lstrip("/") / "index.html").read_text())
+        assert any(d["@type"] == "BreadcrumbList" for d in docs)
+        for d in docs:
+            if d["@type"] != "JobPosting":
+                continue
+            seen += 1
+            for key in ("title", "description", "datePosted", "hiringOrganization"):
+                assert d[key], key
+            assert "jobLocation" in d or d.get("jobLocationType") == "TELECOMMUTE"
+            assert d["directApply"] is False
+            assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", d["datePosted"])
+    assert seen
+
+
+def test_job_posting_is_left_out_without_a_location():
+    rec = {"work_model": None, "country": None, "title": "Engineer"}
+    assert seo.job_posting(rec, {}, "<p>x</p>") is None
+
+
+def test_job_posting_never_guesses_employment_type_or_expiry():
+    rec = {"work_model": "remote", "country": "US", "title": "Engineer", "company": "Acme", "canonical_id": "a:b:c",
+           "company_slug": "acme", "seniority": "senior", "compensation": None,
+           "liveness": {"first_seen_at": "2026-01-02T00:00:00Z"}}
+    doc = seo.job_posting(rec, {}, "<p>x</p>")
+    assert doc["jobLocationType"] == "TELECOMMUTE"
+    assert doc["applicantLocationRequirements"]["name"] == "United States"
+    assert "employmentType" not in doc and "validThrough" not in doc and "baseSalary" not in doc
+
+
+def test_landing_pages_and_hubs_exist(site):
+    recs = _recs(site)
+    assert (site / "jobs/index.html").is_file() and (site / "roles/index.html").is_file()
+    for key in {seo.company_key(r) for r in recs}:
+        assert (site / "jobs" / key / "index.html").is_file()
+    for slug, (_, _, keep) in seo.facets(recs).items():
+        written = (site / "roles" / slug / "index.html").is_file()
+        assert written == (sum(1 for r in recs if keep(r)) >= seo.MIN_FACET), slug
+
+
+def test_sitemap_lists_every_generated_page(site):
+    root = ET.fromstring((site / "sitemap.xml").read_text())
+    locs = {e.text for e in root.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
+    for r in _recs(site):
+        assert "https://jobsboard.dev" + seo.job_path(r) in locs
+    assert {"https://jobsboard.dev/jobs/", "https://jobsboard.dev/roles/"} <= locs
+    assert len(locs) == len(root)  # no duplicates
+
+
+def test_home_page_links_to_the_landing_pages(site):
+    text = (site / "index.html").read_text()
+    assert seo.BROWSE_MARKER not in text
+    assert '<a href="/roles/">Browse all</a>' in text and '<a href="/jobs/">By employer</a>' in text
+
+
+def test_404_page_is_not_indexed(site):
+    assert '<meta name="robots" content="noindex">' in (site / "404.html").read_text()
+
+
+def test_no_accusatory_labels_in_any_page(site):
+    for f in site.rglob("*.html"):
+        text = f.read_text().lower()
+        for word in ("fake job", "ghost job", "scam"):
+            assert word not in text, f
+
+
+def test_text_is_escaped_and_json_ld_cannot_close_its_script():
+    rec = {"canonical_id": "x:acme:1", "company": "Acme <b>", "company_slug": "acme", "title": "</script><b>x",
+           "location": "Remote", "country": "US", "work_model": "remote", "seniority": None, "category": "backend",
+           "compensation": None, "visa_sponsorship": None, "stack_tags": [], "apply_url": "https://a.example/?q=\"x",
+           "liveness": {"first_seen_at": "2026-01-02T00:00:00Z", "last_verified_at": "2026-01-03T00:00:00Z",
+                        "days_open": 1, "repost_count_90d": 0}}
+    text = seo.job_page(rec, {}, "Hello <i>\n\n- one\n\n- two", [rec])
+    markup = LD.sub("", text)  # inside JSON-LD the text is JSON, not markup
+    assert "<b>" not in markup and "<i>" not in markup
+    assert text.count("</script>") == text.count("<script")
+    assert 'href="https://a.example/?q=&quot;x"' in text
+    assert all(_ld(text))
+
+
+def test_markdown_bullets_and_paragraphs():
+    assert seo.md_to_html("Intro\n\n- a\n\n- b\n\nOutro") == "<p>Intro</p>\n<ul><li>a</li><li>b</li></ul>\n<p>Outro</p>"
+
+
+def test_slugify():
+    assert seo.slugify("Sr. Backend Engineer (Go/Rust) — NYC") == "sr-backend-engineer-go-rust-nyc"
+    assert seo.slugify("!!!") == "role"
