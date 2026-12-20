@@ -35,17 +35,17 @@ def J(company="acme", category="backend", seniority="senior", ats="greenhouse", 
 def test_lifespan_excludes_burn_in_seed_postings_unless_the_ats_dated_them():
     jobs = [
         # first seen on day 1 of observation, no ATS date: true start unknown -> excluded
-        *[J(seen=90, closed=80) for _ in range(5)],
-        # first seen on day 2 but the ATS dated it: kept (open 30 days before observation began)
-        *[J(seen=89, posted=120, closed=100) for _ in range(5)],
-        # after burn-in: 10, 20, 30, 40, 50 days to close
-        *[J(seen=70, closed=70 - n) for n in (10, 20, 30, 40, 50)],
+        *[J(seen=90, closed=80) for _ in range(20)],
+        # first seen on day 2 but the ATS dated it: kept, 20 days from publish to close
+        *[J(seen=89, posted=120, closed=100) for _ in range(15)],
+        # after burn-in: 10, 20, 30, 40, 50 days to close, three of each
+        *[J(seen=70, closed=70 - n) for n in (10, 20, 30, 40, 50) for _ in range(3)],
     ]
     out = ws.lifespans(jobs, START, NOW)
     (senior,) = out["seniority"]
-    assert senior["n"] == 10
-    assert senior["median"] == 20.0  # [10, 20, 20 x5, 30, 40, 50] -> median 20
-    assert senior["p25"] == 20.0 and senior["p75"] == 27.5
+    assert senior["n"] == 30
+    assert senior["median"] == 20.0  # 10 x3, 20 x18, 30 x3, 40 x3, 50 x3
+    assert senior["p25"] == 20.0 and senior["p75"] == 30.0
 
 
 def test_lifespan_hides_groups_below_the_minimum_n():

@@ -21,7 +21,7 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
 | 6.2 | Weekly receipts workflow, Parquet on `snapshots` branch | done (workflow not yet run) | tests/test_export_snapshot.py 2 passed; real-data snapshot 14,252 rows: jobs.csv.gz 0.8 MB, jobs.parquet 0.9 MB (zstd, read back with pyarrow); workflow YAML parses | (6.2 commit) |
 | 7.1 | SKILL.md + symlinks | done | tests/test_skill.py 6 passed (frontmatter, <500 lines, procedure, guardrails, both symlinks, served at the AI-catalog URL by a real build) | (7.1 commit) |
 | 7.2 | Token-cost benchmark | done (own targets only) | tests/test_benchmark.py 13 passed (robots, redirects, 401/402, challenge, tokens, spacing, cookies, no third-party content in results, chart, readiness); live run on jobsboard.dev only: /v1/ai.md 19.6 KB, 6,493 o200k tokens, 10/10 jobs, ~649 tokens/job; /mcp http_405 (Worker not deployed). Third-party targets not run: owner decision (MANUAL_STEPS 7) | (7.2 commit) |
-| 8.1 | README + launch kit | pending | | |
+| 8.1 | README + launch kit | done | README hero (badges, quick links, curl/MCP/one-click/skill/raw data, DuckDB query, /stats chart, benchmark teaser, 1-line PR guide); docs/launch/{show-hn,registry-submissions,social-and-outreach}.md; every live URL in the hero checked (200) except the Worker routes (not deployed) | (8.1 commit) |
 | 8.2 | Full E2E verification | pending | | |
 
 ## Phase 0 log
@@ -52,6 +52,10 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
 - 7.2: the benchmark honours robots.txt in code (a disallowed target is recorded, not fetched) because the standing
   rules forbid scraping; Jobo and StableJobs URLs are left null instead of guessed; tiktoken is added per run with
   `uv run --with tiktoken`, not as a project dependency. Third-party targets were not run (owner decision).
+- 8.1: launch docs use placeholders filled from live stats.json, not the blueprint's example numbers; registry
+  statuses (Smithery, PulseMCP, prices) are the blueprint's claims, labelled as unverified. `curl` examples use
+  `-sL` (http→https redirect). The Glama listing URL from the blueprint 404s until the server is claimed, so
+  the footer links the Glama directory for now. Lifespan groups need n ≥ 30 (blueprint), was 5.
 - 5: the existing board (filters, slider pager, footer counts) is kept; additions: longevity badge per job
   (tier.js, same thresholds as ingest/lineage.py), "hide evergreen / recycled" toggle in URL state, static
   source and the API (`hide_stalled`), agent quick bar, Atom/JSON/llms.txt discovery links, footer links incl.

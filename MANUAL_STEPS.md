@@ -37,7 +37,7 @@ Check:
 ```sh
 curl -s https://jobsboard.dev/mcp -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | head -c 300
-curl jobsboard.dev/ai?limit=5
+curl -sL "jobsboard.dev/ai?limit=5"
 ```
 
 ## 4. Official MCP Registry (namespace `dev.jobsboard/*`)
@@ -62,8 +62,9 @@ mcp-publisher publish                            # reads server.json
 ## 5. Glama, Gemini CLI gallery, Claude Code marketplace
 
 - Glama: sign in at glama.ai with GitHub, add the server `https://jobsboard.dev/mcp` and claim it with the
-  repository's `glama.json` (maintainer `sanketmuchhala`). The connector page should then be
-  `https://glama.ai/mcp/connectors/dev.jobsboard/jobs`, which the site footer links to (phase 5).
+  repository's `glama.json` (maintainer `sanketmuchhala`). Then point the footer link in `web/index.html` (now
+  the Glama directory) and the README at the listing page Glama gives you, and add its score badge to the README
+  hero (there is a placeholder comment).
 - Gemini CLI: add the GitHub topic `gemini-cli-extension` to the repository (Settings → About → Topics). The
   gallery indexes repositories with a root `gemini-extension.json`. Install check:
   `gemini extensions install https://github.com/sanketmuchhala/jobboard`.

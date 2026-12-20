@@ -78,7 +78,7 @@ curl -s https://jobsboard.dev/mcp -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | head -c 400; echo
 
 # Terminal, Markdown and browser behaviour
-curl jobsboard.dev/ai?limit=5
+curl -sL "jobsboard.dev/ai?limit=5"
 curl -s -H 'accept: text/markdown' https://jobsboard.dev/remote | head -20
 curl -sI -A 'Mozilla/5.0' https://jobsboard.dev/h1b | grep -i location     # ?tag=h1b
 

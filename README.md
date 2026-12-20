@@ -1,6 +1,109 @@
-# jobboard
+<div align="center">
 
-**https://jobsboard.dev/**
+# jobsboard.dev
+
+**Live tech jobs straight from employers' own ATS boards: for humans, `curl`, and AI agents.**
+Hourly. Free. Every Apply link goes to the employer, never an aggregator.
+
+[![Live roles](https://jobsboard.dev/badges/live-roles.svg)](https://jobsboard.dev/)
+[![90-day repost rate](https://jobsboard.dev/badges/repost-rate.svg)](https://jobsboard.dev/stats/)
+[![Agent-native](https://jobsboard.dev/badges/agent-ready.svg)](https://jobsboard.dev/llms.txt)
+<!-- Glama score badge: add once the server is claimed on Glama (MANUAL_STEPS.md section 5) -->
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+[Live board](https://jobsboard.dev/) · [Weekly stats](https://jobsboard.dev/stats/) ·
+[Token-cost benchmark](benchmark/) · [Add a company (1-line PR)](#add-a-company-in-30-seconds)
+
+</div>
+
+800 company boards (Greenhouse, Lever, Ashby, Workday) are read through their public APIs every hour, filtered to
+computer-science roles by a deterministic classifier, and published as a static site, JSON, Markdown, Atom feeds,
+an MCP server and a weekly open-data snapshot. No sign-up, no tracking links, no paid APIs, no LLM in the pipeline.
+
+## Try it in 5 seconds
+
+**1. Terminal**
+
+```sh
+curl -sL jobsboard.dev/ai        # AI/ML roles as a table (plain text in a terminal, Markdown for agents)
+curl -sL jobsboard.dev/fresh     # first seen in the last 24 hours, no reposts
+curl -sL jobsboard.dev/remote    # remote roles
+curl -sL jobsboard.dev/h1b       # roles that state visa sponsorship
+```
+
+> `-L` follows the http→https redirect. The short routes and `/mcp` are served by a Cloudflare Worker
+> ([docs/cloudflare-setup.md](docs/cloudflare-setup.md)); until it is deployed, use the static files below,
+> for example `curl -sL jobsboard.dev/v1/ai.md`.
+
+**2. One-line MCP install** (remote, no auth, 6 read-only tools: `search_jobs`, `get_job`, `list_fresh_jobs`,
+`get_company_ghost_stats`, `search`, `fetch`)
+
+```sh
+claude mcp add --transport http jobsboard https://jobsboard.dev/mcp            # Claude Code
+gemini mcp add -s user --transport http jobsboard https://jobsboard.dev/mcp    # Gemini CLI
+copilot mcp add --transport http jobsboard https://jobsboard.dev/mcp           # GitHub Copilot CLI
+```
+
+One click: [Install in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522jobsboard%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fjobsboard.dev%252Fmcp%2522%257D) ·
+[Add to Cursor](https://cursor.com/install-mcp?name=jobsboard&config=eyJ1cmwiOiJodHRwczovL2pvYnNib2FyZC5kZXYvbWNwIn0%3D) ·
+[Connect in Claude](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=jobsboard.dev&connectorUrl=https%3A%2F%2Fjobsboard.dev%2Fmcp)
+
+**3. A local, private resume matcher**
+
+```sh
+npx skills add sanketmuchhala/jobboard
+```
+
+Installs [`local-resume-job-scout`](skills/local-resume-job-scout/SKILL.md): your agent reads your resume on your
+machine, sends only generic filters to the MCP server, and returns a scored top 5 with honest gaps. It never
+uploads the resume and never applies for you.
+
+**4. Raw data**
+
+| | |
+|---|---|
+| Markdown | [`/v1/ai.md`](https://jobsboard.dev/v1/ai.md) · [`/v1/fresh-24h.md`](https://jobsboard.dev/v1/fresh-24h.md) · [`/v1/remote.md`](https://jobsboard.dev/v1/remote.md) · [`/v1/h1b.md`](https://jobsboard.dev/v1/h1b.md) |
+| JSON | [`/v1/jobs.json`](https://jobsboard.dev/v1/jobs.json) · [`/v1/jobs.jsonl`](https://jobsboard.dev/v1/jobs.jsonl) · [`/v1/schema.json`](https://jobsboard.dev/v1/schema.json) · [`/v1/companies.json`](https://jobsboard.dev/v1/companies.json) |
+| Atom | [`/feeds/all.xml`](https://jobsboard.dev/feeds/all.xml) plus per-category and per-company feeds |
+| Parquet / CSV (weekly, CC-BY-4.0) | [`jobs.parquet`](https://raw.githubusercontent.com/sanketmuchhala/jobboard/snapshots/latest/jobs.parquet) · [`jobs.csv.gz`](https://raw.githubusercontent.com/sanketmuchhala/jobboard/snapshots/latest/jobs.csv.gz) |
+
+Query the Parquet file in the browser with [DuckDB-WASM](https://shell.duckdb.org/), no download:
+
+```sql
+SELECT category, count(*) AS n, median(comp_min_usd) AS median_min_usd
+FROM 'https://raw.githubusercontent.com/sanketmuchhala/jobboard/snapshots/latest/jobs.parquet'
+GROUP BY 1 ORDER BY n DESC;
+```
+
+## Weekly receipts
+
+<a href="https://jobsboard.dev/stats/"><img src="https://jobsboard.dev/stats/charts/longevity-breakdown.svg" alt="How long open roles have been visible, by category" width="720"></a>
+
+Every Sunday: longevity by category, median time to close, AI coding tools named in job descriptions, pay and
+visa transparency by ATS, and net hiring velocity on a constant employer panel, at [jobsboard.dev/stats](https://jobsboard.dev/stats/).
+Everything is observed from public ATS snapshots; a long-open role is often evergreen or multi-headcount hiring, and
+nothing here is a judgment about any employer.
+
+## Token-cost benchmark
+
+How many tokens does an agent spend to get 10 usable jobs? [`benchmark/`](benchmark/) measures it logged out,
+honouring robots.txt, keeping only aggregate numbers. On jobsboard.dev's own Markdown feed: 19.6 KB, ~6,500
+`o200k_base` tokens for 100 roles with direct links (measured 2026-12-20). The comparative run against other
+sources is documented in [benchmark/README.md](benchmark/README.md).
+
+Once the server is claimed on [Glama](https://glama.ai/mcp/connectors), its listing page offers a live inspector.
+
+## Add a company in 30 seconds
+
+1. Find the company's job board: `boards.greenhouse.io/<token>`, `jobs.lever.co/<token>`, `jobs.ashbyhq.com/<token>`.
+2. Add one line to [`data/companies.csv`](data/companies.csv):
+   `acme,Acme,greenhouse,acme,B,other,https://boards.greenhouse.io/acme,`
+3. Open a pull request. The [roster check](.github/workflows/pr-company-check.yml) validates the row and probes
+   that board's public API once, then comments with the result.
+
+Check locally with `uv run python scripts/validate_companies.py data/companies.csv`.
+
+## How it works
 
 A computer-science job board where every Apply link goes straight to the employer. Jobs come from
 companies' own public job boards: the documented APIs of Greenhouse, Lever and Ashby, and the
@@ -36,7 +139,7 @@ location, work mode, salary and visa signals, and you can filter by any of them.
 | `api/` | read-only WSGI API: `params.py` (validation), `query.py` (search, facets), `app.py`, `server.py` |
 | `web/` | the board: `index.html`, `assets/js/` (ES modules, no build step), `config.js` (`API_BASE`), `tests/` (jsdom) |
 | `refresh/expiry.py` | nightly check: re-GET each `apply_url`; 404 or 410 marks the job expired |
-| `config/companies.yml` | the 77 verified boards to ingest (46 Greenhouse, 16 Ashby, 12 Workday, 3 Lever) |
+| `data/companies.csv` | the roster: 800 verified boards (383 Ashby, 330 Greenhouse, 71 Lever, 12 Workday; 160 tier A fetched hourly); `config/companies.yml` is the older format, still read when the CSV is absent |
 | `config/company_candidates.yml`, `reports/company_verification.{json,md}` | candidate list and the last live verification report |
 | `.github/workflows/collect-jobs.yml` | "Hourly ingest": GitHub scraper at :17 every hour (tier A + one tier-B shard), runs `ingest/cycle.py` |
 | `ingest/cycle.py`, `ingest/github_store.py` | one collection cycle against the GitHub store (release databases, history commits, Pages trigger) |
@@ -53,7 +156,7 @@ Requires [uv](https://docs.astral.sh/uv/) (Python 3.12 is installed by uv). Node
 ```sh
 make setup            # uv sync
 make migrate          # apply schema migrations (python -m db.migrate; --check lists pending ones)
-make ingest           # fetch every board in config/companies.yml (classifies and enriches as it stores)
+make ingest           # fetch every board in data/companies.csv (classifies and enriches as it stores)
 make backfill         # classify/enrich rows that are pending or stale (idempotent, resumable)
 make refresh          # expiry check (re-GET apply URLs)
 make export           # write public/ (the board plus data/jobs.json and data/jobs.csv)

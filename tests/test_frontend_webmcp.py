@@ -100,11 +100,11 @@ def test_atom_autodiscovery_links():
 
 def test_glama_backlink_in_footer():
     footer = INDEX[INDEX.index("<footer"):INDEX.index("</footer>")]
-    assert 'href="https://glama.ai/mcp/connectors/dev.jobsboard/jobs"' in footer
+    assert 'href="https://glama.ai/mcp/connectors' in footer  # the listing URL replaces this once claimed
 
 
 def test_quickbar_commands_and_observational_note():
-    assert 'data-copy="curl jobsboard.dev/ai"' in INDEX
+    assert 'data-copy="curl -sL jobsboard.dev/ai"' in INDEX
     assert "claude mcp add --transport http jobsboard https://jobsboard.dev/mcp" in INDEX
     assert "npx skills add" in INDEX
     low = INDEX.lower()

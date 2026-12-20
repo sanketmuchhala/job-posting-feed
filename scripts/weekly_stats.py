@@ -39,7 +39,7 @@ SITE = "https://jobsboard.dev"
 REPO = "sanketmuchhala/jobboard"
 DATA_BRANCH_RAW = f"https://raw.githubusercontent.com/{REPO}/snapshots/latest"
 BURN_IN_DAYS = 7
-MIN_N = 5
+MIN_N = 30  # smallest group whose lifespan quartiles are plotted
 WEEKS = 12
 
 # ----- palette (dataviz reference instance, light mode) -----
