@@ -217,12 +217,13 @@ def search(db: DB, p: Params, now: datetime | None = None, tax: Taxonomy | None 
             withheld += 1
             continue
         results.append(_row(r, tax))
+    ((data_revision,),) = db.query("SELECT revision FROM collection_state WHERE id = 1")
     body = {
         "results": results,
         "meta": {
             "total": total, "page": p.page, "page_size": p.page_size,
             "pages": (total + p.page_size - 1) // p.page_size, "sort": p.sort,
-            "taxonomy_version": tax.version, "withheld": withheld,
+            "taxonomy_version": tax.version, "withheld": withheld, "data_revision": data_revision,
             "generated_at": now.replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         },
     }

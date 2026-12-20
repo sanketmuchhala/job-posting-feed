@@ -15,6 +15,7 @@ import json
 import logging
 import os
 from collections.abc import Callable, Iterable
+from datetime import UTC, datetime
 
 from api.params import ParamError, parse
 from api.query import search
@@ -91,6 +92,20 @@ def make_app(database_url: str | None = None, open_db: Callable[[], DB] | None =
                 finally:
                     db.close()
                 return _json(start_response, "200 OK", body)
+            if route == "/status":
+                db = opener()
+                try:
+                    ((revision, started, completed, successful, health),) = db.query(
+                        "SELECT revision, last_started_at, last_completed_at, last_successful_at, health "
+                        "FROM collection_state WHERE id = 1")
+                finally:
+                    db.close()
+                age = ((datetime.now(UTC) - datetime.fromisoformat(successful)).total_seconds()
+                       if successful else None)
+                return _json(start_response, "200 OK", {
+                    "revision": revision, "last_started_at": started, "last_completed_at": completed,
+                    "data_updated_at": successful, "health": health, "stale": age is None or age > 43200,
+                })
             if route == "/health":
                 db = opener()
                 try:

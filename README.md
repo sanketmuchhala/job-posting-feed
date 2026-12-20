@@ -174,6 +174,10 @@ curl 'http://127.0.0.1:8000/api/jobs?salary_min=120000&currency=USD&salary_perio
 On the 15,156-row SQLite database these took 2–160 ms each, facets included; the first request
 after start also checks the schema (about 0.6 s).
 
+API-first failover, freshness polling, workflow separation, and Railway cutover are
+documented in [docs/api-first.md](docs/api-first.md). These changes require a configured
+hosted database and API URL before they can serve fresh live data.
+
 **Hosting is not set up yet**, so the API is not public; `IMPLEMENTATION_ROADMAP.md` has the
 proposed plan. To deploy, run `api.app:app` under a production WSGI server behind HTTPS with a
 read-only database role. Then set `API_BASE` in `web/config.js` to the https URL, or to

@@ -16,6 +16,7 @@ from pathlib import Path
 import httpx
 
 from db import store
+from ingest import state as collection_state
 from ingest.base import BoardNotFound, Company
 from ingest.config import DEFAULT_PATH, load_companies
 from ingest.dedupe import dedupe
@@ -140,7 +141,12 @@ def main(argv: list[str] | None = None) -> int:
     db = store.connect(args.database_url)
     client = PoliteClient()
     try:
+        collection_state.started(db)
         r = ingest(db, client, companies)
+        collection_state.completed(db, r)
+    except Exception:
+        collection_state.failed(db)
+        raise
     finally:
         client.close()
         db.close()

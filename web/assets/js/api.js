@@ -38,7 +38,10 @@ export function createServerSource(apiBase, fetchImpl = globalThis.fetch.bind(gl
       });
       let body = null;
       try { body = await res.json(); } catch { /* not JSON */ }
-      if (!res.ok) throw new SourceError(`HTTP ${res.status}`, body && body.details);
+      if (!res.ok) {
+        const error = new SourceError(`HTTP ${res.status}`, body && body.details);
+        error.status = res.status; throw error;
+      }
       if (!body || !Array.isArray(body.results) || !body.meta) throw new SourceError("unexpected response");
       return body;
     },
@@ -49,7 +52,7 @@ export function createLazyStaticSource(url, fetchImpl = globalThis.fetch.bind(gl
   let ready = null;
   const load = () => {
     if (!ready) {
-      ready = fetchImpl(url, { cache: "no-cache", credentials: "omit" }).then((r) => {
+      ready = fetchImpl(url, { cache: "no-cache", credentials: "omit", signal: AbortSignal.timeout(8000) }).then((r) => {
         if (!r.ok) throw new SourceError(`HTTP ${r.status}`);
         return r.json();
       }).then((data) => createStaticSource(data, opts));
@@ -75,5 +78,60 @@ export function createLazyStaticSource(url, fetchImpl = globalThis.fetch.bind(gl
 
 export function chooseSource(config, fetchImpl) {
   const base = safeApiBase(config && config.API_BASE);
-  return base ? createServerSource(base, fetchImpl) : createLazyStaticSource("data/jobs.json", fetchImpl);
+  return base ? createResilientSource(base, fetchImpl) : createLazyStaticSource("data/jobs.json", fetchImpl);
+}
+
+// API results first; status diagnoses failures/freshness, never substitutes metadata
+// for job rows. A snapshot fallback is explicitly stale and retains its own date.
+export function createResilientSource(apiBase, fetchImpl = globalThis.fetch.bind(globalThis), timeoutMs = 8000) {
+  const server = createServerSource(apiBase, fetchImpl);
+  const snapshot = createLazyStaticSource("data/jobs.json", fetchImpl);
+  const source = {
+    kind: "server", statusInfo: null, fallbackReason: "",
+    async status(signal) {
+      const res = await fetchImpl(`${safeApiBase(apiBase)}/api/status`, {
+        signal, cache: "no-cache", credentials: "omit", headers: { Accept: "application/json" },
+      });
+      if (!res.ok) throw new SourceError(`HTTP ${res.status}`);
+      const body = await res.json();
+      if (!body || !Number.isInteger(body.revision) || typeof body.stale !== "boolean")
+        throw new SourceError("unexpected status response");
+      source.statusInfo = body;
+      return body;
+    },
+    async search(state, signal) {
+      const controller = new AbortController();
+      const abort = () => controller.abort();
+      if (signal?.aborted) throw new DOMException("aborted", "AbortError");
+      signal?.addEventListener("abort", abort, { once: true });
+      const timer = setTimeout(abort, timeoutMs);
+      try {
+        const body = await server.search(state, controller.signal);
+        source.kind = "server"; source.fallbackReason = "";
+        delete source.allMatches; source.counts = null;
+        return body;
+      } catch (error) {
+        if (signal?.aborted) throw new DOMException("aborted", "AbortError");
+        // Invalid filters should stay visible as errors, not different snapshot results.
+        if (error.status === 400) throw error;
+        try {
+          const statusController = new AbortController();
+          const statusTimer = setTimeout(() => statusController.abort(), Math.min(timeoutMs, 3000));
+          try { await source.status(statusController.signal); } finally { clearTimeout(statusTimer); }
+        } catch { source.statusInfo = null; }
+        if (signal?.aborted) throw new DOMException("aborted", "AbortError");
+        const body = await snapshot.search(state, signal);
+        source.kind = "static";
+        source.allMatches = (state) => snapshot.allMatches(state);
+        source.fallbackReason = "Live jobs API unavailable. Showing a saved snapshot; results may be stale.";
+        source.generatedAt = snapshot.generatedAt;
+        source.counts = snapshot.counts;
+        return body;
+      } finally {
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", abort);
+      }
+    },
+  };
+  return source;
 }

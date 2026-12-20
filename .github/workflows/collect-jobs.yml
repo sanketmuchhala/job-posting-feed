@@ -1,0 +1,47 @@
+name: Collect jobs
+on:
+  schedule:
+    - cron: '23 3 * * *'
+    - cron: '23 9,15,21 * * *'
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: Also run expiry checks
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: jobboard-collector
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-slim
+    timeout-minutes: 30
+    environment: collector
+    env:
+      DATABASE_URL: ${{ secrets.COLLECTOR_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+          enable-cache: true
+      - run: uv sync --frozen --extra postgres
+      - name: Require persistent Postgres
+        run: |
+          python - <<'PY'
+          import os
+          url = os.environ.get('DATABASE_URL', '')
+          if not url.startswith(('postgresql://', 'postgres://')):
+              raise SystemExit('Configure COLLECTOR_DATABASE_URL with persistent Postgres; SQLite fallback is disabled.')
+          PY
+      - name: Collect, classify, and publish freshness
+        env:
+          CHECK_EXPIRY: ${{ github.event.schedule == '23 3 * * *' || inputs.refresh == true }}
+        run: |
+          if [ "$CHECK_EXPIRY" = "true" ]; then
+            uv run python -m ingest.collect --refresh
+          else
+            uv run python -m ingest.collect
+          fi
