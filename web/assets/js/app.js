@@ -3,10 +3,11 @@
 // Requests carry a sequence number and an AbortController, so a slow, older response never overwrites
 // a newer one.
 
-import { MULTI, SORTS, activeCount, effectiveSort, parseState, toQuery, toggle, update } from "./state.js";
+import { MULTI, POSTED, SORTS, activeCount, effectiveSort, parseState, toQuery, toggle, update } from "./state.js";
 import { loadKnownLogos } from "./logos.js";
 import { LEVEL_GROUPS, applyFinder, finderFromState, loadFinder, saveFinder } from "./finder.js";
-import { STATUS_LABELS, buildSidebar, chipsFor, el, fmt, renderChips, renderFacet, renderMessage,
+import { GROUPS as QUICK, SEVERAL, VALUES as QUICK_VALUES, fieldsFromState, stateFromFields } from "./quickfilters.js";
+import { STATUS_LABELS, VALUE_LABELS, buildSidebar, chipsFor, el, fmt, renderChips, renderFacet, renderMessage,
   renderResults } from "./render.js";
 
 const SEARCH_DELAY = 250;
@@ -24,6 +25,38 @@ export function start({ doc = document, win = window, source, now = () => new Da
   const filterText = {};
 
   buildSidebar(doc, $("facets"));
+  // Quick filters inside #board-form (declarative WebMCP): fixed values now, category labels with the facets.
+  for (const g of Object.keys(QUICK_VALUES)) {
+    $(`qf-${g}`).append(...QUICK_VALUES[g].map((v) => el(doc, "option", { value: v,
+      text: (VALUE_LABELS[g] && VALUE_LABELS[g][v]) || v })));
+  }
+  $("qf-posted_within").append(...POSTED.map((d) => el(doc, "option", { value: String(d),
+    text: d === 1 ? "Past 24 hours" : `Past ${d} days` })));
+  function setQuickSelect(select, value) {
+    let several = select.querySelector(`option[value="${SEVERAL}"]`);
+    if (value === SEVERAL && !several) {
+      several = el(doc, "option", { value: SEVERAL, text: "Several (see filters)" });
+      select.append(several);
+    }
+    if (value !== SEVERAL && several) several.remove();
+    if (value && !select.querySelector(`option[value="${value}"]`)) {
+      select.append(el(doc, "option", { value, text: value }));  // label arrives with the next facet counts
+    }
+    select.value = value;
+  }
+  function syncQuick() {
+    const f = fieldsFromState(state);
+    for (const g of QUICK) setQuickSelect($(`qf-${g}`), f[g]);
+    $("qf-posted_within").value = f.posted_within;
+    $("qf-hide_stalled").checked = f.hide_stalled;
+  }
+  function quickFields() {
+    const out = {};
+    for (const g of QUICK) out[g] = $(`qf-${g}`).value;
+    out.posted_within = $("qf-posted_within").value;
+    out.hide_stalled = $("qf-hide_stalled").checked;
+    return out;
+  }
   $("pref-level").append(...LEVEL_GROUPS.map((g) => el(doc, "option", { value: g.id, text: g.label })));
   const CUSTOM = "custom";
   function setFinderSelect(select, value) {
@@ -45,6 +78,10 @@ export function start({ doc = document, win = window, source, now = () => new Da
       .map((i) => el(doc, "option", { value: i.value, text: `${i.label || i.value} (${fmt(i.count)})` }));
     select.replaceChildren(el(doc, "option", { value: "", text: "Any type of role" }), ...options);
     setFinderSelect(select, current);
+    const quick = $("qf-category");
+    quick.replaceChildren(el(doc, "option", { value: "", text: "Any category" }),
+      ...options.map((o) => o.cloneNode(true)));
+    setQuickSelect(quick, fieldsFromState(state).category);
   }
   function syncFinder() {
     const f = finderFromState(state);
@@ -99,6 +136,7 @@ export function start({ doc = document, win = window, source, now = () => new Da
     $("filter-count").textContent = n ? String(n) : "";
     $("clear-all").hidden = !(n || state.q.trim());
     syncFinder();
+    syncQuick();
   }
 
   function renderFacets() {
@@ -248,8 +286,12 @@ export function start({ doc = document, win = window, source, now = () => new Da
       e.preventDefault();
       clearTimeout(timer);
       const sort = SORTS.includes($("sort").value) ? $("sort").value : null;
-      commit(update(state, { q: $("q").value.slice(0, 200), sort }));
+      commit(stateFromFields(update(state, { q: $("q").value.slice(0, 200), sort }), quickFields()));
     });
+  }
+  // People change one quick filter at a time; each change applies at once, like the sidebar.
+  for (const id of [...QUICK.map((g) => `qf-${g}`), "qf-posted_within", "qf-hide_stalled"]) {
+    $(id).addEventListener("change", () => commit(stateFromFields(state, quickFields())));
   }
   $("q").addEventListener("keydown", (e) => {
     if (e.key === "Enter") { clearTimeout(timer); commit(update(state, { q: $("q").value.slice(0, 200) }), { push: false }); }

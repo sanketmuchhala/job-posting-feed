@@ -52,7 +52,7 @@
         <p id="finder-note" class="finder-note">Pick both and the board shows only those roles. We remember it on this device.</p>
       </section>
       <form id="board-form" class="board-top" role="search" toolname="filter_jobs_ui"
-            tooldescription="Filter the visible job list on this page by keywords and sort order. Results show live technology roles with direct employer apply links."
+            tooldescription="Filter the visible job list on this page by keywords, category, level, work mode, visa sponsorship, posting age and sort order. Results show live technology roles with direct employer apply links."
             toolautosubmit>
         <input id="q" name="q" class="search" type="search" placeholder="Search roles, companies, skills   ( / )" autocomplete="off" aria-label="Search jobs" maxlength="200"
                toolparamdescription="Keywords matched against job title, company and location, e.g. rust backend">
@@ -66,6 +66,31 @@
           <option value="salary_asc">Lowest pay</option>
         </select>
         <button id="filters-toggle" class="btn filters-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Filters <span id="filter-count" class="mono"></span></button>
+        <div class="quick-filters" id="quick-filters">
+          <select id="qf-category" name="category" class="select" aria-label="Category"
+                  toolparamdescription="Role category: ai, data, software-engineering, cloud-devops, cybersecurity, database, hardware, research, technical-product, engineering-leadership">
+            <option value="">Any category</option>
+          </select>
+          <select id="qf-seniority" name="seniority" class="select" aria-label="Seniority"
+                  toolparamdescription="Seniority: intern, entry, mid, senior, staff, principal, lead, manager, director, executive or unknown (not stated)">
+            <option value="">Any level</option>
+          </select>
+          <select id="qf-work_mode" name="work_mode" class="select" aria-label="Work mode"
+                  toolparamdescription="Work mode: remote, hybrid, onsite or unknown (not stated)">
+            <option value="">Any work mode</option>
+          </select>
+          <select id="qf-visa" name="visa" class="select" aria-label="Visa sponsorship"
+                  toolparamdescription="Visa sponsorship stated in the posting: yes, conditional (case by case), no, or unknown (not stated)">
+            <option value="">Any visa status</option>
+          </select>
+          <select id="qf-posted_within" name="posted_within" class="select" aria-label="Posted within"
+                  toolparamdescription="Only roles first seen within this many days: 1, 3, 7, 14 or 30. Empty for any age">
+            <option value="">Any time</option>
+          </select>
+          <label class="check qf-check"><input id="qf-hide_stalled" name="hide_stalled" type="checkbox" value="true"
+                 toolparamdescription="Check to hide roles open over 60 days or reposted 3+ times in 90 days (evergreen or recycled)">
+            Hide evergreen</label>
+        </div>
       </form>
       <div class="board-body">
         <aside id="sidebar" class="sidebar" aria-label="Filters">

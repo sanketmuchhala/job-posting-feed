@@ -294,7 +294,15 @@ div.stats:empty { display: none; }
 
 /* ----- CS board: sidebar filters (desktop), drawer (mobile) ----- */
 .page-wide { max-width: 1180px; }
-.board-top { display: flex; gap: 8px; align-items: center; margin-bottom: 20px; }
+.board-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 20px; }
+.quick-filters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: 8px; align-items: center;
+  flex-basis: 100%; }
+.quick-filters .select { width: 100%; min-width: 0; }
+@media (max-width: 720px) {
+  .quick-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .board-top .quick-filters .select { flex: none; }
+}
+.qf-check { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--text-muted); }
 .board-top .search { flex: 1 1 auto; }
 .filters-toggle { display: none; }
 .board-body { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 32px; align-items: start; }

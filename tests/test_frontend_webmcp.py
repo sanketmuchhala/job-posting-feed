@@ -64,7 +64,8 @@ def test_declarative_webmcp_form():
     body = INDEX[INDEX.index('<form id="board-form"'):INDEX.index("</form>")]
     fields = parse(body).found
     named = [a for t, a in fields if t in ("input", "select", "textarea") and a.get("name")]
-    assert {a["name"] for a in named} == {"q", "sort"}
+    assert {a["name"] for a in named} == {"q", "sort", "category", "seniority", "work_mode", "visa", "posted_within",
+                                          "hide_stalled"}
     for a in named:
         assert 0 < len(a.get("toolparamdescription", "")) <= 150, a
 
