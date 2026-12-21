@@ -8,7 +8,7 @@ Hourly. Free. Every Apply link goes to the employer, never an aggregator.
 [![Live roles](https://jobsboard.dev/badges/live-roles.svg)](https://jobsboard.dev/)
 [![90-day repost rate](https://jobsboard.dev/badges/repost-rate.svg)](https://jobsboard.dev/stats/)
 [![Agent-native](https://jobsboard.dev/badges/agent-ready.svg)](https://jobsboard.dev/llms.txt)
-<!-- Glama score badge: add once the server is claimed on Glama (MANUAL_STEPS.md section 5) -->
+[![Glama MCP score](https://glama.ai/mcp/connectors/dev.jobsboard/jobs/badges/score.svg)](https://glama.ai/mcp/connectors/dev.jobsboard/jobs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [Live board](https://jobsboard.dev/) · [Weekly stats](https://jobsboard.dev/stats/) ·
@@ -91,7 +91,8 @@ honouring robots.txt, keeping only aggregate numbers. On jobsboard.dev's own Mar
 `o200k_base` tokens for 100 roles with direct links (measured 2026-12-20). The comparative run against other
 sources is documented in [benchmark/README.md](benchmark/README.md).
 
-Once the server is claimed on [Glama](https://glama.ai/mcp/connectors), its listing page offers a live inspector.
+The MCP server is listed on Glama: [glama.ai/mcp/connectors/dev.jobsboard/jobs](https://glama.ai/mcp/connectors/dev.jobsboard/jobs)
+(score, tool definitions and a live inspector).
 
 ## Add a company in 30 seconds
 

@@ -10,7 +10,8 @@ below, which need your logins. Do them in order. Each step says how to check tha
 3. Deploy the Worker: `cd worker && npx wrangler login && npm run deploy`; check `curl -sL jobsboard.dev/ai`
    and `claude mcp add --transport http jobsboard https://jobsboard.dev/mcp` (section 3).
 4. Official MCP Registry: DNS TXT on the apex, `mcp-publisher publish` (section 4).
-5. Claim the server on Glama, then update the footer link and README badge (section 5).
+5. ~~Claim the server on Glama, then update the footer link and README badge~~ done: listed at
+   glama.ai/mcp/connectors/dev.jobsboard/jobs, rated A; footer link and README badge point there (section 5).
 6. Add repository topics (`gemini-cli-extension`, `mcp`, `mcp-server`, `agent-skills`, `claude-code`, `webmcp`,
    `open-data`, `job-board`) (section 5 and docs/launch/registry-submissions.md).
 7. Register the WebMCP Origin Trial and put the token in `config/webmcp_tokens.json` (section 6).
@@ -76,10 +77,9 @@ mcp-publisher publish                            # reads server.json
 
 ## 5. Glama, Gemini CLI gallery, Claude Code marketplace
 
-- Glama: sign in at glama.ai with GitHub, add the server `https://jobsboard.dev/mcp` and claim it with the
-  repository's `glama.json` (maintainer `sanketmuchhala`). Then point the footer link in `web/index.html` (now
-  the Glama directory) and the README at the listing page Glama gives you, and add its score badge to the README
-  hero (there is a placeholder comment).
+- Glama: done. Listing https://glama.ai/mcp/connectors/dev.jobsboard/jobs (badge
+  .../badges/score.svg answered 200 image/svg+xml on 2026-12-21: "rated A", 6 tools). The shared footer
+  (`ingest/seo.py` GLAMA) and the README hero badge and link point there.
 - Gemini CLI: add the GitHub topic `gemini-cli-extension` to the repository (Settings → About → Topics). The
   gallery indexes repositories with a root `gemini-extension.json`. Install check:
   `gemini extensions install https://github.com/sanketmuchhala/jobboard`.

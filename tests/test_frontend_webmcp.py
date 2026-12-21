@@ -108,7 +108,14 @@ def test_atom_autodiscovery_links():
 
 def test_glama_backlink_in_footer():
     footer = INDEX[INDEX.index("<footer"):INDEX.index("</footer>")]
-    assert 'href="https://glama.ai/mcp/connectors' in footer  # the listing URL replaces this once claimed
+    assert 'href="https://glama.ai/mcp/connectors/dev.jobsboard/jobs"' in footer  # the claimed listing
+
+
+def test_readme_links_the_glama_listing_and_its_score_badge():
+    readme = (WEB.parent / "README.md").read_text()
+    listing = "https://glama.ai/mcp/connectors/dev.jobsboard/jobs"
+    assert f"[![Glama MCP score]({listing}/badges/score.svg)]({listing})" in readme
+    assert "Glama score badge: add once" not in readme
 
 
 def test_agent_commands_live_on_the_import_page_and_observational_note():
