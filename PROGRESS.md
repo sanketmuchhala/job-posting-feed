@@ -18,11 +18,12 @@ for the owner: [MANUAL_STEPS.md](MANUAL_STEPS.md).
 | 4.3 | curl mode, Markdown negotiation, Worker tests, Cloudflare docs | done | vitest 46 passed; real-data render through the bundled Worker (/ai table, list_fresh_jobs); bundle 809.6 KiB / 132.4 KiB gz | (4.3 commit) |
 | 5 | Frontend: badges, Atom links, WebMCP | done | pytest 553 passed / 3 skipped (13 frontend/WebMCP); npm 47 passed; real-data export renders; visual check in a browser not done (no browser run in this session) | (phase 5 commit) |
 | 6.1 | Weekly stats, 5 SVG charts, OG card | done | tests/test_weekly_stats.py 14 passed; real-data run (14,252 open roles, 171 employers) rendered and checked visually (Quick Look); PNG needs rsvg-convert (CI installs it, not run locally) | 3bdb76c |
-| 6.2 | Weekly receipts workflow, Parquet on `snapshots` branch | done (workflow not yet run) | tests/test_export_snapshot.py 2 passed; real-data snapshot 14,252 rows: jobs.csv.gz 0.8 MB, jobs.parquet 0.9 MB (zstd, read back with pyarrow); workflow YAML parses | (6.2 commit) |
+| 6.2 | Weekly receipts workflow, Parquet on `snapshots` branch | done (runs 50617071480 and 50705430072 green) | tests/test_export_snapshot.py 2 passed; real-data snapshot 14,252 rows: jobs.csv.gz 0.8 MB, jobs.parquet 0.9 MB (zstd, read back with pyarrow); workflow YAML parses | (6.2 commit) |
 | 7.1 | SKILL.md + symlinks | done | tests/test_skill.py 6 passed (frontmatter, <500 lines, procedure, guardrails, both symlinks, served at the AI-catalog URL by a real build) | (7.1 commit) |
 | 7.2 | Token-cost benchmark | done (own targets only) | tests/test_benchmark.py 13 passed (robots, redirects, 401/402, challenge, tokens, spacing, cookies, no third-party content in results, chart, readiness); live run on jobsboard.dev only: /v1/ai.md 19.6 KB, 6,493 o200k tokens, 10/10 jobs, ~649 tokens/job; /mcp http_405 (Worker not deployed). Third-party targets not run: owner decision (MANUAL_STEPS 7) | (7.2 commit) |
 | 8.1 | README + launch kit | done | README hero (badges, quick links, curl/MCP/one-click/skill/raw data, DuckDB query, /stats chart, benchmark teaser, 1-line PR guide); docs/launch/{show-hn,registry-submissions,social-and-outreach}.md; every live URL in the hero checked (200) except the Worker routes (not deployed) | (8.1 commit) |
-| 8.2 | Full E2E verification | done | see "Final verification" below | (8.2 commit) |
+| 8.2 | Full E2E verification | done | see "Final verification" below | 6369799 |
+| 9 | Audit P1 + P2 fixes (AUDIT_REPORT.md section 5) | done except roster re-sector (no evidence) and Worker redeploy (owner approval) | see "Audit fixes" below | 70fcb6a … this commit |
 
 ## Phase 0 log
 
@@ -119,10 +120,35 @@ All commands run locally on the committed code; the data checks use the newest s
 | Weekly stats | `scripts/weekly_stats.py` | 10,497 open roles, 115 employers; 5 SVGs + OG SVG (PNG in CI) |
 | Live collection | scheduled run 50648469671 | stored in 513 s (fetch 296, enrich backfill 85, lineage 41, pack 74) |
 | Weekly receipts | dispatched run 50617071480 | all steps green; snapshots branch serves Parquet with `access-control-allow-origin: *` |
-| Live URLs | curl of 19 static URLs on jobsboard.dev | all 200; `/mcp` 301 and `/ai` 404 until the Worker is deployed |
+| Live URLs | curl of 19 static URLs on jobsboard.dev | all 200; `/mcp` 301 and `/ai` 404 at the time (the Worker has since been deployed: see below) |
 
 Not verified here: the Worker in production (needs the owner's Cloudflare login), the comparative benchmark
 (owner decision), visual checks of the board in a real browser, and Postgres-backed tests.
 
 Commits: `git log --oneline 352818e^..HEAD`.
 
+## Audit fixes (2026-12-21)
+
+The P1 and P2 items of AUDIT_REPORT.md, one commit each, all pushed to `main`:
+
+| Item | Commit | Result |
+|---|---|---|
+| Search coverage (P1-1) | 70fcb6a | Compact index format 2 holds all 12,948 roles in 328,033 B gz (snapshot 2026-12-20); `v1/index/{category}.json` hold every role; Worker and WebMCP read the category file or merge them when the full index is trimmed. `index-compact.json` stays format 1 (6,325 roles) until the new Worker is deployed |
+| MCP 63.8 % (H1) | bfd365b | Not a false positive: 409 roles (3.2 %) at 104 of 163 employers name the Model Context Protocol. Real false positives fixed (Cursor in customer lists, 42 roles); MCP context window 120 chars; employer and role shares both shown |
+| /about (P1-2) | 4d53091 | Crawler identity, polling policy, sources, disclaimer, opt-out and contact; in sitemap and footer |
+| unregisterTool (P1-3) | 0a1b32c | Removed; tools go away only when their registration signal aborts |
+| Declarative filters (P1-4) | b6dd1bf | Category, level, work mode, visa, posted-within and hide-stalled inside `#board-form`, synced both ways |
+| JD cap (P1-5) | 0815996 | 0 of 32,490 descriptions over 4,000 chars (was 1,024, max 4,005) |
+| Lever EU (P1-6) | e517776 | `eu/{slug}` roster tokens read from api.eu.lever.co; ≥ 1.0 s between Lever requests |
+| Homepage payload (P1-7) | 077c27c | `data/board/cs.json` 862 KB gz first, `other.json` 1.17 MB only for non-CS views (was `data/jobs.json` 2.57 MB) |
+| Benchmark walls (P2-6) | e63c643 | jobo_mcp `http_401`, stablejobs `http_402`, measured live |
+| Glama (P2-1) | 8e43e3d | README badge (rated A) and listing link; footer already linked |
+| Roster sectors (P2-4) | none | No deterministic evidence: the bootstrap source dropped its industry column, and the 4 rows with curated industry text ("Health insurance", "IoT", "Defense technology", "Logistics technology") match no sector. 673 rows stay `other` rather than guessed |
+
+Live on 2026-12-21: `/mcp` answers `tools/list`; `/ai` 302s browsers and serves Markdown to agents; `/about/`,
+`/stats/` and `/mcp/server-card` 200; the Official MCP Registry lists `dev.jobsboard/jobs`; Glama lists the server.
+
+Verification on this commit: `uv run pytest -v` 707 passed, 3 skipped (Postgres); `ruff check .` clean;
+`validate_manifests.py` ok; `validate_companies.py data/companies.csv` 800 rows, 0 errors; `python -m ingest.export`
+on main-20261220T1704Z.db 32,490 jobs; `weekly_stats.py` on the same DB exit 0; `npm test` 77 passed; Worker vitest
+55 passed; `tsc --noEmit` 0 errors (src and tests).

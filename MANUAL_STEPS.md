@@ -7,9 +7,11 @@ below, which need your logins. Do them in order. Each step says how to check tha
 
 1. Cloudflare cache rule for static paths (section 1).
 2. Cloudflare rate-limit rule on `/mcp` (section 2).
-3. Deploy the Worker: `cd worker && npx wrangler login && npm run deploy`; check `curl -sL jobsboard.dev/ai`
-   and `claude mcp add --transport http jobsboard https://jobsboard.dev/mcp` (section 3).
-4. Official MCP Registry: DNS TXT on the apex, `mcp-publisher publish` (section 4).
+3. ~~Deploy the Worker~~ done (`/mcp` and `/ai` live). **Redeploy now** for the full-coverage search
+   (commit 70fcb6a): `cd worker && npm run deploy`. After it succeeds, set `INDEX_FORMAT = 2` in
+   `ingest/artifacts.py` so `v1/index-compact.json` holds every role (the deployed Worker reads only format 1) (section 3).
+4. ~~Official MCP Registry: DNS TXT on the apex, `mcp-publisher publish`~~ done: the registry lists
+   `dev.jobsboard/jobs` (section 4).
 5. ~~Claim the server on Glama, then update the footer link and README badge~~ done: listed at
    glama.ai/mcp/connectors/dev.jobsboard/jobs, rated A; footer link and README badge point there (section 5).
 6. Add repository topics (`gemini-cli-extension`, `mcp`, `mcp-server`, `agent-skills`, `claude-code`, `webmcp`,

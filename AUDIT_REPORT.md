@@ -16,31 +16,37 @@ out of the fix queue unless the owner wants the blueprint behaviour back.
 
 ## 1. Executive completion scorecard
 
+**Re-scored 2026-12-21 after the fix commits `70fcb6a` through `8e43e3d` and the docs commit (section 6).** The 2026-12-20 scores are kept in
+section 6 for comparison.
+
 | Domain | ✅ | ⚠️ | ❌ | 👤 | Items |
 |---|---|---|---|---|---|
-| A Repo, git hygiene, guardrails | 3 | 3 | 0 | 0 | 6 |
-| B Direct-ATS supply and fetchers | 8 | 4 | 0 | 0 | 12 |
-| C Classifiers, fingerprinting, ledger | 8 | 2 | 0 | 0 | 10 |
+| A Repo, git hygiene, guardrails | 6 | 0 | 0 | 0 | 6 |
+| B Direct-ATS supply and fetchers | 9 | 3 | 0 | 0 | 12 |
+| C Classifiers, fingerprinting, ledger | 9 | 1 | 0 | 0 | 10 |
 | D Static artifacts and workflows | 8 | 1 | 0 | 0 | 9 |
 | E Discovery manifests and governance | 8 | 0 | 0 | 0 | 8 |
-| F Cloudflare Worker (MCP + curl) | 8 | 0 | 0 | 0 | 8 |
-| G Frontend and WebMCP | 3 | 4 | 0 | 0 | 7 |
+| F Cloudflare Worker (MCP + curl) | 7 | 1 | 0 | 0 | 8 |
+| G Frontend and WebMCP | 6 | 1 | 0 | 0 | 7 |
 | H Weekly /stats, charts, OG, Parquet | 4 | 1 | 0 | 0 | 5 |
-| I SKILL.md and benchmark | 4 | 1 | 0 | 0 | 5 |
-| J README and launch kit | 2 | 3 | 0 | 0 | 5 |
+| I SKILL.md and benchmark | 5 | 0 | 0 | 0 | 5 |
+| J README and launch kit | 4 | 1 | 0 | 0 | 5 |
 | K Live deployment status | 2 | 1 | 0 | 1 | 4 |
-| **Total** | **58** | **20** | **0** | **1** | **79** |
+| **Total** | **68** | **10** | **0** | **1** | **79** |
 
-- **Code completion (✅ ÷ non-manual items):** 58 / 78 = **74.4 %** strictly verified. Counting each ⚠️ as half done, it is
-  **87.2 %**. Nothing is missing outright.
-- **Launch readiness (✅ ÷ all items):** 58 / 79 = **73.4 %**.
-- **Of the 20 ⚠️ items:**
-  - 7 are owner decisions: B4 (part), B12, C4, D8, H4, K3, and J2's fill-at-launch numbers.
-  - 4 are stale documentation: A3, J5, and half of A4 and J1.
-  - **9 are real code or content defects**, in the fix queue below.
-- **Live production is further along than the docs say.** The Worker (`/mcp`, `/ai`…), the Official MCP Registry
-  entry, its DNS TXT record and a Glama listing page are all live today. PROGRESS.md and MANUAL_STEPS.md still list them
-  as to-do.
+- **Code completion (✅ ÷ non-manual items):** 68 / 78 = **87.2 %** strictly verified (was 74.4 %). Counting each ⚠️ as
+  half done, it is **93.6 %** (was 87.2 %).
+- **Launch readiness (✅ ÷ all items):** 68 / 79 = **86.1 %** (was 73.4 %).
+- **Of the 10 ⚠️ items:**
+  - 7 are owner decisions: B4 (SQLite validators, sequential fetching), B12, C4, D8, H4, K3, and J2's fill-at-launch numbers.
+  - 3 remain open:
+    - **F5:** the full-coverage search is committed and tested, but the deployed Worker predates it. It needs
+      `npm run deploy` (owner approval), then `INDEX_FORMAT = 2`.
+    - **G1:** the homepage now loads 862 KB gz, not 2.57 MB. It is still not the compact index, because the board
+      filters on fields that index does not carry (section 6).
+    - **B2:** two named seed sources are unused.
+- **P2-4 (673 `sector=other` rows) is unchanged on purpose.** There is no deterministic evidence to re-sector them
+  (section 6).
 
 ---
 
@@ -132,10 +138,10 @@ out of the fix queue unless the owner wants the blueprint behaviour back.
 
 | ID | Verdict | Evidence |
 |---|---|---|
-| A1 | ⚠️ PARTIAL | 0 unpushed commits; all Phase 0–8 commits on `origin/main`; no force-push of `main`. **But** the local working tree is not clean: 5 modified + 1 untracked file from another agent's in-progress SEO work (`ingest/seo.py`), uncommitted and unreviewed |
+| A1 | ✅ DONE | 0 unpushed commits; nothing modified in the working tree. The earlier uncommitted SEO work was reviewed and committed (1820609). The only untracked path is `.claude/worktrees/`, another session's git worktree (not part of the repo) |
 | A2 | ✅ DONE | `.gitignore` blocks `.env`, `.env.*` (keeps `.env.example`), `*.key`, `*.pem`, `.dev.vars`, `node_modules/`, `.venv/`, `__pycache__/`, `state/`, `data/*`, `*.db*`. Largest tracked file is the 850 KB blueprint; no dumps |
-| A3 | ⚠️ PARTIAL (stale docs) | Files exist (`PROGRESS.md`, `MANUAL_STEPS.md`, `docs/architecture-plan.md`), but are stale:<br>• `PROGRESS.md:21` says weekly receipts "workflow not yet run" (run 50617071480 succeeded).<br>• `PROGRESS.md:25` has a literal "(8.2 commit)" instead of `6369799`.<br>• The final verification table says `/mcp` 301 and `/ai` 404, and the Glama listing 404s; all three are live now.<br>• MANUAL_STEPS steps 3–4 (Worker deploy, Registry DNS + publish) are already done |
-| A4 | ⚠️ PARTIAL | No TODO/FIXME/NotImplementedError/`<owner>` anywhere. Remaining placeholders: Glama badge comment `README.md:11`; `<N>` fill-ins in `docs/launch/show-hn.md:22-23` and the social kit (intentional, filled from `stats.json` at launch) |
+| A3 | ✅ DONE | PROGRESS.md: 6.2 rows show runs 50617071480 and 50705430072; 8.2 is `6369799`; live Worker, MCP, `/ai`, Registry and Glama recorded ("Audit fixes"). MANUAL_STEPS steps 3–5 marked done; the Worker redeploy step is new |
+| A4 | ✅ DONE | No TODO/FIXME/NotImplementedError/`<owner>`. The Glama badge placeholder is replaced by the live badge (8e43e3d). The `<N>` fill-ins in `docs/launch/` are intentional (J2) |
 | A5 | ✅ DONE | No LLM SDK or API in ingestion (grep above). `worker/wrangler.jsonc` has no KV binding. Pages are GitHub Pages (`jobboard.yml:77,81`), not Cloudflare Pages. Only free Cloudflare features are documented (`docs/cloudflare-setup.md`). The board's `$0` hosting is described in `docs/costs.md` |
 | A6 | ✅ DONE | No auto-apply or resume upload. The skill keeps the resume local (`skills/local-resume-job-scout/SKILL.md` guardrails). Fetchers send no auth or cookies (`ingest/http.py:42`); the benchmark is logged-out, robots-first (`benchmark/run_benchmark.py:7-8`). No defamation labels (grep and 4 tests) |
 
@@ -146,10 +152,10 @@ out of the fix queue unless the owner wants the blueprint behaviour back.
 | B1 | ✅ DONE | 800 rows (> 500), exact columns, A 160 / B 640. Tier B is due when `utc_hour % 4 == shard` (`ingest/roster.py:33,160`). All 8 sector tags are used (673 are "other"; see P2-4) |
 | B2 | ⚠️ PARTIAL | `scripts/bootstrap_companies.py:8-11,39-40` seeds from `tolara-atlas`, `state-of-ats-2026`, `FranRom/pupila` and `jain777/jobclaw-skills`. It dedupes by (provider, token) (`:87`) and adds a board only after a live 200 plus parse (`:13,93`). **`storesignalhq/ats-job-boards` and `top-50-ai-companies.csv` are not sources** |
 | B3 | ✅ DONE | `ingest/roster.py:30-31,116-117`: providers/sectors allowlists, duplicates, format. `scripts/validate_companies.py:82` adds `--diff-only` live probing, used by `pr-company-check.yml:31` |
-| B4 | ⚠️ PARTIAL | `User-Agent` exact (`ingest/http.py:25`). 429/5xx exponential backoff with jitter and Retry-After (`:112-114`). ETag/If-Modified-Since (`:127-138`). Gaps:<br>• **sync `httpx.Client`** (`:41`), **no HTTP/2, no async semaphores**; politeness is a per-host minimum interval (0.5 s, robots crawl-delay, jitter; `:60-69`).<br>• Validators are persisted in SQLite (`db/migrations/0007_http_cache.sql`), not `state/http_cache.json` *(decision)*.<br>• **The UA's contact URL `https://jobsboard.dev/about` returns 404** |
+| B4 | ⚠️ PARTIAL *(decision)* | `User-Agent` exact; its contact URL `https://jobsboard.dev/about` now serves the crawler page (4d53091, live 200, tested against the build). Backoff, Retry-After and conditional GET as before. Remaining by decision: validators in SQLite, sequential sync client with per-host intervals |
 | B5 | ✅ DONE | `ingest/greenhouse.py:19` `content=true&pay_transparency=true`; `html.unescape` twice before tag stripping (`ingest/normalize.py:67-68`); `pay_input_ranges` cents ÷ 100 (`ingest/enrich/salary.py:103-104`); work model from location/structured fields (`ingest/enrich/work_mode.py`). Test: `tests/test_normalizer.py:14`. Concurrency per B4 |
 | B6 | ✅ DONE | `ingest/ashby.py:18` `includeCompensation=true` (conditional GET); `workplaceType` and structured comp tiers (`:43-47`); direct apply URL. Responses are parsed in memory; `data/*` and `state/` are git-ignored |
-| B7 | ⚠️ PARTIAL | `mode=json` with paging (`ingest/lever.py:3`); `application/json` check with retry then fail-closed (`:7-8,31`); `createdAt` epoch ms and `salaryRange` (`:72-75`). Tests: `tests/test_ats_parsers.py:65,73`. **No `api.eu.lever.co` fetching**: EU only appears in the URL gate (`ingest/url_validator.py:45`). 2 req/s cap instead of ≥ 1.0 s spacing |
+| B7 | ✅ DONE | `mode=json` paging, JSON content-type retry then fail-closed. **EU:** roster token `eu/{slug}` → `api.eu.lever.co`, apply URL `jobs.eu.lever.co` (`ingest/lever.py` `api_url`). **Spacing:** `ingest/http.py` `HOST_MIN_INTERVAL` ≥ 1.0 s for both Lever API hosts, even without robots.txt (e517776; `tests/test_ats_parsers.py`) |
 | B8 | ✅ DONE | `ingest/recruitee.py:3,17,27,73`: `/api/offers/`, JSON content-type fail-closed, careers/apply URLs, salary, department, tags. Test: `tests/test_ats_parsers.py:121` |
 | B9 | ✅ DONE | `ingest/pinpoint.py:3-4,16,26,50`: `postings.json`, `data`, salary, workplace type; no posting date, so `first_seen_at` is used |
 | B10 | ✅ DONE (disabled by policy) | `ingest/smartrecruiters.py:4,23-44`: `limit=100&offset=N`; detail calls only for postings not already stored (`known`). **Disabled** because the API's robots.txt allows only LinkedInBot (`ingest/sources.py:45-48`), which honours the no-circumvention rule |
@@ -160,7 +166,7 @@ out of the fix queue unless the owner wants the blueprint behaviour back.
 
 | ID | Verdict | Evidence |
 |---|---|---|
-| C1 | ⚠️ DEFECTIVE | `ingest/public.py:24,40,86-104`: boilerplate (EEO, accommodation, E-Verify, privacy, fraud notices) removed. **The cap is not strict**: the loop allows up to `limit - 40` chars, then appends a ~46-char note plus separators. **Measured max is 4,005 chars** across 12,948 shards |
+| C1 | ✅ DONE | `jd_markdown` reserves the exact note length (0815996). Measured on 32,490 stored descriptions: max 4,000, 0 over (was 1,024 over, max 4,005). A single long paragraph keeps its head instead of only the note. 48-case boundary sweep 3,950–4,500 in `tests/test_normalizer.py` |
 | C2 | ✅ DONE | `canonical_id("greenhouse","acme","123")` → `greenhouse:acme:123` (`ingest/public.py:113`). `REQ_ID` strips `R\|REQ\|AMZ\|JR\|ID` (`ingest/lineage.py:38`), with parenthetical noise and normalisation (`:53`); `sha256(...)[:16]` (`:73`) |
 | C3 | ✅ DONE | 64-bit SimHash over 3-word shingles (`ingest/lineage.py:79-80`), `SIMHASH_MAX = 4` (`:33`), same company and location (`:146-158`). Test: `tests/test_ledger.py:73` |
 | C4 | ⚠️ PARTIAL *(decision)* | Fail-closed behaviour is implemented: an empty board never mass-closes (`ingest/run.py:64`), the Lever glitch fails closed (`tests/test_ats_parsers.py:73`), and HTTP errors keep jobs. **Storage is release-backed SQLite (main + archive), not `state/ledger.parquet`** (owner's "store on GitHub, $0" design, `docs/costs.md`) |
@@ -176,7 +182,7 @@ out of the fix queue unless the owner wants the blueprint behaviour back.
 | ID | Verdict | Evidence |
 |---|---|---|
 | D1 | ✅ DONE | `v1/jobs.json` meta: `snapshot_ts, etag, total_matching, returned, observational_note` (+ `scope, pipeline_start`). Jobs carry `canonical_id … direct_ats_verified, compensation, liveness`; `direct_ats_verified` is `True` for all 12,948 |
-| D2 | ✅ DONE (tight) | No JD in the compact index. CI-enforced assertion `ingest/artifacts.py:38,357-358`, `tests/test_artifacts.py:59`. **Measured 346,062 B gzip.** Only 3.9 KB headroom; the export already trims 51 % of roles to fit (see P1-1) |
+| D2 | ✅ DONE (tight) | No JD in the compact index; the CI-enforced budget holds (`ingest/artifacts.py`, `tests/test_artifacts.py`). Format 1 trims to 6,325 roles at 339,994 B and says so in `meta.trimmed`. Format 2 (`ingest/compact.py`) fits all 12,948 roles in 328,033 B, and the category files carry every role in both cases |
 | D3 | ✅ DONE | `fresh-24h.json`, 12,948 shards (median 4.98 KB), `companies.json` with all 9 metrics, `stats.json`, `meta.json`, `jobs.jsonl`, `schema.json` (`$schema` draft 2020-12). JD cap: see C1 |
 | D4 | ✅ DONE | `v1/ai.md` YAML frontmatter (`source, generated_at, total_matching, returned, filter, mcp_endpoint, json_endpoint, observational_note`) plus table; 4 files |
 | D5 | ✅ DONE | `v1/cli/ai.txt`, `h1b.txt`, `fresh.txt` (92-col ANSI) |
@@ -206,7 +212,7 @@ out of the fix queue unless the owner wants the blueprint behaviour back.
 | F2 | ✅ DONE | `worker/src/cache.ts:2-11,19,66-79`: L1 Map 10 min; L2 `caches.default` 15 min + SWR 300 via `ctx.waitUntil`; UTM/fbclid/gclid stripped |
 | F3 | ✅ DONE | `worker/src/mcp.ts:1-10,38-42,65-70,87`: stateless POST, both versions, 405 on GET, `Mcp-Method`/`Mcp-Name` header checks, `ttlMs`; CORS `*` (`src/index.ts:15`). Live `initialize` gave 2026-07-28 |
 | F4 | ✅ DONE | `worker/src/tools.ts:137,148-190,209-210`: 6 tools with titles, annotations `{readOnly true, destructive false, idempotent true, openWorld false}` and `outputSchema`. Live: every parameter of all 6 tools has a description; descriptions 151–389 chars |
-| F5 | ✅ DONE | `search_jobs` has all 11 params (zod: `q, category, work_model, seniority, visa_sponsorship, min_salary_usd, stack_tag, exclude_stalled, updated_since, limit, cursor`). All 6 tools return live data with canonical URLs. **Coverage caveat**: search reads only `v1/index-compact.json` (`worker/src/data.ts:87`), see P1-1 |
+| F5 | ⚠️ PARTIAL (deploy pending) | All 11 `search_jobs` params as before. Coverage: `worker/src/data.ts` `loadSearchIndex` reads `v1/index/{category}.json` for a category and merges all category files when the full index is trimmed (70fcb6a, vitest). **The deployed Worker predates this**, so live search still sees `index-compact.json` (6,325 of 12,948). `npm run deploy` needs owner approval; then `INDEX_FORMAT = 2` (328,033 B gz, all 12,948 roles) |
 | F6 | ✅ DONE | `worker/src/cli.ts:2-14,29-31,102-105,146,165`: CLI UA regex, flags, 92-col ANSI + OSC-8, `text/markdown`, `Vary`, browser 302 (live: `302 → /?tag=ai`) |
 | F7 | ✅ DONE | `docs/cloudflare-setup.md:19-29` (Cache Rule expression, 15 min Edge TTL, serve-stale), `:40-47` (rate limit `/mcp`, 30 req / 10 s, block 10 s), `:67-68` (`cf-cache-status` checks) |
 | F8 | ✅ DONE | vitest 46/46; `tsc --noEmit` 0 errors (src and tests) |
@@ -215,19 +221,19 @@ out of the fix queue unless the owner wants the blueprint behaviour back.
 
 | ID | Verdict | Evidence |
 |---|---|---|
-| G1 | ⚠️ PARTIAL | No login wall. Filters cover keyword, category, work mode, seniority, visa, freshness (`posted_within`) and `hide_stalled` (`web/assets/js/state.js:5,35-36`). Quick bar has `curl -sL`, `claude mcp add` and `npx skills add` (`web/index.html:37-39`); observational badges and tooltip in `tier.js`. **The board loads `data/jobs.json` (2.38 MB gzip), not `v1/index-compact.json`** (`web/assets/js/api.js:81,88`) |
+| G1 | ⚠️ PARTIAL | Filters as before. The homepage now loads `data/board/cs.json` (12,948 CS roles, 862 KB gz) and fetches `other.json` (1.17 MB) only for non-CS views. It no longer loads `data/jobs.json` (2.57 MB; 077c27c, jsdom and headless-Chrome checked). **Not the compact index**: that index lacks the CS taxonomy, countries, cities, salary currency and period, and page links, all of which the sidebar filters and counts on |
 | G2 | ✅ DONE | `web/index.html:13-16`: 4 Atom auto-discovery links |
-| G3 | ⚠️ PARTIAL | Footer links `https://glama.ai/mcp/connectors` (`web/index.html:110`). **The required `https://glama.ai/mcp/connectors/dev.jobsboard/jobs` is live now (200)**, so it can be used |
+| G3 | ✅ DONE | The footer on every page links `https://glama.ai/mcp/connectors/dev.jobsboard/jobs` (`ingest/seo.py` GLAMA; test asserts the exact URL) |
 | G4 | ✅ DONE | `<!-- origin-trial -->` slot (`web/index.html:19`) filled at build from `config/webmcp_tokens.json`. `scripts/check_origin_trial.py:1-3` fails within 21 days of expiry; runs in `ci.yml:25` and weekly. No token yet (👤, MANUAL_STEPS §6) |
-| G5 | ⚠️ PARTIAL | The form has `toolname`, `tooldescription` and `toolautosubmit` (`web/index.html:44-46`); both of its controls (`q`, `sort`) have `toolparamdescription`. **Category, work mode, seniority, visa, freshness and stalled filters are outside the declarative form**, so agents can only set keyword and sort declaratively |
-| G6 | ⚠️ DEFECTIVE | `document.modelContext` only (`web/assets/webmcp.js:141`). Two tools with `{readOnlyHint, untrustedContentHint}`, input and output schemas (`:80-125`). Signal-aware `execute`, `AbortController` abort on `pagehide`, 1,500-char cap (`:6,45-71`). **But `:153` calls the removed `mc.unregisterTool()` when it exists**, which the blueprint forbids; the abort signal already unregisters |
-| G7 | ✅ DONE | `npm test` 47/47; `tests/test_frontend_webmcp.py` in the pytest pass |
+| G5 | ✅ DONE | `#board-form` holds `q`, `sort`, `category`, `seniority`, `work_mode`, `visa`, `posted_within`, `hide_stalled`. Each has a `toolparamdescription` of ≤ 150 chars, and all sync with the sidebar both ways (b6dd1bf; `web/tests/quickfilters.test.mjs`) |
+| G6 | ✅ DONE | No `unregisterTool` anywhere in `webmcp.js`. `pagehide` only aborts the registration signal (0a1b32c). The pytest fails on the string, and the JS fake throws if it is read |
+| G7 | ✅ DONE | `npm test` 77/77 (was 47); `tests/test_frontend_webmcp.py` in the pytest pass |
 
 ### Domain H: weekly /stats, charts, OG, Parquet
 
 | ID | Verdict | Evidence |
 |---|---|---|
-| H1 | ✅ DONE | `scripts/weekly_stats.py` wrote all 5 SVGs on today's DB (valid XML):<br>• `longevity-breakdown`: n printed.<br>• `pay-visa-transparency`: n printed.<br>• `coding-agent-race`: e.g. MCP 63.8 %.<br>• `median-lifespan`: honest empty state ("No closed postings past the first observation week yet").<br>• `net-hiring-velocity`: "panel forms … from 2027-01-19".<br>The two empty states are data maturity, not code |
+| H1 | ✅ DONE | `scripts/weekly_stats.py` wrote all 5 SVGs on today's DB (valid XML):<br>• `longevity-breakdown`: n printed.<br>• `pay-visa-transparency`: n printed.<br>• `coding-agent-race`: MCP 63.8 % (employer share, verified genuine; 67.5 % after re-enrichment with the fixed matcher, bfd365b; the role share is now shown too).<br>• `median-lifespan`: honest empty state ("No closed postings past the first observation week yet").<br>• `net-hiring-velocity`: "panel forms … from 2027-01-19".<br>The two empty states are data maturity, not code |
 | H2 | ✅ DONE | `og/stats-2026-W51.svg` 1200×630; the live PNG is valid at 1200×630 (CI installs `librsvg2-bin`, `weekly-receipts.yml:29`). Not reproducible locally (no `rsvg-convert`) |
 | H3 | ✅ DONE | `stats/index.html` embeds the 5 charts, has `og:image` + `twitter:card=summary_large_image`, methodology notes and Parquet/CSV links; live `/stats/` returns 200 |
 | H4 | ⚠️ PARTIAL *(decision)* | `weekly-receipts.yml:9,29,48,51,54,61-74`: Sunday 02:00 cron, librsvg, stats, Parquet + CSV.gz + CC-BY README, Origin Trial check, digest, Pages dispatch. Run 50617071480 green. **The branch is `snapshots`, not `data`**, because the release tag `data` would make `data` ambiguous (`PROGRESS.md:48`) |
@@ -239,7 +245,7 @@ out of the fix queue unless the owner wants the blueprint behaviour back.
 |---|---|---|
 | I1 | ✅ DONE | Frontmatter `name, description (772 chars), license MIT, compatibility, metadata`; body 118 lines. Guardrails: local resume, no auto-apply, observational wording. Steps 1–6 (one more than the spec's 5: "Report"); rubric 40/25/20/15 |
 | I2 | ✅ DONE | `.claude/skills/…` and `.agents/skills/…` → `../../skills/local-resume-job-scout` (both resolve in a fresh `git archive`); `/skills/local-resume-job-scout/SKILL.md` live 200 |
-| I3 | ⚠️ PARTIAL | `benchmark/queries.json` has 10 queries; `run_benchmark.py` is logged-out, robots-first, 5 s spacing (`:7-8,34`), `o200k_base` (`:37`). Targets: LinkedIn, Indeed, Workday shell, MeetFrank, jobsboard `/mcp` + `/v1/ai.md`. **`jobo_mcp` and `stablejobs` URLs are `null`** (no verified documented endpoint), so their 401/402 cannot be measured |
+| I3 | ✅ DONE | `jobo_mcp` (POST jobs-mcp.jobo.world/mcp) and `stablejobs` (POST stablejobs.dev/api/coresignal/job-search) are configured. Measured live through the harness on q01: `http_401` (71 B) and `http_402` (0 B), recorded and not retried (e63c643) |
 | I4 | ✅ DONE | `benchmark/scan_readiness.py:1-5` (`POST https://isitagentready.com/api/scan`, 5 s apart), `render_chart.py`, `README.md` (method, tokenizer, ToS policy) |
 | I5 | ✅ DONE | `tests/test_benchmark.py` has 13 tests incl. `:55` robots, `:93` auth/payment walls, `:122` results never contain third-party content, `:147` no cookies; all pass |
 
@@ -247,11 +253,11 @@ out of the fix queue unless the owner wants the blueprint behaviour back.
 
 | ID | Verdict | Evidence |
 |---|---|---|
-| J1 | ⚠️ PARTIAL | Present:<br>• centered hero, live badges and MIT;<br>• try commands: curl, claude, gemini, copilot, `vscode.dev/redirect`, Cursor, Claude, `npx skills add`;<br>• Markdown/JSON/Atom/Parquet/DuckDB links, the `stats/charts` image, benchmark teaser, `companies.csv` PR guide;<br>• real `sanketmuchhala/jobboard` URLs, no `<owner>`.<br>**Missing: Glama score badge** (`README.md:11` comment). The inspector link points at the directory (`:94`) although the listing is live |
+| J1 | ✅ DONE | As before, plus the Glama score badge (live SVG, "rated A") in the hero and the listing link at `README.md:94` (8e43e3d) |
 | J2 | ⚠️ PARTIAL *(by design)* | `docs/launch/show-hn.md:18-23`: 5 ranked titles, candid comment and checklist. Titles 4–5 and the comment use `<N>` fill-ins from that week's `stats.json`, so no invented numbers |
 | J3 | ✅ DONE | `docs/launch/registry-submissions.md` covers:<br>• Official MCP + `mcp-publisher`, Glama, GitHub MCP Registry, skills.sh, MCP Market, Claude Connectors, ChatGPT, the `gemini-cli-extension` topic;<br>• awesome-remote-mcp-servers, the 400×400 Cline icon, cursor.directory, mcpservers.org, Neuronto, awesome-skills;<br>• the skip list: Smithery, PulseMCP, paid fast-tracks |
 | J4 | ✅ DONE | `docs/launch/social-and-outreach.md:8,23,36,52,62,74`:<br>• 30-day calendar;<br>• subreddit guardrails (r/ClaudeAI, r/ClaudeCode, r/LocalLLaMA, r/SideProject, Showoff Saturday, r/cscareerquestions, r/ExperiencedDevs);<br>• 6-post X thread and 7-slide carousel;<br>• 4-sentence pitch with all 10 named outlets and creators;<br>• 5 weekly captions |
-| J5 | ⚠️ PARTIAL (stale) | `MANUAL_STEPS.md:6-19` lists every external action (Cloudflare cache + rate limit, Worker deploy, Registry DNS + publish, Glama, topics, Origin Trial, benchmark, submissions, launch). **It is out of date**: Worker deploy, Registry DNS TXT + publish and the Glama listing are already live. Pages/Actions enablement is not listed but is already live |
+| J5 | ✅ DONE | MANUAL_STEPS: Worker deploy, Registry and Glama are marked done, the benchmark URLs are filled, and the new Worker-redeploy step is listed |
 
 ### Domain K: live deployment status
 
@@ -344,3 +350,27 @@ out of the fix queue unless the owner wants the blueprint behaviour back.
 8. **Directory submissions:** follow `docs/launch/registry-submissions.md` (slow queues first). The Official MCP
    Registry is already done.
 9. **Launch:** Show HN and the social calendar once items 2–8 are done, filling `<N>` values from that week's `stats.json`.
+
+---
+
+## 6. Fix log (2026-12-21)
+
+Each fix is one commit on `main`, pushed before the next was started. The before → after figures come from the same
+snapshot (`main-20261220T1704Z.db`: 12,948 CS roles, 32,490 open jobs, 163 employers).
+
+| # | Commit | Fix | Before → after |
+|---|---|---|---|
+| 1 | 70fcb6a | Compact index format 2 + `v1/index/{category}.json` | MCP/WebMCP search coverage 6,325 → 12,948 roles. Format 2: 328,033 B gz for all roles (budget 350,000; target 280,000 not met). Category files 5.8–204 KB gz. Live once the Worker is redeployed |
+| 2 | bfd365b | AI-tool matcher | MCP employer share 63.8 % → 67.5 %, role share 3.16 % → 3.96 %. The figure was real (25/25 samples were the Model Context Protocol); the rise is re-enrichment of stale stored values. Cursor false positives (customer lists) 42 roles removed |
+| 3 | 4d53091 | `/about` | UA contact URL 404 → 200 |
+| 4 | 0a1b32c | WebMCP | `unregisterTool` calls 1 → 0 |
+| 5 | b6dd1bf | Declarative form | named controls 2 → 8 |
+| 6 | 0815996 | JD cap | max 4,005 → 4,000; over-cap 1,024 → 0 |
+| 7 | e517776 | Lever | EU host unsupported → supported; min spacing 0.5 s → 1.0 s |
+| 8 | 077c27c | Homepage data | first download 2.57 MB → 0.86 MB gz |
+| 9 | e63c643 | Benchmark | jobo_mcp / stablejobs not configured → `http_401` / `http_402` measured |
+| 10 | none | Roster sectors | 673 `other` → 673. No deterministic source: tolara-atlas now has no industry column; the 4 rows with curated industry text match no sector. Nothing was guessed |
+| 11 | 8e43e3d | Glama | README badge and link to the live listing |
+| 12 | (this commit) | Docs | PROGRESS, MANUAL_STEPS, this report |
+
+Scorecard on 2026-12-20, before the fixes: 58 ✅ / 20 ⚠️ / 0 ❌ / 1 👤 (74.4 % strict, 73.4 % launch readiness).
