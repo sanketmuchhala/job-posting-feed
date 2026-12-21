@@ -73,6 +73,8 @@ jobs:
                   raise SystemExit('JOBBOARD_API_BASE must be an https URL, or unset for the static board.')
           Path('public/config.js').write_text('export const API_BASE = ' + json.dumps(base) + ';\n')
           PY
+      - name: Version every CSS/JS reference (a deploy never mixes cached old assets with new ones)
+        run: uv run python -m ingest.cachebust public
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
