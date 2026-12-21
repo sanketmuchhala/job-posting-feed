@@ -25,7 +25,7 @@ class Company:
     name: str
     industry: str = ""
     max_jobs: int = 0  # 0: no cap. SmartRecruiters needs one detail call per new posting.
-    board: str = ""  # Workday only: "{wdN}/{site}", e.g. "wd5/NVIDIAExternalCareerSite" (slug is the tenant)
+    board: str = ""  # Workday: "{wdN}/{site}", e.g. "wd5/NVIDIAExternalCareerSite" (slug is the tenant); Lever: "eu"
     tier: str = "A"  # A: polled every run; B: polled when the shard matches (ingest.roster.due)
     sector: str = "other"
     key: str = ""  # company_slug in data/companies.csv (unique per row); empty for YAML-configured boards

@@ -1,8 +1,11 @@
 """Lever Postings API (public; no auth). Docs: https://github.com/lever/postings-api
 
 GET https://api.lever.co/v0/postings/{slug}?mode=json&skip=N&limit=M -> [...]
+EU-hosted sites (the docs: "If you are in the EU, use api.eu.lever.co") are on https://api.eu.lever.co with
+postings at jobs.eu.lever.co; the roster marks them with board_token "eu/{slug}" (Company.board == "eu").
 A missing site answers {"ok": false, "error": "Document not found"}.
-apply_url = hostedUrl: jobs.lever.co/{slug}/{id}, the employer's hosted posting.
+apply_url = hostedUrl: jobs.lever.co/{slug}/{id} (or jobs.eu.lever.co), the employer's hosted posting.
+Both API hosts are read at most once a second (ingest.http.HOST_MIN_INTERVAL; robots.txt Crawl-delay 1).
 
 Known glitch (2026): the API sometimes answers 200 with an HTML page even with mode=json. Every page's
 Content-Type must be application/json; otherwise it is retried HTML_RETRIES times with backoff, then the
@@ -17,13 +20,19 @@ from ingest.http import PoliteClient
 
 ATS = "lever"
 API = "https://api.lever.co/v0/postings/{slug}"
+API_EU = "https://api.eu.lever.co/v0/postings/{slug}"
+EU = "eu"
+
+
+def api_url(company: Company) -> str:
+    return (API_EU if company.board == EU else API).format(slug=company.slug)
 PAGE = 100
 MAX_PAGES = 50
 HTML_RETRIES = 2
 
 
 def _page(client: PoliteClient, company: Company, page: int):
-    url, params = API.format(slug=company.slug), {"mode": "json", "skip": page * PAGE, "limit": PAGE}
+    url, params = api_url(company), {"mode": "json", "skip": page * PAGE, "limit": PAGE}
     for attempt in range(HTML_RETRIES + 1):
         resp = client.get(url, params=params, conditional=page == 0)
         if resp.status_code in (304, 404) or resp.status_code >= 400:
@@ -53,7 +62,7 @@ def fetch(client: PoliteClient, company: Company, known: dict[str, str] | None =
         if len(data) < PAGE:
             break
     if len(postings) >= PAGE:  # more than one page: page 1 alone cannot vouch for the board
-        client.forget(API.format(slug=company.slug), {"mode": "json", "skip": 0, "limit": PAGE})
+        client.forget(api_url(company), {"mode": "json", "skip": 0, "limit": PAGE})
     return parse(postings, company)
 
 

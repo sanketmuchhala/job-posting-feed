@@ -47,7 +47,8 @@ ATS_HOSTS = {
     "jobs.smartrecruiters.com": "smartrecruiters", "careers.smartrecruiters.com": "smartrecruiters",
 }
 # ATS-owned hosts that are not employer job pages (APIs, embeds, application back ends).
-ATS_NON_PAGES = {"boards-api.greenhouse.io", "api.lever.co", "api.ashbyhq.com", "api.smartrecruiters.com",
+ATS_NON_PAGES = {"boards-api.greenhouse.io", "api.lever.co", "api.eu.lever.co", "api.ashbyhq.com",
+                 "api.smartrecruiters.com",
                  "app.greenhouse.io", "hire.lever.co", "api.recruitee.com", "app.recruitee.com", "app.pinpointhq.com"}
 # ATS hosts where the employer's board is the first host label: {company}.recruitee.com, {company}.pinpointhq.com.
 SUBDOMAIN_ATS = {"recruitee.com": "recruitee", "pinpointhq.com": "pinpoint"}

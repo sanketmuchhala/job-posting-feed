@@ -83,6 +83,67 @@ def test_lever_html_glitch_fails_closed(db):
     assert db.query("SELECT status FROM jobs") == [("active",)]
 
 
+LEVER_EU = "api.eu.lever.co/v0/postings/acme-eu"
+POSTING_EU = dict(POSTING, id="e1", hostedUrl="https://jobs.eu.lever.co/acme-eu/e1")
+
+
+def test_lever_eu_site_is_read_from_the_eu_api_and_keeps_its_eu_apply_url(db):
+    from ingest import roster
+    web = FakeWeb({LEVER_EU: [POSTING_EU]})
+    company = Company("lever", "acme-eu", "Acme EU", board="eu")
+    jobs = lever.fetch(web.client(), company)
+    assert [str(c.url.host) for c in web.calls if c.url.path != "/robots.txt"] == ["api.eu.lever.co"]
+    assert jobs[0]["apply_url"] == "https://jobs.eu.lever.co/acme-eu/e1"
+    assert classify_url("https://jobs.eu.lever.co/acme-eu/e1") == "ats"
+    with pytest.raises(UrlRejected):
+        classify_url("https://api.eu.lever.co/v0/postings/acme-eu/e1")  # the API is not a posting page
+    assert not is_direct("https://api.eu.lever.co/v0/postings/acme-eu/e1")
+    # The roster spells an EU site "eu/{slug}"; the job ids stay lever:{slug}:{id}.
+    row = roster.Row(company_slug="acme-eu", company_name="Acme EU", ats_provider="lever", board_token="eu/acme-eu",
+                     tier="B", sector="other", careers_url=roster.careers_url("lever", "eu/acme-eu"))
+    assert roster.validate([row]) == []
+    assert row.careers_url == "https://jobs.eu.lever.co/acme-eu"
+    c = roster.to_company(row)
+    assert (c.slug, c.board) == ("acme-eu", "eu") and roster.to_row(c).board_token == "eu/acme-eu"
+    assert roster.to_company(roster.Row("acme", "Acme", "lever", "acme", "B", "other")).board == ""
+    report = ingest(db, web.client(), [company], now=lambda: NOW)
+    assert report.new == 1
+    assert db.query("SELECT apply_url FROM jobs") == [("https://jobs.eu.lever.co/acme-eu/e1",)]
+
+
+@pytest.mark.parametrize("host", ["api.lever.co", "api.eu.lever.co"])
+def test_lever_requests_are_at_least_one_second_apart(host):
+    """Lever's robots.txt asks Crawl-delay: 1; the floor holds even when robots.txt cannot be read."""
+    import itertools
+
+    from ingest.http import PoliteClient
+    t, slept = [0.0], []
+
+    def sleep(s):
+        slept.append(s)
+        t[0] += s
+    at: list[float] = []
+    web = FakeWeb({f"{host}/v0/postings/acme": [POSTING]})  # no robots.txt: 404, so no Crawl-delay
+
+    def transport(request):
+        at.append(t[0])
+        return web(request)
+    client = PoliteClient(transport=httpx.MockTransport(transport), sleep=sleep, clock=lambda: t[0],
+                          rand=lambda: 0.0, min_interval=0.5)
+    for _ in range(4):
+        client.get(f"https://{host}/v0/postings/acme", params={"mode": "json"})
+    assert len(at) == 5  # robots.txt, then 4 API requests: every request to the host is paced
+    assert all(b - a >= 1.0 for a, b in itertools.pairwise(at)), at
+    # other hosts keep the 2 req/s default
+    at.clear()
+    t[0] = 100.0
+    web = FakeWeb({"api.ashbyhq.com/x": {"jobs": []}})
+    c2 = PoliteClient(transport=httpx.MockTransport(transport), sleep=sleep, clock=lambda: t[0], rand=lambda: 0.0)
+    for _ in range(3):
+        c2.get("https://api.ashbyhq.com/x")
+    assert [round(b - a, 3) for a, b in itertools.pairwise(at)] == [0.5, 0.5, 0.5]
+
+
 def test_lever_multi_page_board_never_uses_conditional_get():
     many = [dict(POSTING, id=f"l{i}", hostedUrl=f"https://jobs.lever.co/acme/l{i}") for i in range(150)]
 

@@ -1,7 +1,8 @@
 """A polite, anonymous HTTP client.
 
 - No Authorization header, no cookies kept between requests, no proxies, no browser.
-- At most 2 requests per second per host (or slower if robots.txt sets a Crawl-delay).
+- At most 2 requests per second per host (or slower if robots.txt sets a Crawl-delay, or HOST_MIN_INTERVAL
+  sets a floor for that host even when its robots.txt cannot be read).
 - robots.txt is honoured for every URL; a disallowed URL is never requested.
 - 429 and 5xx are retried up to 3 times with exponential backoff (1, 2, 4 s) or Retry-After, capped at 60 s.
 - Conditional GET: with conditional=True, the request carries the If-None-Match / If-Modified-Since
@@ -24,6 +25,9 @@ log = logging.getLogger(__name__)
 
 USER_AGENT = "JobsBoardDev/1.0 (+https://jobsboard.dev/about; open-ats-index)"
 MAX_WAIT = 60.0
+# Per-host floors (seconds between requests). Lever's robots.txt asks Crawl-delay: 1; this keeps that spacing
+# when robots.txt is unreachable or the client was built with a shorter interval.
+HOST_MIN_INTERVAL = {"api.lever.co": 1.0, "api.eu.lever.co": 1.0}
 RETRIES = 3
 
 
@@ -60,7 +64,7 @@ class PoliteClient:
     def _interval(self, host: str) -> float:
         rp = self._robots.get(host)
         delay = rp.crawl_delay(USER_AGENT) if rp else None
-        return max(self.min_interval, float(delay or 0))
+        return max(self.min_interval, HOST_MIN_INTERVAL.get(host, 0.0), float(delay or 0))
 
     def _pace(self, host: str) -> None:
         last = self._last.get(host)

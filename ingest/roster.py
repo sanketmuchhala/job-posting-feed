@@ -35,7 +35,7 @@ SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 TOKEN = {
     "greenhouse": re.compile(r"^[A-Za-z0-9_-]{1,80}$"),
     "ashby": re.compile(r"^[A-Za-z0-9_. %-]{1,80}$"),
-    "lever": re.compile(r"^[A-Za-z0-9_-]{1,80}$"),
+    "lever": re.compile(r"^(?:eu/)?[A-Za-z0-9_-]{1,80}$"),  # "eu/{slug}": an EU-hosted site (api.eu.lever.co)
     "recruitee": re.compile(r"^[a-z0-9-]{1,63}$"),
     "pinpoint": re.compile(r"^[a-z0-9-]{1,63}$"),
     "smartrecruiters": re.compile(r"^[A-Za-z0-9_-]{1,80}$"),
@@ -65,7 +65,7 @@ def careers_url(provider: str, token: str) -> str:
     if provider == "ashby":
         return f"https://jobs.ashbyhq.com/{token}"
     if provider == "lever":
-        return f"https://jobs.lever.co/{token}"
+        return f"https://jobs.eu.lever.co/{token[3:]}" if token.startswith("eu/") else f"https://jobs.lever.co/{token}"
     if provider == "recruitee":
         return f"https://{token}.recruitee.com/"
     if provider == "pinpoint":
@@ -138,12 +138,15 @@ def to_company(r: Row) -> Company:
     if r.ats_provider == "workday":
         tenant, wd, site = r.board_token.split("/", 2)
         slug, board = tenant, f"{wd}/{site}"
+    if r.ats_provider == "lever" and r.board_token.startswith("eu/"):
+        slug, board = r.board_token[3:], "eu"
     return Company(ats=r.ats_provider, slug=slug, name=r.company_name, industry=r.sector, board=board,
                    tier=r.tier, sector=r.sector, key=r.company_slug)
 
 
 def to_row(c: Company, notes: str = "") -> Row:
-    token = f"{c.slug}/{c.board}" if c.ats == "workday" else c.slug
+    token = f"{c.slug}/{c.board}" if c.ats == "workday" else f"eu/{c.slug}" if c.ats == "lever" and c.board == "eu" \
+        else c.slug
     return Row(company_slug=slugify(c.name), company_name=c.name, ats_provider=c.ats, board_token=token,
                tier=c.tier, sector=c.sector, careers_url=careers_url(c.ats, token), notes=notes)
 
