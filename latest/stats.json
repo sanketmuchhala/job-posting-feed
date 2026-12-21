@@ -1,0 +1,126 @@
+{
+  "week": "2026-W52",
+  "generated_at": "2026-12-21T01:08:54Z",
+  "pipeline_start": "2026-12-20T00:16:46Z",
+  "observational_note": "days_open and repost_count_90d reflect public ATS snapshot observations only, not employer hiring intent.",
+  "headline": {
+    "active_roles": 14193,
+    "employers": 171,
+    "fresh_pct": 20.4,
+    "evergreen_pct": 43.1,
+    "repost_pct": 0.0,
+    "pay_pct": 53.8
+  },
+  "longevity": {
+    "other": {
+      "brand_new_7d": 1512,
+      "active_8_30d": 1863,
+      "extended_31_60d": 1535,
+      "evergreen_or_reposted": 3721
+    },
+    "infra-devops": {
+      "brand_new_7d": 149,
+      "active_8_30d": 188,
+      "extended_31_60d": 213,
+      "evergreen_or_reposted": 506
+    },
+    "fullstack": {
+      "brand_new_7d": 241,
+      "active_8_30d": 98,
+      "extended_31_60d": 57,
+      "evergreen_or_reposted": 158
+    },
+    "ai-ml": {
+      "brand_new_7d": 236,
+      "active_8_30d": 211,
+      "extended_31_60d": 214,
+      "evergreen_or_reposted": 674
+    },
+    "security": {
+      "brand_new_7d": 142,
+      "active_8_30d": 151,
+      "extended_31_60d": 105,
+      "evergreen_or_reposted": 318
+    },
+    "data": {
+      "brand_new_7d": 215,
+      "active_8_30d": 151,
+      "extended_31_60d": 135,
+      "evergreen_or_reposted": 338
+    },
+    "backend": {
+      "brand_new_7d": 123,
+      "active_8_30d": 93,
+      "extended_31_60d": 93,
+      "evergreen_or_reposted": 282
+    },
+    "mobile": {
+      "brand_new_7d": 263,
+      "active_8_30d": 12,
+      "extended_31_60d": 23,
+      "evergreen_or_reposted": 65
+    },
+    "frontend": {
+      "brand_new_7d": 19,
+      "active_8_30d": 13,
+      "extended_31_60d": 24,
+      "evergreen_or_reposted": 52
+    }
+  },
+  "lifespan": {
+    "seniority": [],
+    "category": []
+  },
+  "agent_race": {
+    "points": [
+      {
+        "week": "2026-W52",
+        "date": "2026-12-21",
+        "orgs": 171,
+        "claude-code": 53.22,
+        "cursor": 49.71,
+        "github-copilot": 18.71,
+        "codex": 6.43,
+        "mcp": 67.25
+      }
+    ]
+  },
+  "transparency": [
+    {
+      "ats": "ashby",
+      "n": 2248,
+      "comp_ats": 75.4,
+      "comp_description": 11.6,
+      "comp_none": 13.0,
+      "visa_sponsors": 1.9,
+      "visa_excluded": 4.5,
+      "visa_silent": 93.5
+    },
+    {
+      "ats": "greenhouse",
+      "n": 4313,
+      "comp_ats": 73.9,
+      "comp_description": 15.8,
+      "comp_none": 10.2,
+      "visa_sponsors": 0.0,
+      "visa_excluded": 4.5,
+      "visa_silent": 95.5
+    },
+    {
+      "ats": "lever",
+      "n": 548,
+      "comp_ats": 28.8,
+      "comp_description": 28.6,
+      "comp_none": 42.5,
+      "visa_sponsors": 0.0,
+      "visa_excluded": 0.0,
+      "visa_silent": 100.0
+    }
+  ],
+  "velocity": {
+    "panel": 0,
+    "rows": [],
+    "note": "The 30-day panel forms once observation has run 30 days (from 2027-01-19)."
+  },
+  "og_png": true
+}

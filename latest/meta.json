@@ -1,0 +1,9 @@
+{
+  "snapshot_ts": "2026-12-21T01:08:55Z",
+  "rows": 14193,
+  "license": "CC-BY-4.0",
+  "attribution": "jobsboard.dev (https://jobsboard.dev), from employers' public ATS job boards",
+  "source": "https://jobsboard.dev",
+  "observational_note": "days_open and repost_count_90d reflect public ATS snapshot observations only, not employer hiring intent.",
+  "parquet": true
+}

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="402" viewBox="0 0 860 402" role="img" aria-labelledby="t d" font-family="Geist, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif">
+<title id="t">Longevity breakdown by category</title>
+<desc id="d">days_open and repost_count_90d reflect public ATS snapshot observations only, not employer hiring intent.</desc>
+<rect width="860" height="402" fill="#ffffff"/>
+<text x="24.0" y="32.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">How long open roles have been visible, by category</text>
+<text x="24.0" y="52.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Share of open roles in each longevity tier (public ATS snapshots); n = open roles</text>
+<rect x="130" y="67" width="10" height="10" rx="2" fill="#84b9f3"/>
+<text x="144.0" y="76.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">New (≤7d)</text>
+<rect x="221.4" y="67" width="10" height="10" rx="2" fill="#338ced"/>
+<text x="235.4" y="76.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">Active (8–30d)</text>
+<rect x="345.8" y="67" width="10" height="10" rx="2" fill="#1b64be"/>
+<text x="359.8" y="76.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">Extended (31–60d)</text>
+<rect x="490.0" y="67" width="10" height="10" rx="2" fill="#0e3d7e"/>
+<text x="504.0" y="76.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">Evergreen / reposted</text>
+<text x="120.0" y="107.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">other</text>
+<rect x="130.0" y="96.0" width="113.6" height="18" fill="#84b9f3"><title>other · New (≤7d): 1512 of 8631 (18%)</title></rect>
+<rect x="245.6" y="96.0" width="140.5" height="18" fill="#338ced"><title>other · Active (8–30d): 1863 of 8631 (22%)</title></rect>
+<rect x="388.1" y="96.0" width="115.4" height="18" fill="#1b64be"><title>other · Extended (31–60d): 1535 of 8631 (18%)</title></rect>
+<path d="M505.5,96.0 h278.5 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-278.5 z" fill="#0e3d7e"><title>other · Evergreen / reposted: 3721 of 8631 (43%)</title></path>
+<text x="798.0" y="109.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">n=8631</text>
+<text x="120.0" y="137.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">ai-ml</text>
+<rect x="130.0" y="126.0" width="114.7" height="18" fill="#84b9f3"><title>ai-ml · New (≤7d): 236 of 1335 (18%)</title></rect>
+<rect x="246.7" y="126.0" width="102.3" height="18" fill="#338ced"><title>ai-ml · Active (8–30d): 211 of 1335 (16%)</title></rect>
+<rect x="351.0" y="126.0" width="103.8" height="18" fill="#1b64be"><title>ai-ml · Extended (31–60d): 214 of 1335 (16%)</title></rect>
+<path d="M456.8,126.0 h327.2 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-327.2 z" fill="#0e3d7e"><title>ai-ml · Evergreen / reposted: 674 of 1335 (50%)</title></path>
+<text x="798.0" y="139.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">n=1335</text>
+<text x="120.0" y="167.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">infra-devops</text>
+<rect x="130.0" y="156.0" width="91.1" height="18" fill="#84b9f3"><title>infra-devops · New (≤7d): 149 of 1056 (14%)</title></rect>
+<rect x="223.1" y="156.0" width="115.5" height="18" fill="#338ced"><title>infra-devops · Active (8–30d): 188 of 1056 (18%)</title></rect>
+<rect x="340.6" y="156.0" width="131.1" height="18" fill="#1b64be"><title>infra-devops · Extended (31–60d): 213 of 1056 (20%)</title></rect>
+<path d="M473.8,156.0 h310.2 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-310.2 z" fill="#0e3d7e"><title>infra-devops · Evergreen / reposted: 506 of 1056 (48%)</title></path>
+<text x="798.0" y="169.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">n=1056</text>
+<text x="120.0" y="197.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">data</text>
+<rect x="130.0" y="186.0" width="167.1" height="18" fill="#84b9f3"><title>data · New (≤7d): 215 of 839 (26%)</title></rect>
+<rect x="299.1" y="186.0" width="116.8" height="18" fill="#338ced"><title>data · Active (8–30d): 151 of 839 (18%)</title></rect>
+<rect x="417.9" y="186.0" width="104.2" height="18" fill="#1b64be"><title>data · Extended (31–60d): 135 of 839 (16%)</title></rect>
+<path d="M524.1,186.0 h259.9 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-259.9 z" fill="#0e3d7e"><title>data · Evergreen / reposted: 338 of 839 (40%)</title></path>
+<text x="798.0" y="199.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">n=839</text>
+<text x="120.0" y="227.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">security</text>
+<rect x="130.0" y="216.0" width="128.9" height="18" fill="#84b9f3"><title>security · New (≤7d): 142 of 716 (20%)</title></rect>
+<rect x="260.9" y="216.0" width="137.2" height="18" fill="#338ced"><title>security · Active (8–30d): 151 of 716 (21%)</title></rect>
+<rect x="400.1" y="216.0" width="94.8" height="18" fill="#1b64be"><title>security · Extended (31–60d): 105 of 716 (15%)</title></rect>
+<path d="M496.9,216.0 h287.1 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-287.1 z" fill="#0e3d7e"><title>security · Evergreen / reposted: 318 of 716 (44%)</title></path>
+<text x="798.0" y="229.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">n=716</text>
+<text x="120.0" y="257.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">backend</text>
+<rect x="130.0" y="246.0" width="135.4" height="18" fill="#84b9f3"><title>backend · New (≤7d): 123 of 591 (21%)</title></rect>
+<rect x="267.4" y="246.0" width="101.9" height="18" fill="#338ced"><title>backend · Active (8–30d): 93 of 591 (16%)</title></rect>
+<rect x="371.2" y="246.0" width="101.9" height="18" fill="#1b64be"><title>backend · Extended (31–60d): 93 of 591 (16%)</title></rect>
+<path d="M475.1,246.0 h308.9 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-308.9 z" fill="#0e3d7e"><title>backend · Evergreen / reposted: 282 of 591 (48%)</title></path>
+<text x="798.0" y="259.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">n=591</text>
+<text x="120.0" y="287.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">fullstack</text>
+<rect x="130.0" y="276.0" width="285.1" height="18" fill="#84b9f3"><title>fullstack · New (≤7d): 241 of 554 (44%)</title></rect>
+<rect x="417.1" y="276.0" width="114.8" height="18" fill="#338ced"><title>fullstack · Active (8–30d): 98 of 554 (18%)</title></rect>
+<rect x="533.9" y="276.0" width="65.9" height="18" fill="#1b64be"><title>fullstack · Extended (31–60d): 57 of 554 (10%)</title></rect>
+<path d="M601.8,276.0 h182.2 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-182.2 z" fill="#0e3d7e"><title>fullstack · Evergreen / reposted: 158 of 554 (29%)</title></path>
+<text x="798.0" y="289.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">n=554</text>
+<text x="120.0" y="317.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">mobile</text>
+<rect x="130.0" y="306.0" width="476.2" height="18" fill="#84b9f3"><title>mobile · New (≤7d): 263 of 363 (72%)</title></rect>
+<rect x="608.2" y="306.0" width="19.8" height="18" fill="#338ced"><title>mobile · Active (8–30d): 12 of 363 (3%)</title></rect>
+<rect x="630.0" y="306.0" width="39.8" height="18" fill="#1b64be"><title>mobile · Extended (31–60d): 23 of 363 (6%)</title></rect>
+<path d="M671.8,306.0 h112.2 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-112.2 z" fill="#0e3d7e"><title>mobile · Evergreen / reposted: 65 of 363 (18%)</title></path>
+<text x="798.0" y="319.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">n=363</text>
+<text x="120.0" y="347.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">frontend</text>
+<rect x="130.0" y="336.0" width="114.1" height="18" fill="#84b9f3"><title>frontend · New (≤7d): 19 of 108 (18%)</title></rect>
+<rect x="246.1" y="336.0" width="77.4" height="18" fill="#338ced"><title>frontend · Active (8–30d): 13 of 108 (12%)</title></rect>
+<rect x="325.6" y="336.0" width="144.7" height="18" fill="#1b64be"><title>frontend · Extended (31–60d): 24 of 108 (22%)</title></rect>
+<path d="M472.2,336.0 h311.8 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-311.8 z" fill="#0e3d7e"><title>frontend · Evergreen / reposted: 52 of 108 (48%)</title></path>
+<text x="798.0" y="349.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">n=108</text>
+</svg>
