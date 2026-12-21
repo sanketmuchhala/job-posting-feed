@@ -78,6 +78,16 @@ def test_agent_race_counts_employers_not_postings():
     assert last["orgs"] == 2 and last["claude-code"] == 50.0 and last["cursor"] == 0.0
 
 
+def test_agent_race_does_not_count_a_tool_named_as_a_customer():
+    from ingest.enrich.stack import ai_coding_tools
+    customer = "Trusted by Cursor, Decagon, ElevenLabs, Salesforce, and Zoom, Together serves 400+ trillion tokens."
+    user = "Use AI coding assistants (Claude Code, Cursor) daily."
+    jobs = [J(company="together", seen=20, tools=ai_coding_tools("Engineer", customer)),
+            J(company="acme", seen=20, tools=ai_coding_tools("Engineer", user))]
+    last = ws.agent_race(jobs, NOW, START)["points"][-1]
+    assert last["cursor"] == 50.0 and last["claude-code"] == 50.0 and last["mcp"] == 0.0
+
+
 def test_transparency_reports_shares_of_us_roles_per_ats():
     jobs = [J(ats="ashby", comp_source="ats", visa=True), J(ats="ashby", comp_source="description", visa=False),
             J(ats="ashby"), J(ats="ashby", country="GB", comp_source="ats")]

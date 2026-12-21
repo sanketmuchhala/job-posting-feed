@@ -9,7 +9,13 @@ ai_coding_tools: employer mentions of 2026 coding agents, for the /stats "coding
   cursor          "Cursor" the editor, not a database/pagination/mouse/text cursor
   github-copilot  "GitHub Copilot" (or "Copilot" next to GitHub/code)
   codex           "OpenAI Codex" / "Codex CLI"
-  mcp             "Model Context Protocol", or "MCP" in the same sentence as agent / LLM / AI / Claude / tool
+  mcp             "Model Context Protocol", or "MCP" (upper case) with an AI or tool-integration term within
+                  120 characters (agent, LLM, AI, Claude, RAG, A2A, tools, integrations, connectors, servers, or
+                  "MCP tools/apps/servers/-based"). The window was a whole sentence, and descriptions without
+                  sentence breaks made that as wide as the page. Checked against every match in a 12,948-role
+                  snapshot (2026-12-20): no other meaning of "MCP" (certification, chip package) occurs.
+A tool named in a list of customers or brands ("trusted by Cursor, ...", "companies like Cursor") is not a
+mention of using it, so it does not count.
 """
 
 from __future__ import annotations
@@ -163,7 +169,24 @@ AI_TOOLS: list[tuple[str, re.Pattern[str]]] = [
 ]
 _MCP_LONG = re.compile(r"\bmodel context protocol\b", re.I)
 _MCP = re.compile(r"\bMCP\b")  # the acronym as written; "mcp" in lowercase is usually something else
-_MCP_CONTEXT = re.compile(r"\b(agents?|agentic|llms?|ai|claude|tools?|server|servers)\b", re.I)
+_MCP_STRONG = re.compile(r"\b(?:agents?|agentic|llms?|ai|genai|claude|anthropic|cursor|rag|a2a|tool[\s-]?(?:use|usage|"
+                         r"calling|calls?)|tools?|tooling|integrations?|connectors?|servers?)\b|"
+                         r"\bmcp[\s-]+(?:servers?|clients?|tools?|apps?|integrations?|ecosystem|based|style|gateway|proxy)\b",
+                         re.I)
+MCP_WINDOW = 120
+# Other meanings of the acronym: Microsoft Certified Professional, multi-chip package.
+_MCP_OTHER = re.compile(r"\b(?:certifi\w*|certified|microsoft|multi[\s-]?chip|chip package)\b", re.I)
+# "Trusted by Cursor, ...", "AI companies like Cursor, Lovable", "brands such as Meta, Cursor": a customer list.
+_TOOL_WORDS = r"\b(?:use|uses|using|used|tools?|tooling|assistants?|coding|agents?|editors?|ide|experience)\b"
+_CUSTOMER_LIST = re.compile(
+    rf"(?:\btrusted by|\bused by|\b(?:customers|clients|brands|companies|startups|innovators|leaders|partners)\b"
+    rf"(?:(?!{_TOOL_WORDS})[^.\n]){{0,40}}?\b(?:such as|like|including|include)\b)"
+    rf"(?:(?!{_TOOL_WORDS})[^.\n])*$", re.I)
+
+
+def _customer_list(text: str, start: int) -> bool:
+    """True when the words just before a tool name introduce a list of customers or brands."""
+    return bool(_CUSTOMER_LIST.search(text[max(0, start - 100):start]))
 # Things that are not the editor even when "cursor" stands alone: "database cursor", "move the cursor".
 _CURSOR_NOT_EDITOR = re.compile(r"\b(sql|database|db|pagination|mouse|text|move the|blinking)\s+cursors?\b", re.I)
 
@@ -172,12 +195,15 @@ def ai_coding_tools(title: str, description: str) -> list[str]:
     text = f"{title}\n{description or ''}"
     out = []
     for name, rx in AI_TOOLS:
-        if name == "cursor":
-            hits = [m for m in rx.finditer(text) if not _CURSOR_NOT_EDITOR.search(text[max(0, m.start() - 20):m.end()])]
-            if hits:
-                out.append(name)
-        elif rx.search(text):
+        for m in rx.finditer(text):
+            if name == "cursor" and _CURSOR_NOT_EDITOR.search(text[max(0, m.start() - 20):m.end()]):
+                continue
+            if _customer_list(text, m.start()):
+                continue
             out.append(name)
-    if _MCP_LONG.search(text) or any(_MCP.search(s) and _MCP_CONTEXT.search(s) for s in _SENTENCE.split(text)):
+            break
+    if _MCP_LONG.search(text) or any(
+            _MCP_STRONG.search(text[max(0, m.start() - MCP_WINDOW):m.end() + MCP_WINDOW])
+            and not _MCP_OTHER.search(text[max(0, m.start() - 40):m.end() + 40]) for m in _MCP.finditer(text)):
         out.append("mcp")
     return out

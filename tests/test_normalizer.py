@@ -51,9 +51,34 @@ def test_ai_coding_tools_detection():
     "Move the mouse cursor over the chart.",
     "Use a pagination cursor for the API.",
     "Microsoft MCP certification preferred.",       # MCP without an AI context
+    "Microsoft MCP certification and experience with AI tools preferred.",  # the certification, AI words nearby
+    "Our MCP (multi-chip package) team designs AI accelerators.",
+    # Real 2026 job-description phrases: a tool named in a customer list is not a requirement to use it.
+    "Trusted by Cursor, Decagon, ElevenLabs, Salesforce, and Zoom, Together serves 400+ trillion tokens a month.",
+    "Temporal provides a reliable foundation powering AI leaders such as OpenAI, NVIDIA, Cursor, Lovable, and others.",
+    "These customers join a base of AI innovators and global brands such as Meta, Cursor, Sony, and Tesla.",
+    "Our customers, who are the fastest growing AI companies in the world like Cursor, Lovable, and Notion.",
+    # MCP far from any AI or integration word: descriptions without sentence breaks used to count the whole page.
+    "We run MCP " + "and keep the office plants watered " * 6 + "while the AI team ships models",
 ])
 def test_ai_coding_tools_negative_cases(text):
     assert ai_coding_tools("Engineer", text) == []
+
+
+@pytest.mark.parametrize("text, tools", [
+    # Real 2026 phrasing; each must still count.
+    ("Experience building agent tooling, MCP integrations, or agent-driven pipelines is a strong plus.", ["mcp"]),
+    ("Experience with AI frameworks and tools, open standards such as MCP, A2A, multi-tenant security.", ["mcp"]),
+    ("Experience building AI integrations, including MCP tools.", ["mcp"]),
+    ("2+ years working on AI based implementations including RAG, MCP, Context engineering etc.", ["mcp"]),
+    ("Create secure, least-privilege Model Context Protocol tools across core systems.", ["mcp"]),
+    ("Support the customer building with Claude Code on mission programs.", ["claude-code"]),
+    ("Our customers use tools like Cursor and Claude Code every day.", ["claude-code", "cursor"]),
+    ("Use AI coding assistants (Claude, Cursor, GitHub Copilot) as primary engineering accelerators.",
+     ["cursor", "github-copilot"]),
+])
+def test_ai_coding_tools_positive_cases(text, tools):
+    assert ai_coding_tools("Engineer", text) == tools
 
 
 def test_enrichment_stores_tags_as_json():

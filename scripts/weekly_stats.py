@@ -183,11 +183,14 @@ def agent_race(jobs: list[Job], now: datetime, start: datetime | None, weeks: in
         orgs = {j.company for j in active}
         if not orgs:
             continue
-        shares = {}
+        shares: dict[str, float] = {}
         for key, _ in TOOLS:
             naming = {j.company for j in active if key in j.tools}
             shares[key] = round(100 * len(naming) / len(orgs), 2)
-        points.append({"week": w.strftime("%G-W%V"), "date": w.strftime("%Y-%m-%d"), "orgs": len(orgs), **shares})
+            # the same tool as a share of roles: one mention anywhere puts a large employer in the employer share
+            shares[f"{key}_roles"] = round(100 * sum(1 for j in active if key in j.tools) / len(active), 2)
+        points.append({"week": w.strftime("%G-W%V"), "date": w.strftime("%Y-%m-%d"), "orgs": len(orgs),
+                       "roles": len(active), **shares})
     return {"points": points}
 
 
@@ -507,9 +510,10 @@ def page(week: str, generated: str, hl: dict, stats: dict, og_png: str) -> str:
         ("median-lifespan", "Median lifespan",
          table(["Group", "n", "25th pct (days)", "Median (days)", "75th pct (days)"],
                [[r["group"], r["n"], r["p25"], r["median"], r["p75"]] for r in life["seniority"] + life["category"]])),
-        ("coding-agent-race", "AI coding tools", table(["Week", "Employers", *[n for _, n in TOOLS]],
-                                                        [[p["week"], p["orgs"], *[f"{p[k]}%" for k, _ in TOOLS]]
-                                                         for p in race["points"]])),
+        ("coding-agent-race", "AI coding tools",
+         table(["Week", "Employers", "Roles", *[f"{n} (employers / roles)" for _, n in TOOLS]],
+               [[p["week"], p["orgs"], p.get("roles", "—"),
+                 *[f"{p[k]}% / {p.get(k + '_roles', '—')}%" for k, _ in TOOLS]] for p in race["points"]])),
         ("pay-visa-transparency", "Pay and visa transparency",
          table(["ATS", "n (U.S.)", "Pay: ATS field", "Pay: job text", "Pay: not stated", "Sponsors", "Excludes",
                 "Silent"],

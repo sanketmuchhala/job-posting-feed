@@ -12,7 +12,8 @@ from ingest.enrich.stack import ai_coding_tools, stack_tags
 from ingest.enrich.visa import visa
 from ingest.enrich.work_mode import work_mode
 
-ENRICH_VERSION = "1.3"  # 1.1: canonical city names; 1.2: "150,000 USD - 190,000 USD"; 1.3: stack/AI tags
+ENRICH_VERSION = "1.4"  # 1.1: canonical city names; 1.2: "150,000 USD - 190,000 USD"; 1.3: stack/AI tags;
+# 1.4: AI tools: "MCP" needs context within 120 chars (not the whole sentence), customer lists do not count
 
 
 def enrich(title: str, location: str, description: str, structured: dict | None) -> dict:
