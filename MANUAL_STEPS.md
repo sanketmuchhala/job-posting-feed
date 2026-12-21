@@ -100,8 +100,8 @@ mcp-publisher publish                            # reads server.json
 The harness is in `benchmark/`; it has only been run against jobsboard.dev's own endpoints. Before the comparative
 run, decide (it sends logged-out requests to other companies' sites; robots.txt is honoured in code):
 
-1. Fill in documented URLs for `jobo_mcp` and `stablejobs` in `benchmark/targets.json` (left null rather than guessed),
-   and check the MeetFrank URL from the brief.
+1. ~~Fill in URLs for `jobo_mcp` and `stablejobs`~~ done (2026-12-21; measured `http_401` / `http_402` logged out).
+   Still to do: check the MeetFrank URL from the brief.
 2. Read each target's terms of service; remove any target whose terms forbid automated access even when robots.txt
    allows it.
 3. Run `uv run --with tiktoken python benchmark/run_benchmark.py`, then `benchmark/render_chart.py`, and

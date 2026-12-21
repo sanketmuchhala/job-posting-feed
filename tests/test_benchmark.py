@@ -189,3 +189,26 @@ def test_queries_and_targets_files_are_well_formed():
     for t in ts:
         assert t["kind"] in ("html", "markdown", "mcp", "json")
         assert t["url"] is None or t["url"].startswith("https://")
+    by_id = {t["id"]: t for t in ts}
+    # the auth- and payment-walled comparisons are configured with their real endpoints
+    assert by_id["jobo_mcp"] == {"id": "jobo_mcp", "kind": "mcp", "method": "POST",
+                                 "url": "https://jobs-mcp.jobo.world/mcp"}
+    assert by_id["stablejobs"] == {"id": "stablejobs", "kind": "json", "method": "POST",
+                                   "url": "https://stablejobs.dev/api/coresignal/job-search"}
+
+
+def test_jobo_and_stablejobs_walls_are_recorded_as_401_and_402_without_retrying():
+    """As measured on 2026-12-21: no credentials, no payment, one request each, nothing parsed."""
+    ts = {t["id"]: t for t in json.loads((ROOT / "benchmark" / "targets.json").read_text())["targets"]}
+    c, calls = client({
+        ("GET", "https://jobs-mcp.jobo.world/robots.txt"): ALLOW,
+        ("POST", "https://jobs-mcp.jobo.world/mcp"): httpx.Response(401, json={"error": "unauthorized"}),
+        ("GET", "https://stablejobs.dev/robots.txt"): httpx.Response(404, text="not found"),
+        ("POST", "https://stablejobs.dev/api/coresignal/job-search"): httpx.Response(402, text=""),
+    })
+    jobo, stable = rb.run([ts["jobo_mcp"], ts["stablejobs"]], [Q], c, WordEncoder(), sleep=lambda s: None)
+    assert (jobo.status, jobo.http_status, jobo.jobs_extracted) == ("http_401", 401, 0)
+    assert (stable.status, stable.http_status, stable.jobs_extracted) == ("http_402", 402, 0)
+    assert "authentication required" in jobo.note and "payment required" in stable.note
+    assert calls.count("https://jobs-mcp.jobo.world/mcp") == 1
+    assert calls.count("https://stablejobs.dev/api/coresignal/job-search") == 1

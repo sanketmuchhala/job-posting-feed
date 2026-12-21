@@ -10,8 +10,8 @@
      "url": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite?q={q}"},
     {"id": "meetfrank_markdown", "kind": "markdown", "method": "GET",
      "url": "https://meetfrank.com/ai/jobs/markdown?q={q}"},
-    {"id": "jobo_mcp", "kind": "mcp", "method": "POST", "url": null},
-    {"id": "stablejobs", "kind": "json", "method": "GET", "url": null},
+    {"id": "jobo_mcp", "kind": "mcp", "method": "POST", "url": "https://jobs-mcp.jobo.world/mcp"},
+    {"id": "stablejobs", "kind": "json", "method": "POST", "url": "https://stablejobs.dev/api/coresignal/job-search"},
     {"id": "jobsboard_mcp", "kind": "mcp", "method": "POST", "url": "https://jobsboard.dev/mcp"},
     {"id": "jobsboard_markdown", "kind": "markdown", "method": "GET", "url": "https://jobsboard.dev/v1/ai.md"}
   ]
