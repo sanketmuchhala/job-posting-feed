@@ -169,7 +169,7 @@ Days open and repost counts are observations of public ATS snapshots, not statem
 - [Employer spec]({SITE}/spec/): how employers get listed
 """
 
-STATIC_PAGES = ["/", "/import.html", "/spec/", "/stats/", "/v1/ai.md", "/v1/fresh-24h.md", "/v1/remote.md",
+STATIC_PAGES = ["/", "/import.html", "/spec/", "/about/", "/stats/", "/v1/ai.md", "/v1/fresh-24h.md", "/v1/remote.md",
                 "/v1/h1b.md", "/v1/jobs.json", "/v1/schema.json", "/llms.txt", "/feeds/all.xml"]
 
 

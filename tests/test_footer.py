@@ -7,7 +7,7 @@ import pytest
 from ingest import seo
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-STATIC = ["index.html", "import.html", "spec/index.html"]
+STATIC = ["index.html", "import.html", "spec/index.html", "about/index.html"]
 
 
 def _links(html: str) -> list[str]:

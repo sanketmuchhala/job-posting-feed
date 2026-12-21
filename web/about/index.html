@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About the crawler · jobsboard.dev</title>
+  <meta name="description" content="Who JobsBoardDev/1.0 is, what it reads, how politely it reads it, and how employers contact us or opt out.">
+  <link rel="canonical" href="https://jobsboard.dev/about/">
+  <script src="../assets/theme.js"></script>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="site-brand"><a class="site-title" href="../">Job board</a></div>
+      <nav class="header-actions" aria-label="Links">
+        <a class="nav-link" href="../">Jobs</a>
+        <a class="nav-link" href="../spec/">For employers</a>
+        <a class="nav-link" href="./" aria-current="page">About</a>
+        <a class="nav-link" href="https://github.com/sanketmuchhala/jobboard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="section import-page" aria-labelledby="about-title">
+        <div class="page-intro">
+          <p class="eyebrow">Crawler identity · contact · opt-out</p>
+          <h1 id="about-title">About JobsBoardDev/1.0</h1>
+          <p>jobsboard.dev is a free, open job board of technology roles. It reads employers' own public job boards
+            through each applicant-tracking system's documented public API, and every apply link goes straight to the
+            employer. This page is the contact address in our crawler's User-Agent.</p>
+        </div>
+
+        <h2>Our User-Agent</h2>
+        <pre><code>JobsBoardDev/1.0 (+https://jobsboard.dev/about; open-ats-index)</code></pre>
+        <p>Requests come from GitHub Actions and from one small Railway worker, both running the same open-source
+          code: <a href="https://github.com/sanketmuchhala/jobboard">github.com/sanketmuchhala/jobboard</a>.</p>
+
+        <h2>How it polls</h2>
+        <ul>
+          <li><strong>robots.txt first.</strong> It is read for every host and honoured for every URL; a disallowed
+            URL is never requested, and a <code>Crawl-delay</code> slows us further.</li>
+          <li><strong>At most 2 requests per second per host</strong>, with random jitter, so runs never line up.
+            Lever boards are read no faster than its robots.txt asks (one request a second).</li>
+          <li><strong>Conditional requests.</strong> We send <code>If-None-Match</code> / <code>If-Modified-Since</code>
+            from the last response, so an unchanged board answers <code>304</code> with no body.</li>
+          <li><strong>Backs off.</strong> <code>429</code> and <code>5xx</code> are retried at most 3 times with
+            exponential backoff (1, 2, 4 s) or your <code>Retry-After</code>, capped at 60 s.</li>
+          <li><strong>Schedule.</strong> Most boards are read every 4 hours; a smaller set hourly.</li>
+          <li><strong>Anonymous and plain.</strong> No logins, no cookies kept between requests, no proxies, no
+            headless browsers, no CAPTCHA solving. We never apply to jobs or collect candidate data.</li>
+        </ul>
+
+        <h2>What it reads</h2>
+        <p>Only public job-board APIs: Greenhouse, Lever and Ashby, Workday career sites (robots.txt honoured per
+          tenant), Recruitee and Pinpoint boards when one is listed, and Hacker News "Who is hiring?" via the HN
+          API. SmartRecruiters is
+          not read, because its API's robots.txt allows only LinkedInBot. Aggregators whose links do not go to the
+          employer are not used. The list of boards is public:
+          <a href="https://github.com/sanketmuchhala/jobboard/blob/main/data/companies.csv">data/companies.csv</a>.</p>
+
+        <h2>What we publish, and what we do not claim</h2>
+        <p>Title, location, work model, stated pay, stated visa sponsorship, technology tags, and two observations:
+          how many days a role has been visible and how often an equivalent role was reposted in 90 days. These
+          describe public ATS snapshots only, not an employer's hiring intent; a role open for months is often
+          evergreen or multi-headcount hiring, and nothing here judges any employer. Data is open:
+          <a href="../v1/jobs.json">JSON</a>, <a href="../feeds/all.xml">Atom</a> and an
+          <a href="https://jobsboard.dev/mcp">MCP endpoint</a>.</p>
+
+        <h2>Contact and opt-out</h2>
+        <ul>
+          <li><strong>Stop us reading your board:</strong> add <code>User-agent: JobsBoardDev</code> with
+            <code>Disallow: /</code> to the robots.txt of the host we read. We honour it on the next run.</li>
+          <li><strong>Remove your company, fix a listing, or report a problem:</strong> open an issue at
+            <a href="https://github.com/sanketmuchhala/jobboard/issues">github.com/sanketmuchhala/jobboard/issues</a>.
+            Removals are done by deleting your row from the roster; nothing is kept beyond the public postings.</li>
+          <li><strong>Get listed:</strong> see <a href="../spec/">For employers</a>.</li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <nav class="footer-col" aria-label="Jobs"><p class="footer-heading">Jobs</p><ul><li><a href="/">Search all jobs</a></li><li><a href="/roles/">Browse by role</a></li><li><a href="/jobs/">By employer</a></li><li><a href="/stats/">Weekly stats</a></li></ul></nav>
+        <nav class="footer-col" aria-label="Data &amp; agents"><p class="footer-heading">Data &amp; agents</p><ul><li><a href="/v1/jobs.json">JSON API</a></li><li><a href="/feeds/all.xml">Atom feeds</a></li><li><a href="/mcp/server-card">MCP server</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/import.html">Import &amp; CLI</a></li></ul></nav>
+        <nav class="footer-col" aria-label="About"><p class="footer-heading">About</p><ul><li><a href="/about/">Crawler &amp; contact</a></li><li><a href="/spec/">For employers</a></li><li><a href="https://github.com/sanketmuchhala/jobboard" rel="noopener">GitHub</a></li><li><a href="https://glama.ai/mcp/connectors/dev.jobsboard/jobs" rel="noopener">Glama MCP directory</a></li></ul></nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-message">Jobs straight from employers' career sites. Apply links go directly to the company.</p>
+        <p class="footer-note">Days open and repost counts are observations of public ATS snapshots, not statements about employer intent.</p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

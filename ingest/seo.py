@@ -45,7 +45,8 @@ FOOTER_GROUPS: dict[str, list[tuple[str, str]]] = {
     "Data &amp; agents": [("/v1/jobs.json", "JSON API"), ("/feeds/all.xml", "Atom feeds"),
                           ("/mcp/server-card", "MCP server"), ("/llms.txt", "llms.txt"),
                           ("/import.html", "Import &amp; CLI")],
-    "About": [("/spec/", "For employers"), (GITHUB, "GitHub"), (GLAMA, "Glama MCP directory")],
+    "About": [("/about/", "Crawler &amp; contact"), ("/spec/", "For employers"), (GITHUB, "GitHub"),
+              (GLAMA, "Glama MCP directory")],
 }
 FOOTER_MESSAGE = "Jobs straight from employers' career sites. Apply links go directly to the company."
 FOOTER_NOTE = ("Days open and repost counts are observations of public ATS snapshots, not statements about "

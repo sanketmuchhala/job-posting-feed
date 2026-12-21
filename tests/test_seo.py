@@ -197,3 +197,18 @@ def test_every_list_row_starts_with_a_logo_tile(site):
         if f.is_file():
             rows = re.findall(r'<li class="seo-row">(.{0,40})', f.read_text())
             assert rows and all(r.startswith('<span class="logo-tile') for r in rows), rel
+
+
+def test_the_crawler_user_agent_contact_page_is_in_the_build(site):
+    """ingest/http.py's User-Agent advertises a contact URL: it must be a real page of the built site."""
+    import re
+    from urllib.parse import urlsplit
+
+    from ingest.http import USER_AGENT
+    url = re.search(r"\+(https://[^;)\s]+)", USER_AGENT).group(1)
+    parts = urlsplit(url)
+    assert parts.netloc == "jobsboard.dev"
+    page = site / parts.path.strip("/") / "index.html"  # GitHub Pages serves /about from about/index.html
+    text = page.read_text()
+    assert "JobsBoardDev/1.0" in text and "robots.txt" in text and "github.com/sanketmuchhala/jobboard/issues" in text
+    assert "https://jobsboard.dev/about/" in (site / "sitemap.xml").read_text()
