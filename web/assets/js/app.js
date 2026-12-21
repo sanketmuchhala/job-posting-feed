@@ -4,6 +4,7 @@
 // a newer one.
 
 import { MULTI, SORTS, activeCount, effectiveSort, parseState, toQuery, toggle, update } from "./state.js";
+import { LEVEL_GROUPS, applyFinder, finderFromState, loadFinder, saveFinder } from "./finder.js";
 import { STATUS_LABELS, buildSidebar, chipsFor, el, fmt, renderChips, renderFacet, renderMessage,
   renderResults } from "./render.js";
 
@@ -12,11 +13,53 @@ const SEARCH_DELAY = 250;
 export function start({ doc = document, win = window, source, now = () => new Date() }) {
   const $ = (id) => doc.getElementById(id);
   let state = parseState(win.location.search);
+  let storage = null;
+  try { storage = win.localStorage; } catch { /* storage blocked: the finder still works for this visit */ }
+  const saved = storage && loadFinder(storage);
+  // A shared link wins; a bare visit opens the job hunter's own roles.
+  if (saved && !win.location.search) state = applyFinder(state, saved);
   let seq = 0, controller = null, lastBody = null, timer = null, idle = Promise.resolve();
   const expanded = new Set();
   const filterText = {};
 
   buildSidebar(doc, $("facets"));
+  $("pref-level").append(...LEVEL_GROUPS.map((g) => el(doc, "option", { value: g.id, text: g.label })));
+  const CUSTOM = "custom";
+  function setFinderSelect(select, value) {
+    let custom = select.querySelector(`option[value="${CUSTOM}"]`);
+    if (value === CUSTOM && !custom) {
+      custom = el(doc, "option", { value: CUSTOM, text: "Several (see filters)" });
+      select.append(custom);
+    }
+    if (value !== CUSTOM && custom) custom.remove();
+    if (value && !select.querySelector(`option[value="${value}"]`)) {
+      select.append(el(doc, "option", { value, text: value }));  // label arrives with the next facet counts
+    }
+    select.value = value;
+  }
+  function renderFinderRoles(items) {
+    const select = $("pref-role");
+    const current = finderFromState(state).role;
+    const options = items.filter((i) => i.count || i.value === current)
+      .map((i) => el(doc, "option", { value: i.value, text: `${i.label || i.value} (${fmt(i.count)})` }));
+    select.replaceChildren(el(doc, "option", { value: "", text: "Any type of role" }), ...options);
+    setFinderSelect(select, current);
+  }
+  function syncFinder() {
+    const f = finderFromState(state);
+    setFinderSelect($("pref-role"), f.role);
+    setFinderSelect($("pref-level"), f.level);
+    $("finder-note").textContent = f.role || f.level
+      ? "Showing only these roles. Saved on this device; pick \u201cAny\u201d to see everything."
+      : "Pick a role type and level and the board shows only those. We remember it on this device.";
+  }
+  function onFinderChange() {
+    const choice = { role: $("pref-role").value, level: $("pref-level").value };
+    if (storage) saveFinder(storage, choice);
+    commit(applyFinder(state, choice));
+  }
+  $("pref-role").addEventListener("change", onFinderChange);
+  $("pref-level").addEventListener("change", onFinderChange);
   $("status").replaceChildren(...Object.entries(STATUS_LABELS).map(([v, t]) => el(doc, "option", { value: v, text: t })));
   if (source.kind === "static") {
     $("source-note").textContent = "Filtering in your browser from the latest export. Search covers titles, "
@@ -54,6 +97,7 @@ export function start({ doc = document, win = window, source, now = () => new Da
     const n = activeCount(state);
     $("filter-count").textContent = n ? String(n) : "";
     $("clear-all").hidden = !(n || state.q.trim());
+    syncFinder();
   }
 
   function renderFacets() {
@@ -88,6 +132,7 @@ export function start({ doc = document, win = window, source, now = () => new Da
     const m = body.meta;
     renderResults(doc, $("jobs"), body.results, now());
     renderFacets();
+    if (body.facets && body.facets.category) renderFinderRoles(body.facets.category);
     renderChips(doc, $("chips"), chipsFor(state, body.facets));
     $("result-count").textContent = `${fmt(m.total)} ${m.total === 1 ? "job" : "jobs"}`;
     const pages = Math.max(1, m.pages);
@@ -205,13 +250,6 @@ export function start({ doc = document, win = window, source, now = () => new Da
       commit(update(state, { q: $("q").value.slice(0, 200), sort }));
     });
   }
-  doc.querySelectorAll(".cmd[data-copy]").forEach((b) => b.addEventListener("click", async () => {
-    try {
-      await win.navigator.clipboard.writeText(b.dataset.copy);
-      b.classList.add("copied");
-      setTimeout(() => b.classList.remove("copied"), 1200);
-    } catch { /* clipboard unavailable: the text is visible to copy by hand */ }
-  }));
   $("q").addEventListener("keydown", (e) => {
     if (e.key === "Enter") { clearTimeout(timer); commit(update(state, { q: $("q").value.slice(0, 200) }), { push: false }); }
   });

@@ -124,7 +124,8 @@ def test_text_is_escaped_and_json_ld_cannot_close_its_script():
 
 
 def test_markdown_bullets_and_paragraphs():
-    assert seo.md_to_html("Intro\n\n- a\n\n- b\n\nOutro") == "<p>Intro</p>\n<ul><li>a</li><li>b</li></ul>\n<p>Outro</p>"
+    assert seo.md_to_html("Intro text.\n\n- a\n\n- b\n\nOutro text.") == (
+        "<p>Intro text.</p>\n<ul><li>a</li><li>b</li></ul>\n<p>Outro text.</p>")
 
 
 def test_slugify():
@@ -141,3 +142,22 @@ def test_board_data_links_each_role_to_its_page(site):
     for path in pages:
         assert re.fullmatch(r"/jobs/[a-z0-9-]+/[a-z0-9-]+/", path)
         assert (site / path.lstrip("/") / "index.html").is_file()
+
+
+def test_logo_domain_comes_only_from_the_employers_own_site():
+    urls = ["https://boards.greenhouse.io/acme/jobs/1", "https://careers.acme.com/j/2"]
+    assert seo.company_domain(urls) == "acme.com"
+    assert seo.company_domain(["https://jobs.ashbyhq.com/acme/1", "https://jobs.lever.co/acme/2"]) == ""
+    assert seo.company_domain(["https://jobs.example.co.uk/x"]) == "example.co.uk"
+
+
+def test_logo_tile_falls_back_to_an_initial():
+    tile = seo.logo_tile("<Acme>", "")
+    assert "<img" not in tile and ">A<" in tile and "<Acme>" not in tile
+    assert 'src="https://icons.duckduckgo.com/ip3/acme.com.ico"' in seo.logo_tile("Acme", "acme.com")
+
+
+def test_section_titles_in_descriptions_become_headings():
+    out = seo.md_to_html("About the team\n\nWe build things.\n\nWhat you'll do:\n\n- Ship")
+    assert out.startswith("<h3>About the team</h3>") and "<h3>What you&#x27;ll do</h3>" in out
+    assert "<p>We build things.</p>" in out

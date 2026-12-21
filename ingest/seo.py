@@ -23,6 +23,7 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Callable
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from ingest.enrich.location import COUNTRIES
 
@@ -72,11 +73,46 @@ def esc(text) -> str:
     return html.escape(str(text if text is not None else ""), quote=True)
 
 
+ATS_HOSTS = ("greenhouse.io", "lever.co", "ashbyhq.com", "myworkdayjobs.com", "recruitee.com", "pinpointhq.com",
+             "smartrecruiters.com", "workable.com")
+TWO_PART_TLDS = ("co.uk", "com.au", "co.jp", "co.in", "com.br", "co.nz", "com.sg")
+
+
+def company_domain(apply_urls: list[str]) -> str:
+    """The employer's own registrable domain, when one of its apply links is on it (not an ATS host); else ""."""
+    for url in apply_urls:
+        host = (urlsplit(url).hostname or "").lower()
+        if not host or any(host == h or host.endswith("." + h) for h in ATS_HOSTS):
+            continue
+        parts = host.split(".")
+        keep = 3 if ".".join(parts[-2:]) in TWO_PART_TLDS else 2
+        return ".".join(parts[-keep:])
+    return ""
+
+
+def logo_tile(company: str, domain: str = "", size: str = "") -> str:
+    """An initial on a colour picked from the name, with the employer's site icon on top when its domain is
+    known. The icon comes from DuckDuckGo's public icon service; if it fails, the initial shows."""
+    initial = esc((re.sub(r"[^A-Za-z0-9]", "", company) or "?")[0].upper())
+    hue = int(hashlib.sha256(company.encode()).hexdigest()[:4], 16) % 360
+    img = (f'<img src="https://icons.duckduckgo.com/ip3/{esc(domain)}.ico" alt="" loading="lazy" '
+           f'referrerpolicy="no-referrer" onerror="this.remove()">' if domain else "")
+    return (f'<span class="logo-tile{" logo-" + size if size else ""}" style="--hue:{hue}" aria-hidden="true">'
+            f"<span>{initial}</span>{img}</span>")
+
+
 def _inline(text: str) -> str:
     """Escape, then turn bare http(s) URLs into links that pass no ranking credit."""
     out = esc(text)
     return re.sub(r"https?://[^\s<>&\"']+", lambda m: f'<a href="{m.group(0)}" rel="nofollow noopener">'
                   f"{m.group(0)}</a>", out)
+
+
+def _is_heading(block: str) -> bool:
+    """ATS descriptions arrive as plain text, so section titles ("About the team", "What you'll do:") are lines
+    of their own: short, one line, and not ending like a sentence."""
+    return ("\n" not in block and 2 <= len(block) <= 60 and len(block.split()) <= 8
+            and not re.search(r"[.!?,;]$", block) and block[0].isupper())
 
 
 def md_to_html(markdown: str) -> str:
@@ -92,7 +128,10 @@ def md_to_html(markdown: str) -> str:
         if bullets:
             parts.append("<ul>" + "".join(bullets) + "</ul>")
             bullets = []
-        parts.append(f"<p>{_inline(block)}</p>")
+        if _is_heading(block):
+            parts.append(f"<h3>{_inline(block.rstrip(':'))}</h3>")
+        else:
+            parts.append(f"<p>{_inline(block)}</p>")
     if bullets:
         parts.append("<ul>" + "".join(bullets) + "</ul>")
     return "\n".join(parts)
@@ -193,7 +232,7 @@ def page(title: str, description: str, path: str, body: str, ld: list[dict] = ()
   {"".join(_ld(x) for x in ld)}
 </head>
 <body>
-  <div class="page">
+  <div class="page page-wide">
     <header class="site-header">
       <div class="site-brand"><a class="site-title" href="/">Job board</a></div>
       <nav class="header-actions" aria-label="Links">
@@ -253,7 +292,32 @@ def _freshest(recs: list[dict]) -> list[dict]:
     return sorted(recs, key=lambda r: (r["liveness"]["first_seen_at"] or "", r["canonical_id"]), reverse=True)
 
 
-def job_page(rec: dict, row: dict, description_md: str, siblings: list[dict]) -> str:
+def _fact_rows(rec: dict) -> list[tuple[str, str]]:
+    live = rec["liveness"]
+    rows = [("Location", rec["location"] or (country_name(rec["country"]).removeprefix("the ")
+                                             if rec.get("country") else ""))]
+    if rec["work_model"]:
+        rows.append(("Work model", WORK_LABELS[rec["work_model"]]))
+    if rec["seniority"]:
+        rows.append(("Level", SENIORITY_LABELS.get(rec["seniority"], rec["seniority"])))
+    if rec["category"] in CATEGORY_LABELS:
+        rows.append(("Category", CATEGORY_LABELS[rec["category"]]))
+    rows.append(("Pay", money(rec.get("compensation")) or "Not posted"))
+    if rec["visa_sponsorship"] is True:
+        rows.append(("Visa", "Sponsorship mentioned"))
+    elif rec["visa_sponsorship"] is False:
+        rows.append(("Visa", "No sponsorship"))
+    rows.append(("First seen", _date(live["first_seen_at"])))
+    if live.get("last_verified_at"):
+        rows.append(("Last verified open", _date(live["last_verified_at"])))
+    if live.get("days_open") is not None:
+        rows.append(("Days open", f"{live['days_open']} (observed)"))
+    if live.get("repost_count_90d"):
+        rows.append(("Reposted", f"{live['repost_count_90d']}× in 90 days (observed)"))
+    return [(k, v) for k, v in rows if v]
+
+
+def job_page(rec: dict, row: dict, description_md: str, siblings: list[dict], logo: str = "") -> str:
     path, ckey = job_path(rec), company_key(rec)
     desc_html = md_to_html(description_md)
     where = rec["location"] or (country_name(rec["country"]) if rec.get("country") else "")
@@ -266,48 +330,62 @@ def job_page(rec: dict, row: dict, description_md: str, siblings: list[dict]) ->
     posting = job_posting(rec, row, desc_html)
     if posting:
         ld.insert(0, posting)
-    live = rec["liveness"]
-    facts = "".join(f"<li>{esc(f)}</li>" for f in _facts(rec))
-    stack = ", ".join(rec["stack_tags"])
-    observed = (f"First seen {esc(first)} · last verified open {esc(_date(live['last_verified_at']))} · "
-                f"{live['days_open']} days open" if live["days_open"] is not None else f"First seen {esc(first)}")
-    if live["repost_count_90d"]:
-        observed += f" · reposted {live['repost_count_90d']}× in 90 days (observed)"
-    links = [f'<a href="/jobs/{ckey}/">All {esc(rec["company"])} roles</a>']
+    company = esc(rec["company"])
+    href = esc(rec["apply_url"])
+    chips = "".join(f'<li class="chip-tag">{esc(f)}</li>' for f in _facts(rec))
+    facts = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in _fact_rows(rec))
+    stack = "".join(f'<li class="chip-tag chip-mono">{esc(t)}</li>' for t in rec["stack_tags"])
+    links = [f'<a href="/jobs/{ckey}/">All {company} roles</a>']
     if rec["category"] in CATEGORY_LABELS:
         links.append(f'<a href="/roles/{rec["category"]}/">{esc(CATEGORY_LABELS[rec["category"]])} roles</a>')
     if rec["work_model"] == "remote":
         links.append('<a href="/roles/remote/">Remote roles</a>')
-    apply = (f'<p><a class="btn seo-apply" href="{esc(rec["apply_url"])}" rel="nofollow noopener">'
-             f"Apply on {esc(rec['company'])}'s job board &rarr;</a></p>")
+    others = [s for s in siblings if s["canonical_id"] != rec["canonical_id"]][:RELATED]
+    more = "".join(f'<li><a href="{job_path(o)}">{esc(o["title"])}</a>'
+                   f'<span>{esc(o["location"] or "")}</span></li>' for o in others)
+    apply_btn = (f'<a class="btn-apply" href="{href}" rel="nofollow noopener" target="_blank">'
+                 f'Apply on {company}&rsquo;s site <span aria-hidden="true">&nearr;</span></a>')
     body = f"""{_crumb_nav(crumbs)}
-      <article class="seo-job">
-        <p class="eyebrow">{esc(rec['company'])}</p>
-        <h1>{esc(rec['title'])}</h1>
-        <p class="seo-where">{esc(where)}</p>
-        {f'<ul class="seo-facts">{facts}</ul>' if facts else ''}
-        {apply}
-        <p class="seo-observed mono">{observed}</p>
-        {f'<p class="seo-stack">Stack mentioned: {esc(stack)}</p>' if stack else ''}
-        <section class="seo-description">
+      <header class="jp-head">
+        {logo_tile(rec["company"], logo, "lg")}
+        <div class="jp-head-text">
+          <a class="jp-company" href="/jobs/{ckey}/">{company}</a>
+          <h1>{esc(rec['title'])}</h1>
+          <p class="jp-where">{esc(where)}</p>
+          {f'<ul class="chip-tags">{chips}</ul>' if chips else ''}
+        </div>
+        <div class="jp-head-cta">{apply_btn}</div>
+      </header>
+      <div class="jp-grid">
+        <article class="jp-main seo-description">
           <h2>About the role</h2>
 {desc_html or '<p>The employer has not published a description on its job board. See the apply link.</p>'}
-        </section>
-        {apply}
-      </article>
-      <nav class="seo-links" aria-label="Related">{" · ".join(links)}</nav>"""
-    others = [s for s in siblings if s["canonical_id"] != rec["canonical_id"]][:RELATED]
-    if others:
-        body += f"\n      <h2>More roles at {esc(rec['company'])}</h2>\n" + job_list(others, show_company=False)
+          <div class="jp-end">{apply_btn}<p>Applications go to {company}&rsquo;s own job board. We never ask you to
+            sign up.</p></div>
+        </article>
+        <aside class="jp-side">
+          <section class="jp-card">
+            {apply_btn}
+            <p class="jp-card-note">Opens {company}&rsquo;s own job board in a new tab.</p>
+            <dl class="jp-facts">{facts}</dl>
+          </section>
+          {f'<section class="jp-card"><h2>Skills mentioned</h2><ul class="chip-tags">{stack}</ul></section>'
+           if stack else ''}
+          {f'<section class="jp-card"><h2>More at {company}</h2><ul class="jp-more">{more}</ul>'
+           f'<a class="jp-all" href="/jobs/{ckey}/">All {company} roles &rarr;</a></section>' if more else ''}
+          <nav class="jp-card jp-links" aria-label="Related">{" · ".join(links)}</nav>
+        </aside>
+      </div>"""
     return page(f"{title} · jobsboard.dev", summary[:300], path, body, ld)
 
 
 def landing(path: str, h1: str, intro: str, recs: list[dict], crumbs: list[tuple[str, str]],
-            show_company: bool = True, extra: str = "") -> str:
+            show_company: bool = True, extra: str = "", logo: str = "") -> str:
     shown = _freshest(recs)[:LIST_LIMIT]
     more = (f'\n      <p class="seo-more">Showing the {len(shown)} most recently seen of {len(recs):,}. '
             f'<a href="/">Search and filter all of them on the board</a>.</p>' if len(recs) > len(shown) else "")
-    body = (f"{_crumb_nav(crumbs)}\n      <h1>{esc(h1)}</h1>\n      <p class=\"seo-intro\">{intro}</p>\n"
+    heading = f'<div class="lp-head">{logo}<h1>{esc(h1)}</h1></div>' if logo else f"<h1>{esc(h1)}</h1>"
+    body = (f"{_crumb_nav(crumbs)}\n      {heading}\n      <p class=\"seo-intro\">{intro}</p>\n"
             f"{job_list(shown, show_company)}{more}{extra}")
     item_list = {"@context": "https://schema.org", "@type": "ItemList", "numberOfItems": len(shown),
                  "itemListElement": [{"@type": "ListItem", "position": i, "url": SITE + job_path(r)}
@@ -370,9 +448,10 @@ def build(out: Path, recs: list[dict], rows: dict[str, dict], descriptions: dict
     for ckey in by_company:
         by_company[ckey] = _freshest(by_company[ckey])
 
+    logos = {k: company_domain([r["apply_url"] for r in v]) for k, v in by_company.items()}
     for r in recs:
         write(job_path(r), job_page(r, rows.get(r["canonical_id"], {}), descriptions.get(r["canonical_id"], ""),
-                                    by_company[company_key(r)]))
+                                    by_company[company_key(r)], logos[company_key(r)]))
 
     names = {k: Counter(r["company"] for r in v).most_common(1)[0][0] for k, v in by_company.items()}
     for ckey, items in by_company.items():
@@ -383,7 +462,7 @@ def build(out: Path, recs: list[dict], rows: dict[str, dict], descriptions: dict
                  + ". Every apply link goes straight to the employer.")
         write(f"/jobs/{ckey}/", landing(f"/jobs/{ckey}/", f"{name} jobs", intro, items,
                                         [("Jobs", "/jobs/"), (f"{name} jobs", f"/jobs/{ckey}/")],
-                                        show_company=False))
+                                        show_company=False, logo=logo_tile(name, logos[ckey], "lg")))
 
     order = sorted(by_company, key=lambda k: names[k].lower())
     rows_html = "\n".join(f'        <li><a href="/jobs/{k}/">{esc(names[k])} jobs</a>'

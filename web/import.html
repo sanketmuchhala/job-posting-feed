@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Import · Job board</title>
-  <meta name="description" content="Open jobs pulled from employers' own public job boards, with Apply links that go straight to the employer. No sign-up, no middlemen.">
+  <title>Import the feed, or use it from a terminal or AI agent · jobsboard.dev</title>
+  <meta name="description" content="Download the live tech jobs feed as CSV or JSON, or use it from a terminal (curl), Claude Code and other MCP clients, or an agent skill. No login, no API key.">
+  <link rel="canonical" href="https://jobsboard.dev/import.html">
   <script src="assets/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,6 +39,22 @@
           <li>
             <div><h2>JSON</h2><p>For scripts and trackers. A compact columns list, one array per job, plus role and CS-category lookup tables. Read columns by name: new ones are only ever added at the end.</p></div>
             <div class="import-url"><input class="feed-url" data-path="data/jobs.json" aria-label="JSON feed URL" readonly><button class="btn copy" type="button" aria-label="Copy JSON feed URL">Copy link</button><a class="btn" data-download="data/jobs.json" download>Download JSON</a></div>
+          </li>
+        </ul>
+        <h2 class="import-subhead">Use it from a terminal or an AI agent</h2>
+        <p class="import-lead">No login, no API key. Each command reads the same hourly data.</p>
+        <ul class="import-list">
+          <li>
+            <div><h2>Terminal</h2><p>A colour table of fresh AI and ML roles. Also <code>/remote</code>, <code>/h1b</code>, <code>/fresh</code> and <code>/backend</code>.</p></div>
+            <div class="import-url"><input class="feed-url" data-text="curl -sL jobsboard.dev/ai" aria-label="Terminal command" readonly><button class="btn copy" type="button" aria-label="Copy terminal command">Copy</button></div>
+          </li>
+          <li>
+            <div><h2>Claude Code (MCP)</h2><p>Lets your agent search roles, read a full description and list only new ones. Works in any MCP client at <code>https://jobsboard.dev/mcp</code>.</p></div>
+            <div class="import-url"><input class="feed-url" data-text="claude mcp add --transport http jobsboard https://jobsboard.dev/mcp" aria-label="MCP install command" readonly><button class="btn copy" type="button" aria-label="Copy MCP install command">Copy</button></div>
+          </li>
+          <li>
+            <div><h2>Agent skill</h2><p>Matches your resume, read only from your own machine, against live roles and returns a ranked shortlist.</p></div>
+            <div class="import-url"><input class="feed-url" data-text="npx skills add sanketmuchhala/jobboard" aria-label="Skill install command" readonly><button class="btn copy" type="button" aria-label="Copy skill install command">Copy</button></div>
           </li>
         </ul>
         <p class="import-hint">For a filtered CSV, <a href="./">browse jobs</a>, choose your filters and select Download CSV.</p>

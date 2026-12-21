@@ -39,16 +39,18 @@
       </nav>
     </header>
 
-    <section class="quickbar" aria-label="Use the board from a terminal or an AI agent">
-      <p class="quickbar-pitch">No login walls · direct employer ATS links · updated hourly · no auto-apply</p>
-      <div class="quickbar-cmds">
-        <button class="cmd" type="button" data-copy="curl -sL jobsboard.dev/ai" title="Copy">curl -sL jobsboard.dev/ai</button>
-        <button class="cmd" type="button" data-copy="claude mcp add --transport http jobsboard https://jobsboard.dev/mcp" title="Copy">claude mcp add … jobsboard.dev/mcp</button>
-        <button class="cmd" type="button" data-copy="npx skills add sanketmuchhala/jobboard" title="Copy">npx skills add sanketmuchhala/jobboard</button>
-      </div>
-    </section>
-
     <main class="board">
+      <section class="finder" aria-labelledby="finder-title">
+        <h2 id="finder-title" class="finder-lead">I'm looking for</h2>
+        <label class="finder-field"><span class="visually-hidden">Role type</span>
+          <select id="pref-role" class="select finder-select"><option value="">Any type of role</option></select>
+        </label>
+        <span class="finder-at" aria-hidden="true">at</span>
+        <label class="finder-field"><span class="visually-hidden">Level</span>
+          <select id="pref-level" class="select finder-select"><option value="">Any level</option></select>
+        </label>
+        <p id="finder-note" class="finder-note">Pick both and the board shows only those roles. We remember it on this device.</p>
+      </section>
       <form id="board-form" class="board-top" role="search" toolname="filter_jobs_ui"
             tooldescription="Filter the visible job list on this page by keywords and sort order. Results show live technology roles with direct employer apply links."
             toolautosubmit>

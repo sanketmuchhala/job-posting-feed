@@ -103,10 +103,11 @@ def test_glama_backlink_in_footer():
     assert 'href="https://glama.ai/mcp/connectors' in footer  # the listing URL replaces this once claimed
 
 
-def test_quickbar_commands_and_observational_note():
-    assert 'data-copy="curl -sL jobsboard.dev/ai"' in INDEX
-    assert "claude mcp add --transport http jobsboard https://jobsboard.dev/mcp" in INDEX
-    assert "npx skills add" in INDEX
+def test_agent_commands_live_on_the_import_page_and_observational_note():
+    imp = (WEB / "import.html").read_text()
+    for cmd in ("curl -sL jobsboard.dev/ai", "claude mcp add --transport http jobsboard https://jobsboard.dev/mcp",
+                "npx skills add sanketmuchhala/jobboard"):
+        assert cmd in imp and cmd not in INDEX
     low = INDEX.lower()
     for word in ("fake job", "ghost job", "scam"):
         assert word not in low
