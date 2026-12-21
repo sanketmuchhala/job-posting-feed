@@ -372,7 +372,9 @@ def job_page(rec: dict, row: dict, description_md: str, siblings: list[dict], lo
                    f'<span>{esc(o["location"] or "")}</span></li>' for o in others)
     apply_btn = (f'<a class="btn-apply" href="{href}" rel="nofollow noopener" target="_blank">'
                  f'Apply on {company}&rsquo;s site <span aria-hidden="true">&nearr;</span></a>')
-    body = f"""{_crumb_nav(crumbs)}
+    body = f"""      <div class="jp-grid">
+      <div class="jp-left">
+{_crumb_nav(crumbs)}
       <header class="jp-head">
         <div class="jp-head-text">
           <a class="jp-company" href="/jobs/{ckey}/">{company}</a>
@@ -383,13 +385,13 @@ def job_page(rec: dict, row: dict, description_md: str, siblings: list[dict], lo
         <a class="jp-logo" href="/jobs/{ckey}/" title="All {company} roles">{logo_tile(rec["company"], logo, "lg")}</a>
         <div class="jp-head-cta">{apply_btn}</div>
       </header>
-      <div class="jp-grid">
         <article class="jp-main seo-description">
           <h2>About the role</h2>
 {desc_html or '<p>The employer has not published a description on its job board. See the apply link.</p>'}
           <div class="jp-end">{apply_btn}<p>Applications go to {company}&rsquo;s own job board. We never ask you to
             sign up.</p></div>
         </article>
+      </div>
         <aside class="jp-side">
           <section class="jp-card">
             {apply_btn}

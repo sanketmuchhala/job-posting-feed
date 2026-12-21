@@ -410,7 +410,8 @@ div.stats:empty { display: none; }
 .chip-mono { font-family: var(--font-mono); font-size: 11px; }
 
 .jp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; }
-.jp-main { min-width: 0; }
+.jp-left, .jp-main { min-width: 0; }
+.jp-left .crumbs { margin-top: 0; }
 .jp-side { position: sticky; top: 24px; display: grid; gap: 16px; }
 .jp-card { padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
 .seo .jp-card h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
