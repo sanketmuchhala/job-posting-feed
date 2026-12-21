@@ -62,8 +62,15 @@
       </section>
     </main>
     <footer class="site-footer">
-      <p class="footer-message">Jobs straight from employers' career sites. Apply links go directly to the company.</p>
-      <a href="./">Back to jobs &rarr;</a>
+      <div class="footer-grid">
+        <nav class="footer-col" aria-label="Jobs"><p class="footer-heading">Jobs</p><ul><li><a href="/">Search all jobs</a></li><li><a href="/roles/">Browse by role</a></li><li><a href="/jobs/">By employer</a></li><li><a href="/stats/">Weekly stats</a></li></ul></nav>
+        <nav class="footer-col" aria-label="Data &amp; agents"><p class="footer-heading">Data &amp; agents</p><ul><li><a href="/v1/jobs.json">JSON API</a></li><li><a href="/feeds/all.xml">Atom feeds</a></li><li><a href="/mcp/server-card">MCP server</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/import.html">Import &amp; CLI</a></li></ul></nav>
+        <nav class="footer-col" aria-label="About"><p class="footer-heading">About</p><ul><li><a href="/spec/">For employers</a></li><li><a href="https://github.com/sanketmuchhala/jobboard" rel="noopener">GitHub</a></li><li><a href="https://glama.ai/mcp/connectors/dev.jobsboard/jobs" rel="noopener">Glama MCP directory</a></li></ul></nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-message">Jobs straight from employers' career sites. Apply links go directly to the company.</p>
+        <p class="footer-note">Days open and repost counts are observations of public ATS snapshots, not statements about employer intent.</p>
+      </div>
     </footer>
   </div>
   <script src="assets/import.js"></script>

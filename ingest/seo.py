@@ -33,6 +33,23 @@ MIN_FACET = 5  # a landing page with fewer roles than this would be thin, so it 
 MIN_COUNTRY = 10
 RELATED = 6
 BROWSE_MARKER = "<!-- seo-browse -->"
+GITHUB = "https://github.com/sanketmuchhala/jobboard"
+GLAMA = "https://glama.ai/mcp/connectors/dev.jobsboard/jobs"
+POPULAR_LIMIT = 8  # landing pages listed in the home page footer's "Popular" column
+# One footer for every page (board, import, spec, stats, job and landing pages): grouped columns instead of
+# one long run of links. web/index.html, web/import.html and web/spec/index.html carry the same links as
+# static HTML; tests/test_footer.py keeps them in step with this table.
+FOOTER_GROUPS: dict[str, list[tuple[str, str]]] = {
+    "Jobs": [("/", "Search all jobs"), ("/roles/", "Browse by role"), ("/jobs/", "By employer"),
+             ("/stats/", "Weekly stats")],
+    "Data &amp; agents": [("/v1/jobs.json", "JSON API"), ("/feeds/all.xml", "Atom feeds"),
+                          ("/mcp/server-card", "MCP server"), ("/llms.txt", "llms.txt"),
+                          ("/import.html", "Import &amp; CLI")],
+    "About": [("/spec/", "For employers"), (GITHUB, "GitHub"), (GLAMA, "Glama MCP directory")],
+}
+FOOTER_MESSAGE = "Jobs straight from employers' career sites. Apply links go directly to the company."
+FOOTER_NOTE = ("Days open and repost counts are observations of public ATS snapshots, not statements about "
+               "employer intent.")
 
 CATEGORY_LABELS = {"ai-ml": "AI & ML", "backend": "Backend", "frontend": "Frontend", "fullstack": "Full-stack",
                    "infra-devops": "Infrastructure & DevOps", "security": "Security", "data": "Data",
@@ -245,16 +262,35 @@ def page(title: str, description: str, path: str, body: str, ld: list[dict] = ()
     <main id="main" class="seo">
 {body}
     </main>
-    <footer class="site-footer">
-      <p class="footer-message">Roles read from employers' own public job boards. Apply links go directly to the
-        employer.</p>
-      <p class="footer-note">Days open and repost counts are observations of public ATS snapshots, not statements
-        about employer intent.</p>
-    </footer>
+{site_footer()}
   </div>
 </body>
 </html>
 """
+
+
+def _footer_link(href: str, label: str) -> str:
+    ext = ' rel="noopener"' if href.startswith("https://") else ""
+    return f'<li><a href="{href}"{ext}>{label}</a></li>'
+
+
+def site_footer(popular: str = "", meta: str = "") -> str:
+    """The shared footer. popular: <li> links for the home page's "Popular" column; meta: the board's summary line."""
+    cols = "".join(
+        f'\n        <nav class="footer-col" aria-label="{name}"><p class="footer-heading">{name}</p>'
+        f'<ul>{"".join(_footer_link(h, t) for h, t in links)}</ul></nav>'
+        for name, links in FOOTER_GROUPS.items())
+    if popular:
+        cols += ('\n        <nav class="footer-col footer-popular" aria-label="Popular"><p class="footer-heading">'
+                 f'Popular</p><ul>{popular}</ul></nav>')
+    return f"""    <footer class="site-footer">
+      <div class="footer-grid">{cols}
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-message">{FOOTER_MESSAGE}</p>
+        <p class="footer-note">{FOOTER_NOTE}</p>{meta}
+      </div>
+    </footer>"""
 
 
 def _crumb_nav(items: list[tuple[str, str]]) -> str:
@@ -515,6 +551,8 @@ def build(out: Path, recs: list[dict], rows: dict[str, dict], descriptions: dict
     return {"paths": paths, "browse": browse}
 
 
-def browse_links(browse: list[tuple[str, str]], limit: int = 24) -> str:
-    """Footer links for the board's home page, so crawlers reach the landing pages without JavaScript."""
-    return "\n        ".join(f'<a href="{p}">{esc(label)}</a>' for p, label in browse[:limit])
+def browse_links(browse: list[tuple[str, str]], limit: int = POPULAR_LIMIT) -> str:
+    """The home page footer's "Popular" column: the largest landing pages, so crawlers reach them without
+    JavaScript. Pages the fixed "Jobs" column already links are skipped."""
+    fixed = {h for links in FOOTER_GROUPS.values() for h, _ in links}
+    return "".join(_footer_link(p, esc(label)) for p, label in [b for b in browse if b[0] not in fixed][:limit])

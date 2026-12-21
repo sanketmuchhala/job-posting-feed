@@ -95,7 +95,17 @@ def test_sitemap_lists_every_generated_page(site):
 def test_home_page_links_to_the_landing_pages(site):
     text = (site / "index.html").read_text()
     assert seo.BROWSE_MARKER not in text
-    assert '<a href="/roles/">Browse all</a>' in text and '<a href="/jobs/">By employer</a>' in text
+    footer = text[text.index("<footer"):text.index("</footer>")]
+    assert '<a href="/roles/">Browse by role</a>' in footer and '<a href="/jobs/">By employer</a>' in footer
+    popular = footer[footer.index("footer-popular"):]
+    assert popular.count("<li>") <= seo.POPULAR_LIMIT
+
+
+def test_popular_footer_column_skips_fixed_links_and_is_capped():
+    browse = [("/roles/", "Browse all"), ("/jobs/", "By employer")]
+    browse += [(f"/roles/c{i}/", f"C{i} jobs") for i in range(20)]
+    html = seo.browse_links(browse)
+    assert html.count("<li>") == seo.POPULAR_LIMIT and 'href="/roles/"' not in html and 'href="/roles/c0/"' in html
 
 
 def test_404_page_is_not_indexed(site):

@@ -34,6 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from ingest.lineage import OBSERVATIONAL_NOTE, parse_ts, staleness, stamp  # noqa: E402
 from ingest.public import category as public_category  # noqa: E402
 from ingest.public import seniority as public_seniority  # noqa: E402
+from ingest.seo import site_footer  # noqa: E402
 
 SITE = "https://jobsboard.dev"
 REPO = "sanketmuchhala/jobboard"
@@ -491,8 +492,10 @@ def rasterize(svg_path: Path, png_path: Path) -> bool:
 def table(headers: list[str], rows: list[list]) -> str:
     head = "".join(f"<th>{esc(h)}</th>" for h in headers)
     body = "".join("<tr>" + "".join(f"<td>{esc('—' if c is None else c)}</td>" for c in r) + "</tr>" for r in rows)
-    return (f'<details><summary>Data table</summary><table><thead><tr>{head}</tr></thead>'
-            f'<tbody>{body}</tbody></table></details>')
+    if not rows:
+        body = f'<tr><td colspan="{len(headers)}">No rows yet: this needs more weeks of observation.</td></tr>'
+    return (f'<details><summary>Data table</summary><div class="table-wrap"><table><thead><tr>{head}</tr></thead>'
+            f'<tbody>{body}</tbody></table></div></details>')
 
 
 def page(week: str, generated: str, hl: dict, stats: dict, og_png: str) -> str:
@@ -540,24 +543,36 @@ def page(week: str, generated: str, hl: dict, stats: dict, og_png: str) -> str:
   <script src="../assets/theme.js"></script>
   <link rel="stylesheet" href="../assets/styles.css">
   <style>
-    .stats main {{ max-width: 900px; }}
-    .chart {{ margin: 32px 0; }}
-    .chart img {{ max-width: 100%; height: auto; border-radius: 8px; background: #fff; }}
-    .chart table {{ border-collapse: collapse; font-size: 12px; margin-top: 8px; }}
-    .chart th, .chart td {{ border-bottom: 1px solid rgba(127,127,127,.25); padding: 4px 10px; text-align: left; }}
-    .tiles {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; }}
-    .tile b {{ display: block; font-size: 28px; }}
-    .meta {{ font-size: 12px; margin: 4px 0; }}
+    .stats-page main {{ max-width: 900px; }}
+    .stats-page h1 {{ margin: 0 0 12px; font-size: 28px; font-weight: 500; letter-spacing: -.035em; line-height: 1.2; }}
+    .stats-page main > p {{ color: var(--text-secondary); max-width: 720px; line-height: 1.6; }}
+    .stats-page h2 {{ font-size: 18px; font-weight: 600; margin: 0 0 12px; }}
+    .tiles {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;
+      margin: 24px 0 8px; }}
+    .tile {{ padding: 16px; border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--surface); font-size: 13px; color: var(--text-secondary); }}
+    .tile b {{ display: block; font-size: 26px; font-weight: 600; color: var(--text); letter-spacing: -.02em; }}
+    .chart {{ margin: 40px 0; }}
+    .chart img {{ display: block; width: 100%; height: auto; border-radius: var(--radius); background: #fff;
+      border: 1px solid var(--border); }}
+    .chart details {{ margin-top: 6px; font-size: 13px; }}
+    .chart summary {{ cursor: pointer; color: var(--text-secondary); }}
+    .chart .table-wrap {{ overflow-x: auto; }}
+    .chart table {{ border-collapse: collapse; font-size: 12px; margin-top: 8px; font-variant-numeric: tabular-nums; }}
+    .chart th, .chart td {{ border-bottom: 1px solid var(--border); padding: 4px 10px; text-align: left; }}
+    .meta {{ font-size: 12px; margin: 6px 0 0; }}
+    .method ul {{ padding-left: 20px; color: var(--text-secondary); line-height: 1.6; }}
   </style>
 </head>
-<body class="stats">
+<body class="stats-page">
   <div class="page">
     <header class="site-header">
-      <div class="site-brand"><a class="site-title" href="../">Job board</a></div>
+      <div class="site-brand"><a class="site-title" href="/">Job board</a></div>
       <nav class="header-actions" aria-label="Links">
-        <a class="nav-link" href="../">Jobs</a>
+        <a class="nav-link" href="/">Search</a>
+        <a class="nav-link" href="/roles/">Browse</a>
         <a class="nav-link" href="./" aria-current="page">Stats</a>
-        <a class="nav-link" href="../spec/">Spec</a>
+        <a class="nav-link" href="/spec/">For employers</a>
       </nav>
     </header>
     <main id="main">
@@ -573,7 +588,7 @@ def page(week: str, generated: str, hl: dict, stats: dict, og_png: str) -> str:
         <div class="tile"><b>{hl['repost_pct']:g}%</b>have a repost in 90 days</div>
       </div>
       {figs}
-      <section>
+      <section class="method">
         <h2>Method</h2>
         <ul>
           <li>Source: active CS/technology roles (deterministic classifier) from Greenhouse, Lever, Ashby, Workday and
@@ -593,6 +608,7 @@ def page(week: str, generated: str, hl: dict, stats: dict, og_png: str) -> str:
           (CC-BY-4.0; queryable in the browser with DuckDB-WASM).</p>
       </section>
     </main>
+{site_footer()}
   </div>
 </body>
 </html>
