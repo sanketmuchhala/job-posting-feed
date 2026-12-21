@@ -21,13 +21,22 @@ globalThis.fetch = async (path) => new Response(JSON.stringify(String(path).incl
 function fakePage() {
   const registered = [];
   const listeners = {};
-  const doc = { modelContext: { registerTool: (tool, opts) => registered.push({ tool, opts }),
-    unregisterTool: (name) => registered.splice(registered.findIndex((r) => r.tool.name === name), 1) } };
+  // As the spec does: a tool is removed when the signal it was registered with aborts. No unregisterTool, and a
+  // call to one would throw, so the test fails if the page ever relies on it again.
+  const registerTool = (tool, opts) => {
+    const entry = { tool, opts };
+    registered.push(entry);
+    opts.signal.addEventListener("abort", () => registered.splice(registered.indexOf(entry), 1), { once: true });
+  };
+  const doc = { modelContext: new Proxy({ registerTool }, { get(target, key) {
+    if (key === "unregisterTool") throw new Error("unregisterTool is not part of WebMCP");
+    return target[key];
+  } }) };
   const win = { addEventListener: (type, fn) => { listeners[type] = fn; } };
   return { doc, win, registered, listeners };
 }
 
-test("registers both tools with schemas and read-only annotations, and unregisters on pagehide", () => {
+test("registers both tools with schemas and read-only annotations, and removes them on pagehide by aborting", () => {
   const { doc, win, registered, listeners } = fakePage();
   const controller = register(doc, win);
   assert.deepEqual(registered.map((r) => r.tool.name), ["jobsboard_search_live", "jobsboard_get_company_pulse"]);

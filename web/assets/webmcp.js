@@ -171,10 +171,8 @@ export function register(doc = globalThis.document, win = globalThis) {
   if (typeof mc.waitForToolsUntil === "function") {
     try { mc.waitForToolsUntil(Promise.resolve()); } catch { /* optional (Chrome 160+) */ }
   }
-  win.addEventListener("pagehide", () => {
-    controller.abort();
-    if (typeof mc.unregisterTool === "function") for (const t of TOOLS) { try { mc.unregisterTool(t.name); } catch { /* gone */ } }
-  }, { once: true });
+  // Aborting the registration signal is how the WebMCP spec removes tools; there is no name-based removal.
+  win.addEventListener("pagehide", () => controller.abort(), { once: true });
   return controller;
 }
 

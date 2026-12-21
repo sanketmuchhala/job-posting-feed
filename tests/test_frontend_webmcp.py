@@ -82,6 +82,13 @@ def test_imperative_webmcp_uses_document_model_context_only():
     assert "MAX_CHARS = 1500" in WEBMCP and "signal" in WEBMCP
 
 
+def test_webmcp_removes_tools_only_by_aborting_their_signal():
+    """The spec removes a tool when its registration signal aborts; unregisterTool is not part of it."""
+    assert "unregisterTool" not in WEBMCP
+    assert re.search(r"registerTool\([^;]*\{ signal: controller\.signal \}\)", WEBMCP)
+    assert re.search(r'addEventListener\("pagehide", \(\) => controller\.abort\(\)', WEBMCP)
+
+
 def test_webmcp_descriptions_fit_the_limits():
     descs = re.findall(r'description:\s*((?:"[^"]*"\s*\+?\s*)+)', WEBMCP)
     assert descs
