@@ -219,6 +219,11 @@ def export(db: store.DB, out: Path, now: datetime | None = None, with_site: bool
             row[at] = pages.get(row[0], "")
     (out / "data").mkdir(parents=True, exist_ok=True)
     (out / "data" / "jobs.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
+    from ingest import board_split
+    (out / "data" / "board").mkdir(parents=True, exist_ok=True)
+    for name, doc in board_split.split(data).items():  # what the homepage loads (data/jobs.json stays public)
+        (out / "data" / "board" / f"{name}.json").write_text(
+            json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n")
     (out / "data" / "jobs.csv").write_text(board_csv(data))
     return len(data["jobs"])
 

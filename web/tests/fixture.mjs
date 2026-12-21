@@ -47,3 +47,20 @@ export function makeData({ url } = {}) {
     counts: { open: ROWS.length, companies: 4 },
   };
 }
+
+// data/board/{cs,other}.json for makeData(): the simplest valid "board-1" packing (no URL prefixes, no
+// dictionaries, pages as is), so tests can serve the homepage's real file format.
+export function packBoard(data, part) {
+  const at = Object.fromEntries(data.columns.map((c, i) => [c, i]));
+  const rows = data.jobs.filter((r) => (r[at.classification] === "classified") === (part === "cs"));
+  const companies = [];
+  const index = new Map();
+  const packed = data.columns.filter((c) => c !== "company" && c !== "company_slug");
+  const { jobs, columns, ...meta } = data;
+  return { format: "board-1", ...meta, columns, packed, dict: {}, companies,
+    rows: rows.map((r) => {
+      const key = `${r[at.company]}\u0000${r[at.company_slug]}`;
+      if (!index.has(key)) { index.set(key, companies.length); companies.push([r[at.company], r[at.company_slug], ""]); }
+      return [index.get(key), ...packed.map((c) => r[at[c]])];
+    }) };
+}

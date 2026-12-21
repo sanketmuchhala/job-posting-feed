@@ -1,0 +1,808 @@
+{
+ "cs": {
+  "format": "board-1",
+  "schema": "jobboard/direct-v1",
+  "generated_at": "2026-12-20T00:00:00Z",
+  "roles": [
+   [
+    "software",
+    "Software Engineering"
+   ]
+  ],
+  "hidden_by_default": [],
+  "taxonomy": {
+   "version": "1.0",
+   "categories": [],
+   "subcategories": []
+  },
+  "counts": {
+   "open": 7,
+   "companies": 4
+  },
+  "columns": [
+   "id",
+   "title",
+   "company",
+   "location",
+   "work_model",
+   "posted",
+   "url",
+   "tracks",
+   "first_seen",
+   "role",
+   "ats",
+   "category",
+   "subcategory",
+   "seniority",
+   "work_mode",
+   "countries",
+   "remote_scope",
+   "salary_min",
+   "salary_max",
+   "salary_currency",
+   "salary_period",
+   "visa",
+   "classification",
+   "company_slug",
+   "cities",
+   "reposts",
+   "page"
+  ],
+  "packed": [
+   "id",
+   "title",
+   "location",
+   "work_model",
+   "posted",
+   "url",
+   "tracks",
+   "first_seen",
+   "role",
+   "ats",
+   "category",
+   "subcategory",
+   "seniority",
+   "work_mode",
+   "countries",
+   "remote_scope",
+   "salary_min",
+   "salary_max",
+   "salary_currency",
+   "salary_period",
+   "visa",
+   "classification",
+   "cities",
+   "reposts",
+   "page"
+  ],
+  "companies": [
+   [
+    "Acme",
+    "acme",
+    "https://job-boards.greenhouse.io/acme/jobs/100"
+   ],
+   [
+    "Société",
+    "societe",
+    "https://jobs.lever.co/societe/9f1c"
+   ],
+   [
+    "Acme Two",
+    "acme-two",
+    "https://jobs.ashbyhq.com/acme-two/3e1f"
+   ],
+   [
+    "Solo",
+    "solo",
+    "https://solo.example/careers/sre"
+   ]
+  ],
+  "dict": {
+   "ats": [
+    "greenhouse",
+    "lever",
+    "ashby"
+   ],
+   "category": [
+    "software-engineering",
+    "data"
+   ],
+   "subcategory": [
+    "backend-engineer"
+   ],
+   "seniority": [
+    "mid",
+    "unknown"
+   ],
+   "work_mode": [
+    "remote",
+    "unknown"
+   ],
+   "remote_scope": [
+    "US"
+   ],
+   "visa": [
+    "unknown",
+    "yes",
+    "no"
+   ],
+   "salary_currency": [
+    "USD"
+   ],
+   "salary_period": [
+    "year"
+   ],
+   "classification": [
+    "classified"
+   ],
+   "work_model": [
+    ""
+   ]
+  },
+  "rows": [
+   [
+    0,
+    "j_1",
+    "Engineer",
+    "NYC",
+    0,
+    "2026-12-01",
+    "1",
+    1,
+    "2026-12-01T00:00:00Z",
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    [
+     "US"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    0,
+    0,
+    [
+     "New York"
+    ],
+    0,
+    "#0a1b2c3d"
+   ],
+   [
+    0,
+    "j_2",
+    "Senior Backend Engineer, Payments (Remote)",
+    "NYC",
+    0,
+    "2026-12-01",
+    "2",
+    1,
+    "2026-12-01T00:00:00Z",
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    [
+     "US"
+    ],
+    null,
+    150000,
+    190000,
+    0,
+    0,
+    1,
+    0,
+    [
+     "New York"
+    ],
+    0,
+    "#deadbeef"
+   ],
+   [
+    1,
+    "j_3",
+    "Ingénieur logiciel",
+    "NYC",
+    0,
+    "2026-12-01",
+    "",
+    1,
+    "2026-12-01T00:00:00Z",
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    [
+     "US"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    0,
+    0,
+    [
+     "New York"
+    ],
+    0,
+    "/jobs/societe/ing-nieur-logiciel-12345678/"
+   ],
+   [
+    2,
+    "j_4",
+    "Data Engineer",
+    "NYC",
+    0,
+    "2026-12-01",
+    "",
+    1,
+    "2026-12-01T00:00:00Z",
+    0,
+    2,
+    1,
+    null,
+    0,
+    0,
+    [],
+    0,
+    null,
+    null,
+    null,
+    null,
+    0,
+    0,
+    [],
+    0,
+    "/jobs/other-key/data-engineer-00000000/"
+   ],
+   [
+    3,
+    "j_5",
+    "SRE",
+    "NYC",
+    0,
+    "2026-12-01",
+    "",
+    1,
+    "2026-12-01T00:00:00Z",
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    [
+     "US"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    2,
+    0,
+    [
+     "New York"
+    ],
+    0,
+    "#cafebabe"
+   ]
+  ]
+ },
+ "other": {
+  "format": "board-1",
+  "schema": "jobboard/direct-v1",
+  "generated_at": "2026-12-20T00:00:00Z",
+  "roles": [
+   [
+    "software",
+    "Software Engineering"
+   ]
+  ],
+  "hidden_by_default": [],
+  "taxonomy": {
+   "version": "1.0",
+   "categories": [],
+   "subcategories": []
+  },
+  "counts": {
+   "open": 7,
+   "companies": 4
+  },
+  "columns": [
+   "id",
+   "title",
+   "company",
+   "location",
+   "work_model",
+   "posted",
+   "url",
+   "tracks",
+   "first_seen",
+   "role",
+   "ats",
+   "category",
+   "subcategory",
+   "seniority",
+   "work_mode",
+   "countries",
+   "remote_scope",
+   "salary_min",
+   "salary_max",
+   "salary_currency",
+   "salary_period",
+   "visa",
+   "classification",
+   "company_slug",
+   "cities",
+   "reposts",
+   "page"
+  ],
+  "packed": [
+   "id",
+   "title",
+   "location",
+   "work_model",
+   "posted",
+   "url",
+   "tracks",
+   "first_seen",
+   "role",
+   "ats",
+   "category",
+   "subcategory",
+   "seniority",
+   "work_mode",
+   "countries",
+   "remote_scope",
+   "salary_min",
+   "salary_max",
+   "salary_currency",
+   "salary_period",
+   "visa",
+   "classification",
+   "cities",
+   "reposts",
+   "page"
+  ],
+  "companies": [
+   [
+    "Acme",
+    "acme",
+    "https://job-boards.greenhouse.io/acme/jobs/1"
+   ]
+  ],
+  "dict": {
+   "ats": [
+    "greenhouse"
+   ],
+   "category": [],
+   "subcategory": [],
+   "seniority": [
+    "mid"
+   ],
+   "work_mode": [
+    "remote"
+   ],
+   "remote_scope": [],
+   "visa": [
+    "unknown"
+   ],
+   "salary_currency": [],
+   "salary_period": [],
+   "classification": [
+    "non_cs",
+    "uncategorized"
+   ],
+   "work_model": [
+    ""
+   ]
+  },
+  "rows": [
+   [
+    0,
+    "j_6",
+    "Account Executive",
+    "NYC",
+    0,
+    "2026-12-01",
+    "",
+    1,
+    "2026-12-01T00:00:00Z",
+    0,
+    0,
+    null,
+    null,
+    0,
+    0,
+    [
+     "US"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    0,
+    0,
+    [
+     "New York"
+    ],
+    0,
+    ""
+   ],
+   [
+    0,
+    "j_7",
+    "Chief of Staff",
+    "NYC",
+    0,
+    null,
+    "007",
+    1,
+    "2026-12-01T00:00:00Z",
+    0,
+    0,
+    null,
+    null,
+    0,
+    0,
+    [
+     "US"
+    ],
+    null,
+    null,
+    null,
+    null,
+    null,
+    0,
+    1,
+    [
+     "New York"
+    ],
+    0,
+    ""
+   ]
+  ]
+ },
+ "expected": {
+  "cs": {
+   "schema": "jobboard/direct-v1",
+   "generated_at": "2026-12-20T00:00:00Z",
+   "roles": [
+    [
+     "software",
+     "Software Engineering"
+    ]
+   ],
+   "hidden_by_default": [],
+   "taxonomy": {
+    "version": "1.0",
+    "categories": [],
+    "subcategories": []
+   },
+   "counts": {
+    "open": 7,
+    "companies": 4
+   },
+   "columns": [
+    "id",
+    "title",
+    "company",
+    "location",
+    "work_model",
+    "posted",
+    "url",
+    "tracks",
+    "first_seen",
+    "role",
+    "ats",
+    "category",
+    "subcategory",
+    "seniority",
+    "work_mode",
+    "countries",
+    "remote_scope",
+    "salary_min",
+    "salary_max",
+    "salary_currency",
+    "salary_period",
+    "visa",
+    "classification",
+    "company_slug",
+    "cities",
+    "reposts",
+    "page"
+   ],
+   "jobs": [
+    [
+     "j_1",
+     "Engineer",
+     "Acme",
+     "NYC",
+     "",
+     "2026-12-01",
+     "https://job-boards.greenhouse.io/acme/jobs/1001",
+     1,
+     "2026-12-01T00:00:00Z",
+     0,
+     "greenhouse",
+     "software-engineering",
+     "backend-engineer",
+     "mid",
+     "remote",
+     [
+      "US"
+     ],
+     null,
+     null,
+     null,
+     null,
+     null,
+     "unknown",
+     "classified",
+     "acme",
+     [
+      "New York"
+     ],
+     0,
+     "/jobs/acme/engineer-0a1b2c3d/"
+    ],
+    [
+     "j_2",
+     "Senior Backend Engineer, Payments (Remote)",
+     "Acme",
+     "NYC",
+     "",
+     "2026-12-01",
+     "https://job-boards.greenhouse.io/acme/jobs/1002",
+     1,
+     "2026-12-01T00:00:00Z",
+     0,
+     "greenhouse",
+     "software-engineering",
+     "backend-engineer",
+     "mid",
+     "remote",
+     [
+      "US"
+     ],
+     null,
+     150000,
+     190000,
+     "USD",
+     "year",
+     "yes",
+     "classified",
+     "acme",
+     [
+      "New York"
+     ],
+     0,
+     "/jobs/acme/senior-backend-engineer-payments-remote-deadbeef/"
+    ],
+    [
+     "j_3",
+     "Ingénieur logiciel",
+     "Société",
+     "NYC",
+     "",
+     "2026-12-01",
+     "https://jobs.lever.co/societe/9f1c",
+     1,
+     "2026-12-01T00:00:00Z",
+     0,
+     "lever",
+     "software-engineering",
+     "backend-engineer",
+     "mid",
+     "remote",
+     [
+      "US"
+     ],
+     null,
+     null,
+     null,
+     null,
+     null,
+     "unknown",
+     "classified",
+     "societe",
+     [
+      "New York"
+     ],
+     0,
+     "/jobs/societe/ing-nieur-logiciel-12345678/"
+    ],
+    [
+     "j_4",
+     "Data Engineer",
+     "Acme Two",
+     "NYC",
+     "",
+     "2026-12-01",
+     "https://jobs.ashbyhq.com/acme-two/3e1f",
+     1,
+     "2026-12-01T00:00:00Z",
+     0,
+     "ashby",
+     "data",
+     null,
+     "mid",
+     "remote",
+     [],
+     "US",
+     null,
+     null,
+     null,
+     null,
+     "unknown",
+     "classified",
+     "acme-two",
+     [],
+     0,
+     "/jobs/other-key/data-engineer-00000000/"
+    ],
+    [
+     "j_5",
+     "SRE",
+     "Solo",
+     "NYC",
+     "",
+     "2026-12-01",
+     "https://solo.example/careers/sre",
+     1,
+     "2026-12-01T00:00:00Z",
+     0,
+     "greenhouse",
+     "software-engineering",
+     "backend-engineer",
+     "unknown",
+     "unknown",
+     [
+      "US"
+     ],
+     null,
+     null,
+     null,
+     null,
+     null,
+     "no",
+     "classified",
+     "solo",
+     [
+      "New York"
+     ],
+     0,
+     "/jobs/solo/sre-cafebabe/"
+    ]
+   ]
+  },
+  "other": {
+   "schema": "jobboard/direct-v1",
+   "generated_at": "2026-12-20T00:00:00Z",
+   "roles": [
+    [
+     "software",
+     "Software Engineering"
+    ]
+   ],
+   "hidden_by_default": [],
+   "taxonomy": {
+    "version": "1.0",
+    "categories": [],
+    "subcategories": []
+   },
+   "counts": {
+    "open": 7,
+    "companies": 4
+   },
+   "columns": [
+    "id",
+    "title",
+    "company",
+    "location",
+    "work_model",
+    "posted",
+    "url",
+    "tracks",
+    "first_seen",
+    "role",
+    "ats",
+    "category",
+    "subcategory",
+    "seniority",
+    "work_mode",
+    "countries",
+    "remote_scope",
+    "salary_min",
+    "salary_max",
+    "salary_currency",
+    "salary_period",
+    "visa",
+    "classification",
+    "company_slug",
+    "cities",
+    "reposts",
+    "page"
+   ],
+   "jobs": [
+    [
+     "j_6",
+     "Account Executive",
+     "Acme",
+     "NYC",
+     "",
+     "2026-12-01",
+     "https://job-boards.greenhouse.io/acme/jobs/1",
+     1,
+     "2026-12-01T00:00:00Z",
+     0,
+     "greenhouse",
+     null,
+     null,
+     "mid",
+     "remote",
+     [
+      "US"
+     ],
+     null,
+     null,
+     null,
+     null,
+     null,
+     "unknown",
+     "non_cs",
+     "acme",
+     [
+      "New York"
+     ],
+     0,
+     ""
+    ],
+    [
+     "j_7",
+     "Chief of Staff",
+     "Acme",
+     "NYC",
+     "",
+     null,
+     "https://job-boards.greenhouse.io/acme/jobs/1007",
+     1,
+     "2026-12-01T00:00:00Z",
+     0,
+     "greenhouse",
+     null,
+     null,
+     "mid",
+     "remote",
+     [
+      "US"
+     ],
+     null,
+     null,
+     null,
+     null,
+     null,
+     "unknown",
+     "uncategorized",
+     "acme",
+     [
+      "New York"
+     ],
+     0,
+     ""
+    ]
+   ]
+  }
+ }
+}

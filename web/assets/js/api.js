@@ -1,8 +1,9 @@
 // Where results come from. With API_BASE set (web/config.js) every change is a GET to {API_BASE}/api/jobs
-// with the page's own query string. Without it, the board downloads data/jobs.json once and uses the
-// labelled client-side fallback in static-source.js.
+// with the page's own query string. Without it, the board downloads data/board/cs.json once (and
+// data/board/other.json only for non-CS views) and uses the labelled client-side fallback in static-source.js.
 
 import { toQuery } from "./state.js";
+import { decodeBoard } from "./board-data.js";
 import { createStaticSource } from "./static-source.js";
 
 export class SourceError extends Error {
@@ -76,16 +77,61 @@ export function createLazyStaticSource(url, fetchImpl = globalThis.fetch.bind(gl
   return source;
 }
 
+// The homepage's snapshot: data/board/cs.json (CS roles, the default "Show") first; data/board/other.json
+// (non-CS, uncategorized, pending) only once a view asks for those. Both decode to the data/jobs.json shape,
+// which stays the public export but is no longer downloaded by the board (2.5 MB gzipped for every visit).
+export function createBoardSource(fetchImpl = globalThis.fetch.bind(globalThis), opts = {}) {
+  const base = opts.base || "data/board/";
+  let cs = null, all = null;
+  const get = (name) => fetchImpl(`${base}${name}.json`, {
+    cache: "no-cache", credentials: "omit", signal: AbortSignal.timeout(opts.timeoutMs || 8000),
+  }).then((r) => {
+    if (!r.ok) throw new SourceError(`HTTP ${r.status}`);
+    return r.json();
+  }).then(decodeBoard);
+  const loadCs = () => {
+    if (!cs) {
+      cs = get("cs").then((data) => ({ data, source: createStaticSource(data, opts) }));
+      cs.catch(() => { cs = null; });  // allow a retry after a failed download
+    }
+    return cs;
+  };
+  const loadAll = () => {
+    if (!all) {
+      all = Promise.all([loadCs(), get("other")]).then(([c, other]) =>
+        createStaticSource({ ...c.data, jobs: c.data.jobs.concat(other.jobs) }, opts));
+      all.catch(() => { all = null; });
+    }
+    return all;
+  };
+  const pick = async (state) => (state.status === "classified" ? (await loadCs()).source : loadAll());
+  const source = {
+    kind: "static",
+    loaded: () => ({ cs: cs !== null, other: all !== null }),
+    async search(state, signal) {
+      const s = await pick(state);
+      if (signal && signal.aborted) throw new DOMException("aborted", "AbortError");
+      source.generatedAt = s.generatedAt;
+      source.counts = s.counts;
+      return s.search(state);
+    },
+    async allMatches(state) {
+      return (await pick(state)).allMatches(state);
+    },
+  };
+  return source;
+}
+
 export function chooseSource(config, fetchImpl) {
   const base = safeApiBase(config && config.API_BASE);
-  return base ? createResilientSource(base, fetchImpl) : createLazyStaticSource("data/jobs.json", fetchImpl);
+  return base ? createResilientSource(base, fetchImpl) : createBoardSource(fetchImpl);
 }
 
 // API results first; status diagnoses failures/freshness, never substitutes metadata
 // for job rows. A snapshot fallback is explicitly stale and retains its own date.
 export function createResilientSource(apiBase, fetchImpl = globalThis.fetch.bind(globalThis), timeoutMs = 8000) {
   const server = createServerSource(apiBase, fetchImpl);
-  const snapshot = createLazyStaticSource("data/jobs.json", fetchImpl);
+  const snapshot = createBoardSource(fetchImpl);
   const source = {
     kind: "server", statusInfo: null, fallbackReason: "",
     async status(signal) {

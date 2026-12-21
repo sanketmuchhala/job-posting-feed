@@ -5,7 +5,7 @@ import { JSDOM } from "jsdom";
 import { createResilientSource } from "../assets/js/api.js";
 import { start } from "../assets/js/app.js";
 import { parseState } from "../assets/js/state.js";
-import { NOW, makeData } from "./fixture.mjs";
+import { NOW, makeData, packBoard } from "./fixture.mjs";
 
 const result = (revision = 1) => ({ results: [], facets: {}, meta: {
   total: 0, pages: 0, page: 1, page_size: 25, data_revision: revision,
@@ -18,7 +18,7 @@ test("API error tries status then saved snapshot and recovers to live jobs", asy
     calls.push(url);
     if (url.includes("/api/jobs")) return Response.json(down ? {} : result(), { status: down ? 503 : 200 });
     if (url.includes("/api/status")) return Response.json(stat());
-    return Response.json(makeData());
+    return Response.json(packBoard(makeData(), url.includes("/cs.json") ? "cs" : "other"));
   });
   await source.search(parseState("?category=ai"));
   assert.equal(source.kind, "static");

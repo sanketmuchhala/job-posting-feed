@@ -212,3 +212,15 @@ def test_the_crawler_user_agent_contact_page_is_in_the_build(site):
     text = page.read_text()
     assert "JobsBoardDev/1.0" in text and "robots.txt" in text and "github.com/sanketmuchhala/jobboard/issues" in text
     assert "https://jobsboard.dev/about/" in (site / "sitemap.xml").read_text()
+
+
+def test_board_split_files_decode_to_the_board_export(site):
+    """The homepage loads data/board/{cs,other}.json; together they are exactly data/jobs.json's rows."""
+    from ingest import board_split
+    data = json.loads((site / "data/jobs.json").read_text())
+    cs = board_split.decode(json.loads((site / "data/board/cs.json").read_text()))
+    other = board_split.decode(json.loads((site / "data/board/other.json").read_text()))
+    at = data["columns"].index("classification")
+    assert cs["jobs"] == [r for r in data["jobs"] if r[at] == "classified"] and cs["jobs"]
+    assert other["jobs"] == [r for r in data["jobs"] if r[at] != "classified"]
+    assert 'createBoardSource(fetchImpl)' in (site / "assets/js/api.js").read_text()
