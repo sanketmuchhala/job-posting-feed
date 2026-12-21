@@ -5,7 +5,7 @@
 //   browsers                                                               -> 302 to the board, pre-filtered
 // Flags: ?fresh=24h|7d|30d  ?remote=1  ?h1b=1  ?q=word  ?limit=1..50  ?no-color=1
 import { etagFor, notModified } from "./cache";
-import { type Index, type Job, loadIndex, OBSERVATIONAL_NOTE } from "./data";
+import { type Index, type Job, loadSearchIndex, OBSERVATIONAL_NOTE, plainJob } from "./data";
 import { CORS, type Env, options } from "./index";
 
 export const CLI_ROUTES = new Set(["ai", "h1b", "remote", "fresh", "backend"]);
@@ -146,7 +146,8 @@ export async function handleCli(request: Request, env: Env, ctx: ExecutionContex
     return new Response(null, { status: 302, headers: { location: `${SITE}/?tag=${route}`, vary: VARY,
       "cache-control": "public, max-age=3600" } });
   }
-  const index = await loadIndex(options(env, ctx));
+  const category = route === "ai" ? "ai-ml" : route === "backend" ? "backend" : null;
+  const index = await loadSearchIndex(options(env, ctx), category);
   const sel = select(index, route, url.searchParams);
   let body: string;
   let type: string;
@@ -155,7 +156,8 @@ export async function handleCli(request: Request, env: Env, ctx: ExecutionContex
     type = "text/markdown; charset=utf-8";
   } else if (format === "json") {
     body = JSON.stringify({ label: sel.label, total_matching: sel.total, returned: sel.jobs.length,
-      snapshot_ts: index.generatedAt, observational_note: OBSERVATIONAL_NOTE, jobs: sel.jobs });
+      snapshot_ts: index.generatedAt, observational_note: OBSERVATIONAL_NOTE,
+      jobs: sel.jobs.map((j) => { const { ord: _ord, ...rest } = plainJob(j); return rest; }) });
     type = "application/json; charset=utf-8";
   } else {
     const color = format === "ansi" && url.searchParams.get("no-color") !== "1";

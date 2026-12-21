@@ -7,7 +7,7 @@ from datetime import timedelta
 
 import pytest
 
-from ingest import artifacts, lineage
+from ingest import artifacts, compact, lineage
 from ingest.export import export
 from tests.conftest import NOW
 from tests.fakes import FakeWeb, ats_routes
@@ -51,16 +51,29 @@ def test_each_job_has_a_shard_with_markdown_and_history(site):
         assert len(shard["description_markdown"]) <= 4000 and shard["lineage_history"]
 
 
-def test_compact_index_columns_and_budget(site):
+def test_compact_index_holds_every_open_role_under_budget(site):
     raw = (site / "v1/index-compact.json").read_bytes()
     doc = json.loads(raw)
-    assert doc["fields"] == artifacts.COMPACT_FIELDS
-    assert all(len(row) == len(doc["fields"]) for row in doc["jobs"])
+    recs = json.loads((site / "v1/jobs.json").read_text())["jobs"]
+    assert doc["v"] == artifacts.INDEX_FORMAT and doc["meta"]["total_active"] == len(recs)
+    assert doc["meta"]["trimmed"] == 0 and doc["meta"]["included"] == len(recs)
     assert len(gzip.compress(raw, 9)) < artifacts.COMPACT_BUDGET
-    assert doc["meta"]["included"] + doc["meta"]["trimmed"] == doc["meta"]["total_active"]
+    meta = json.loads((site / "v1/meta.json").read_text())["compact_index"]
+    assert meta["included"] == len(recs) and meta["trimmed"] == 0 and meta["format"] == artifacts.INDEX_FORMAT
+    v2, _ = artifacts.build_compact(recs, doc["generated_at"], fmt=2)  # the format the Worker reads next
+    assert {j["id"] for j in compact.decode(v2)} == {r["canonical_id"] for r in recs} and v2["meta"]["trimmed"] == 0
 
 
-def test_compact_index_trims_to_budget_freshest_first(monkeypatch):
+def test_category_indexes_cover_every_role_of_their_category(site):
+    recs = json.loads((site / "v1/jobs.json").read_text())["jobs"]
+    files = sorted((site / "v1/index").glob("*.json"))
+    assert {f.stem for f in files} == {r["category"] for r in recs}
+    for f in files:
+        got = {j["id"] for j in compact.decode(json.loads(f.read_text()))}
+        assert got == {r["canonical_id"] for r in recs if r["category"] == f.stem}
+
+
+def test_compact_index_trims_only_when_over_budget_and_says_so(monkeypatch):
     def rec(i, days):
         return {"canonical_id": f"ashby:co{i}:{i}", "company_slug": f"co{i}", "company": f"Company {i}",
                 "title": f"Engineer {i} " + "x" * 80, "category": "backend", "work_model": None, "seniority": None,
@@ -68,12 +81,16 @@ def test_compact_index_trims_to_budget_freshest_first(monkeypatch):
                 "location": "Somewhere", "apply_url": f"https://jobs.ashbyhq.com/co{i}/{i}" + "a" * 40,
                 "liveness": {"days_open": days, "repost_count_90d": 0, "first_seen_at": "2027-01-01T00:00:00Z",
                              "staleness_tier": lineage.staleness(days, 0)}}
-    monkeypatch.setattr(artifacts, "COMPACT_TARGET", 4000)
     recs = [rec(i, 90 - i % 90) for i in range(400)]
-    doc, size = artifacts.build_compact(recs, "2027-01-02T12:00:00Z")
-    assert size <= 4000 and 0 < doc["meta"]["included"] < 400
-    kept_days = [row[doc["fields"].index("d")] for row in doc["jobs"]]
-    assert kept_days == sorted(kept_days)
+    doc, _ = artifacts.build_compact(recs, "2027-01-02T12:00:00Z", fmt=2)
+    assert doc["meta"]["trimmed"] == 0 and doc["n"] == 400
+    monkeypatch.setattr(artifacts, "COMPACT_TARGET", 4000)
+    doc, size = artifacts.build_compact(recs, "2027-01-02T12:00:00Z", fmt=2)
+    kept = compact.decode(doc)
+    assert size <= 4000 and 0 < len(kept) < 400
+    assert doc["meta"]["trimmed"] == 400 - len(kept) and doc["meta"]["total_active"] == 400
+    assert max(j["days_open"] for j in kept) <= min(r["liveness"]["days_open"] for r in recs
+                                                    if r["canonical_id"] not in {j["id"] for j in kept})
 
 
 def test_markdown_front_matter_and_table(site):

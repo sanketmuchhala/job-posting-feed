@@ -5,8 +5,10 @@ Scope: active jobs the classifier labels CS/technology (classification_status = 
 
   v1/jobs.json             envelope {meta, jobs} of full records (no descriptions)
   v1/jobs.jsonl            one record per line
-  v1/index-compact.json    minimal columns for the Worker and the browser; gzip < COMPACT_BUDGET bytes
-                           (freshest, non-stalled roles first; meta says how many were left out)
+  v1/index-compact.json    every open role, columnar and dictionary-encoded (ingest/compact.py), for the Worker
+                           and the browser; gzip < COMPACT_BUDGET bytes. Only if the roster outgrows the budget
+                           are the longest-open roles left out, and then meta.trimmed says how many
+  v1/index/{category}.json the same format, one file per category, always every open role in that category
   v1/fresh-24h.json        first seen in the last 24 h with no reposts
   v1/jobs/{bb}/{hash}.json one file per job: Markdown description (<= 4,000 chars) + lineage history
   v1/companies.json        per-company observational statistics
@@ -19,9 +21,9 @@ Scope: active jobs the classifier labels CS/technology (classification_status = 
 
 from __future__ import annotations
 
-import gzip
 import hashlib
 import json
+import logging
 import statistics
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
@@ -29,21 +31,22 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from ingest import lineage
+from ingest import compact, lineage
 from ingest.lineage import OBSERVATIONAL_NOTE, parse_ts, stamp
 from ingest.public import CATEGORIES, SENIORITIES, canonical_id, jd_markdown, record, shard_path
 
+log = logging.getLogger("artifacts")
 SITE = "https://jobsboard.dev"
 MCP_URL = f"{SITE}/mcp"
 COMPACT_BUDGET = 350_000
 COMPACT_TARGET = 340_000  # leave headroom under the hard budget
+# Format of v1/index-compact.json (ingest/compact.py). The Worker that reads format 2 must be live before this is 2:
+# the deployed Worker before commit "fix(index)" reads format 1 only. v1/index/{category}.json is always format 2.
+INDEX_FORMAT = 1
 MD_ROWS = 100
 FEED_ENTRIES = 100
 TOP_COMPANIES = 100
 CLI_ROWS = 40
-COMPACT_FIELDS = ["id", "c", "t", "cat", "wm", "sen", "visa", "min_usd", "max_usd", "d", "r", "tier", "tags",
-                  "ai", "loc", "fs", "h", "url"]  # h: whole hours since first seen, at generated_at
-TIER_CODE = {t: i for i, t in enumerate(lineage.TIERS)}
 
 
 def _dump(path: Path, obj, pretty: bool = False) -> int:
@@ -72,52 +75,26 @@ def sectors() -> dict[str, str]:
         return {}
 
 
-def compact_row(r: dict, companies: dict[str, int], now: datetime | None = None) -> list:
-    comp = r["compensation"] or {}
-    live = r["liveness"]
-    seen = parse_ts(live["first_seen_at"])
-    hours = max(0, int((now - seen).total_seconds() // 3600)) if now and seen else None
-    return [r["canonical_id"], companies[r["company_slug"]], r["title"][:120], r["category"], r["work_model"],
-            r["seniority"], {True: 1, False: 0}.get(r["visa_sponsorship"]), comp.get("min_usd"), comp.get("max_usd"),
-            live["days_open"], live["repost_count_90d"], TIER_CODE[live["staleness_tier"]], r["stack_tags"][:6],
-            r["ai_coding_tools"], (r["location"] or "")[:60], (live["first_seen_at"] or "")[:10], hours, r["apply_url"]]
-
-
-def build_compact(recs: list[dict], snapshot: str) -> tuple[dict, int]:
-    """Largest freshest-first prefix of the jobs whose gzip size fits COMPACT_TARGET."""
+def build_compact(recs: list[dict], snapshot: str, fmt: int | None = None) -> tuple[dict, int]:
+    """Every role if it fits COMPACT_TARGET (format 2 does, up to ~13,000 roles); else the largest prefix of the
+    freshest, non-stalled roles that fits, with meta.trimmed saying how many were left out (never silently)."""
+    encode = compact.encode if (fmt or INDEX_FORMAT) == 2 else compact.encode_v1
     order = sorted(recs, key=lambda r: (r["liveness"]["staleness_tier"] == "evergreen_or_stalled",
                                         r["liveness"]["days_open"], r["canonical_id"]))
-
-    def doc(n: int) -> dict:
-        chosen = order[:n]
-        names: dict[str, int] = {}
-        companies = []
-        for r in chosen:
-            if r["company_slug"] not in names:
-                names[r["company_slug"]] = len(companies)
-                companies.append([r["company_slug"], r["company"]])
-        return {"v": 1, "generated_at": snapshot, "fields": COMPACT_FIELDS,
-                "tiers": list(lineage.TIERS), "companies": companies,
-                "jobs": [compact_row(r, names, parse_ts(snapshot)) for r in chosen],
-                "meta": {"total_active": len(recs), "included": len(chosen), "trimmed": len(recs) - len(chosen),
-                         "order": "non-stalled first, then fewest days open",
-                         "observational_note": OBSERVATIONAL_NOTE}}
-
-    def size(n: int) -> int:
-        return len(gzip.compress(json.dumps(doc(n), separators=(",", ":")).encode(), 9))
-
+    doc = encode(order, snapshot)
+    size = compact.gzip_size(doc)
+    if size <= COMPACT_TARGET:
+        return doc, size
     lo, hi = 0, len(order)
-    if size(hi) <= COMPACT_TARGET:
-        lo = hi
-    else:
-        while lo < hi:  # largest n with size(n) <= target
-            mid = (lo + hi + 1) // 2
-            if size(mid) <= COMPACT_TARGET:
-                lo = mid
-            else:
-                hi = mid - 1
-    final = doc(lo)
-    return final, size(lo)
+    while lo < hi:  # largest n whose document fits the target
+        mid = (lo + hi + 1) // 2
+        if compact.gzip_size(encode(order[:mid], snapshot, len(recs))) <= COMPACT_TARGET:
+            lo = mid
+        else:
+            hi = mid - 1
+    doc = encode(order[:lo], snapshot, len(recs))
+    log.warning("index-compact.json holds %d of %d roles; v1/index/{category}.json holds all", lo, len(recs))
+    return doc, compact.gzip_size(doc)
 
 
 def company_stats(active: list[dict], closed: list[dict], recs: list[dict], now: datetime, start: str,
@@ -353,10 +330,18 @@ def build(db, out: Path, now: datetime, job_pages: dict[int, str] | None = None)
     fresh = [r for r in recs if FILTERS["fresh-24h"][1](r)]
     _dump(v1 / "fresh-24h.json", {"meta": {**meta, "total_matching": len(fresh), "returned": len(fresh)},
                                   "jobs": fresh})
-    compact, compact_gz = build_compact(recs, snapshot)
-    _dump(v1 / "index-compact.json", compact)
+    compact_doc, compact_gz = build_compact(recs, snapshot)
+    _dump(v1 / "index-compact.json", compact_doc)
     if compact_gz > COMPACT_BUDGET:
         raise RuntimeError(f"index-compact.json is {compact_gz} bytes gzipped, over {COMPACT_BUDGET}")
+    by_cat: dict[str, list[dict]] = defaultdict(list)
+    for r in recs:
+        by_cat[r["category"]].append(r)
+    category_index: dict[str, int] = {}
+    for cat, rows in sorted(by_cat.items()):
+        doc = compact.encode(rows, snapshot)
+        _dump(v1 / "index" / f"{cat}.json", doc)
+        category_index[cat] = compact.gzip_size(doc)
 
     by_lineage: dict[str, list[dict]] = defaultdict(list)
     for j in active + closed:
@@ -397,8 +382,11 @@ def build(db, out: Path, now: datetime, job_pages: dict[int, str] | None = None)
              "ai_coding_tools": dict(Counter(t for r in recs for t in r["ai_coding_tools"]).most_common()),
              "observational_note": OBSERVATIONAL_NOTE}
     _dump(v1 / "stats.json", stats, pretty=True)
-    _dump(v1 / "meta.json", {**meta, "compact_index": {"included": compact["meta"]["included"],
-                                                        "gzip_bytes": compact_gz}}, pretty=True)
+    _dump(v1 / "meta.json", {**meta, "compact_index": {"format": compact_doc["v"],
+                                                        "included": compact_doc["meta"]["included"],
+                                                        "trimmed": compact_doc["meta"]["trimmed"],
+                                                        "gzip_bytes": compact_gz,
+                                                        "categories": category_index}}, pretty=True)
     _dump(v1 / "schema.json", schema(), pretty=True)
 
     for name in ("ai", "fresh-24h", "remote", "h1b"):
@@ -442,7 +430,7 @@ def build(db, out: Path, now: datetime, job_pages: dict[int, str] | None = None)
         median = f" · median {c['median_days_open']:.0f}d" if c["median_days_open"] is not None else ""
         (badges / "company" / f"{c['company_slug']}.svg").write_text(
             badge(f"{c['company']} open roles", f"{c['open_count']}{median}"))
-    return {"jobs": len(recs), "fresh_24h": len(fresh), "compact_included": compact["meta"]["included"],
+    return {"jobs": len(recs), "fresh_24h": len(fresh), "compact_included": compact_doc["meta"]["included"],
             "compact_gzip_bytes": compact_gz, "companies": len(companies), "feeds": len(FEEDS) + len(top),
             "badges": 3 + len(top), "pages": len(pages["paths"]), "etag": etag}
 

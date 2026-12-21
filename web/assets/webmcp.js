@@ -3,9 +3,10 @@
 // WebMCP this file does nothing. Results are small (under 1,500 characters) and read from the same static
 // files the page uses; nothing is sent anywhere.
 
+import { decodeCompact } from "./js/compact.js";
+
 const MAX_CHARS = 1500;
 const NOTE = "Observed from public ATS snapshots; does not assert hiring intent.";
-const TIERS = ["fresh", "active", "extended", "evergreen_or_stalled"];
 
 const cache = new Map();
 async function load(path, signal) {
@@ -19,12 +20,11 @@ async function load(path, signal) {
 }
 
 function decode(doc) {
-  const at = Object.fromEntries(doc.fields.map((f, i) => [f, i]));
-  return doc.jobs.map((r) => ({
-    id: r[at.id], company: (doc.companies[r[at.c]] || [])[1] || "", title: r[at.t], category: r[at.cat],
-    work_model: r[at.wm], seniority: r[at.sen], visa: r[at.visa], min_usd: r[at.min_usd], max_usd: r[at.max_usd],
-    days_open: r[at.d], reposts: r[at.r], tier: TIERS[r[at.tier]] || null, tags: r[at.tags] || [],
-    location: r[at.loc], url: r[at.url],
+  return decodeCompact(doc).map((j) => ({
+    id: j.id, company: j.company, title: j.title, category: j.category, work_model: j.work_model,
+    seniority: j.seniority, visa: j.visa_sponsorship === true ? 1 : j.visa_sponsorship === false ? 0 : null,
+    min_usd: j.min_usd, max_usd: j.max_usd, days_open: j.days_open, reposts: j.repost_count_90d,
+    tier: j.staleness_tier, tags: j.stack_tags, location: j.location, url: j.apply_url,
   }));
 }
 
@@ -42,17 +42,40 @@ export function capped(envelope, key, items) {
   return out;
 }
 
+const CATEGORIES = ["ai-ml", "backend", "frontend", "fullstack", "infra-devops", "security", "data", "mobile", "other"];
+
+/** Every open role a search should see: the category's own file, or the full index, or (when the full index had
+ * to leave roles out, meta.trimmed > 0) all category files together, which always hold every open role. */
+async function searchIndex(category, signal) {
+  if (category) {
+    try {
+      return decode(await load(`v1/index/${encodeURIComponent(category)}.json`, signal));
+    } catch (e) {
+      if (e && e.name === "AbortError") throw e;
+    }
+  }
+  const full = await load("v1/index-compact.json", signal);
+  if (category || !(full.meta && full.meta.trimmed > 0)) return decode(full);
+  try {
+    const parts = await Promise.all(CATEGORIES.map((c) => load(`v1/index/${c}.json`, signal)));
+    return parts.flatMap(decode);
+  } catch (e) {
+    if (e && e.name === "AbortError") throw e;
+    return decode(full);
+  }
+}
+
 function aborted(signal) {
   if (signal && signal.aborted) throw new DOMException("Aborted", "AbortError");
 }
 
 export async function searchLive(input = {}, { signal } = {}) {
   aborted(signal);
-  const doc = await load("v1/index-compact.json", signal);
+  const jobs = await searchIndex(input.category, signal);
   aborted(signal);
   const words = String(input.q || "").toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
   const limit = Math.min(10, Math.max(1, Number(input.limit) || 5));
-  const hits = decode(doc).filter((j) => {
+  const hits = jobs.filter((j) => {
     if (input.category && j.category !== input.category) return false;
     if (input.work_model && j.work_model !== input.work_model) return false;
     if (input.visa_sponsorship === true && j.visa !== 1) return false;

@@ -3,11 +3,10 @@
 import { z } from "zod";
 import type { LoadOptions } from "./cache";
 import {
-  type CompanyStats, type Index, type Job, loadCompanies, loadIndex, loadJob, OBSERVATIONAL_NOTE,
+  CATEGORIES, type CompanyStats, type Index, type Job, loadCompanies, loadJob, loadSearchIndex, OBSERVATIONAL_NOTE,
 } from "./data";
 
-export const CATEGORIES = ["ai-ml", "backend", "frontend", "fullstack", "infra-devops", "security", "data", "mobile",
-  "other"] as const;
+export { CATEGORIES };
 export const WORK_MODELS = ["remote", "hybrid", "onsite"] as const;
 export const SENIORITIES = ["intern", "new_grad", "junior", "mid", "senior", "staff", "principal", "manager",
   "director"] as const;
@@ -240,6 +239,20 @@ function words(s: string): string[] {
   return s.toLowerCase().split(/[^a-z0-9+#.]+/).filter(Boolean);
 }
 
+const isWordChar = (c: number) =>
+  (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 43 /* + */ || c === 35 /* # */ || c === 46; /* . */
+
+/** True when `term` (one of words()) is one of words(text); `text` is already lower-case. No allocation. */
+export function hasWord(text: string, term: string): boolean {
+  for (let at = text.indexOf(term); at !== -1; at = text.indexOf(term, at + 1)) {
+    const end = at + term.length;
+    if ((at === 0 || !isWordChar(text.charCodeAt(at - 1))) && (end === text.length || !isWordChar(text.charCodeAt(end)))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function matches(j: Job, f: z.infer<typeof searchJobsInput> | z.infer<typeof listFreshInput>): boolean {
   if (f.category && j.category !== f.category) return false;
   if (f.work_model && j.work_model !== f.work_model) return false;
@@ -279,7 +292,7 @@ function decodeCursor(raw: string, snapshot: string, key: string): number {
 
 const byFreshness = (a: Job, b: Job) =>
   a.days_open - b.days_open || (a.hours_since_first_seen ?? 0) - (b.hours_since_first_seen ?? 0) ||
-  (a.id < b.id ? -1 : 1);
+  a.ord - b.ord;
 
 export function searchJobs(index: Index, f: z.infer<typeof searchJobsInput>) {
   const terms = f.q ? words(f.q) : [];
@@ -292,8 +305,8 @@ export function searchJobs(index: Index, f: z.infer<typeof searchJobsInput>) {
     if (tag && !j.stack_tags.includes(tag)) return false;
     if (since && j.first_seen < since) return false;
     if (terms.length) {
-      const hay = new Set(words(`${j.title} ${j.company} ${j.location} ${j.stack_tags.join(" ")}`));
-      if (!terms.every((t) => hay.has(t))) return false;
+      const lower = `${j.title} ${j.company} ${j.location} ${j.stack_tags.join(" ")}`.toLowerCase();
+      if (!terms.every((t) => hasWord(lower, t))) return false;
     }
     return true;
   }).sort(byFreshness);
@@ -374,12 +387,13 @@ export async function callTool(name: string, args: unknown, opts: LoadOptions): 
   const a = parsed.data as Record<string, unknown>;
   switch (def.name) {
     case "search_jobs": {
-      const out = searchJobs(await loadIndex(opts), a as z.infer<typeof searchJobsInput>);
+      const f = a as z.infer<typeof searchJobsInput>;
+      const out = searchJobs(await loadSearchIndex(opts, f.category), f);
       return result(listText("Live roles", out), out);
     }
     case "list_fresh_jobs": {
       const f = a as z.infer<typeof listFreshInput>;
-      const out = listFresh(await loadIndex(opts), f);
+      const out = listFresh(await loadSearchIndex(opts, f.category), f);
       return result(listText(`Roles first seen in the last ${f.hours} h`, out), out);
     }
     case "get_job": {
@@ -398,7 +412,7 @@ export async function callTool(name: string, args: unknown, opts: LoadOptions): 
       return result(text, out);
     }
     case "get_company_ghost_stats": {
-      const [companies, index] = await Promise.all([loadCompanies(opts), loadIndex(opts)]);
+      const [companies, index] = await Promise.all([loadCompanies(opts), loadSearchIndex(opts)]);
       const out = companyStats(companies, index.generatedAt, a as z.infer<typeof companyStatsInput>);
       const lines = out.companies.map((c, i) => `${i + 1}. ${c.company}: ${c.open_count} open, ` +
         `${c.velocity_30d >= 0 ? "+" : ""}${c.velocity_30d} net in 30d, median ${c.median_days_open ?? "n/a"} days open, ` +
@@ -406,13 +420,13 @@ export async function callTool(name: string, args: unknown, opts: LoadOptions): 
       return result(`${lines.join("\n")}\nNote: ${OBSERVATIONAL_NOTE}`, out);
     }
     case "search": {
-      const out = searchJobs(await loadIndex(opts), searchJobsInput.parse({ q: (a as { query: string }).query,
+      const out = searchJobs(await loadSearchIndex(opts), searchJobsInput.parse({ q: (a as { query: string }).query,
         limit: 10, exclude_stalled: true }));
       let jobs = out.jobs;
       if (!jobs.length) {
         // Free-text deep-research queries rarely match every word: fall back to any-word matching.
         const terms = words((a as { query: string }).query);
-        const index = await loadIndex(opts);
+        const index = await loadSearchIndex(opts);
         jobs = index.jobs.filter((j) => j.staleness_tier !== "evergreen_or_stalled" &&
           terms.some((t) => words(`${j.title} ${j.company} ${j.stack_tags.join(" ")}`).includes(t)))
           .sort(byFreshness).slice(0, 10).map(summary);
