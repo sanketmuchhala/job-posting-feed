@@ -136,6 +136,39 @@ def test_jd_markdown_strips_legal_footer_and_caps_length():
     assert short == "Do things."
 
 
+@pytest.mark.parametrize("total", [3950, 3990, 3998, 3999, 4000, 4001, 4002, 4046, 4047, 4048, 4100, 4500])
+@pytest.mark.parametrize("shape", ["paragraphs", "one_paragraph", "bullets", "no_spaces"])
+def test_jd_markdown_never_exceeds_4000_characters(total, shape):
+    """Boundary sweep 3,950-4,500: the note is counted in the limit, and text that fits is never truncated."""
+    from ingest.public import TRUNCATED
+    if shape == "paragraphs":
+        unit = "Build reliable services. " * 4
+        desc = "\n".join([unit.strip()] * (total // len(unit) + 1))
+    elif shape == "one_paragraph":
+        desc = "We build things. " * (total // 17 + 1)
+    elif shape == "bullets":
+        desc = "\n".join(["• Own the on-call rotation for payments"] * (total // 40 + 1))
+    else:
+        desc = "x" * total
+    desc = desc[:total] if shape != "bullets" else desc
+    md = jd_markdown(desc)
+    assert len(md) <= 4000
+    if len("\n\n".join(p.strip() for p in desc.splitlines() if p.strip())) <= 4000 and shape != "bullets":
+        assert TRUNCATED not in md
+    if TRUNCATED in md:
+        assert md.endswith(TRUNCATED) and len(md) > 3000  # cut near the limit, not emptied
+
+
+def test_jd_markdown_keeps_the_head_of_a_single_long_paragraph():
+    """A description with no line breaks used to come back as the note alone."""
+    from ingest.public import TRUNCATED
+    md = jd_markdown("You will design APIs for payments. " * 200)
+    assert md.startswith("You will design APIs for payments.") and md.endswith(TRUNCATED)
+    assert 3800 < len(md) <= 4000
+    head = md[:-len(TRUNCATED)].rstrip()
+    assert head.endswith("payments.")  # cut at a sentence end
+
+
 def test_public_record_shape_and_shards():
     row = {"ats": "ashby", "company_slug": "linear", "external_id": "9f82", "company": "Linear",
            "title": "Senior Backend Engineer, Sync Engine", "apply_url": "https://jobs.ashbyhq.com/linear/9f82",

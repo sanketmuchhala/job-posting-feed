@@ -83,9 +83,24 @@ def compensation(smin, smax, currency, period, source) -> dict | None:
             "max_usd": int(smax) if usd and smax is not None else None, "source": src}
 
 
+TRUNCATED = "… (truncated; full posting at the apply link)"
+_MIN_CUT = 200  # a cut paragraph shorter than this adds little; the note follows the previous paragraph instead
+
+
+def _cut(text: str, room: int) -> str:
+    """The longest head of text within room characters that ends at a sentence end, else at a word end."""
+    head = text[:room]
+    end = max(head.rfind(". "), head.rfind("! "), head.rfind("? "))
+    if end >= room // 2:
+        return head[:end + 1]
+    space = head.rfind(" ")
+    return (head[:space] if space > 0 else head).rstrip(" ,;:-")
+
+
 def jd_markdown(description: str, limit: int = JD_MAX) -> str:
-    """Plain-text description -> Markdown paragraphs and bullets, boilerplate footer removed, capped at a
-    paragraph boundary (with an ellipsis note) so the text never ends mid-sentence."""
+    """Plain-text description -> Markdown paragraphs and bullets, boilerplate footer removed, at most `limit`
+    characters. A longer text ends at a sentence or word boundary followed by TRUNCATED; the result never
+    exceeds the limit, and a description that is one long paragraph keeps its head instead of only the note."""
     paras: list[str] = []
     for line in (description or "").splitlines():
         line = line.strip()
@@ -94,14 +109,23 @@ def jd_markdown(description: str, limit: int = JD_MAX) -> str:
         if re.match(r"^[•·▪◦*-]\s*", line):
             line = "- " + re.sub(r"^[•·▪◦*-]\s*", "", line)
         paras.append(line)
-    out, size = [], 0
+    full = "\n\n".join(paras)
+    if len(full) <= limit:
+        return full
+    budget = limit - len("\n\n" + TRUNCATED)  # room for the text before the note
+    out: list[str] = []
+    used = 0  # len("\n\n".join(out))
     for p in paras:
-        if size + len(p) + 2 > limit - 40:
-            out.append("… (truncated; full posting at the apply link)")
-            break
-        out.append(p)
-        size += len(p) + 2
-    return "\n\n".join(out)
+        sep = 2 if out else 0
+        if used + sep + len(p) <= budget:
+            out.append(p)
+            used += sep + len(p)
+            continue
+        room = budget - used - sep
+        if room >= _MIN_CUT or not out:
+            out.append(_cut(p, room))
+        break
+    return "\n\n".join([*out, TRUNCATED])
 
 
 def shard_path(canonical_id: str) -> str:
@@ -159,4 +183,4 @@ def _json_list(value) -> list[str]:
     return [str(x) for x in out] if isinstance(out, list) else []
 
 
-__all__ = ["OBSERVATIONAL_NOTE", "record", "jd_markdown", "shard_path", "stamp"]
+__all__ = ["OBSERVATIONAL_NOTE", "TRUNCATED", "record", "jd_markdown", "shard_path", "stamp"]
