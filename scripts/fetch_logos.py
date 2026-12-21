@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import csv
 import io
+import json
 import sys
 import urllib.error
 import urllib.request
@@ -85,6 +86,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             target.unlink(missing_ok=True)
             missing.append(f"{slug} ({domain})")
+    # The board (web/assets/js/logos.js) reads this list, so it never requests a logo that does not exist.
+    (LOGOS / "index.json").write_text(json.dumps(sorted(f.stem for f in LOGOS.glob("*.png"))) + "\n")
     print(f"kept {kept} logos in {LOGOS.relative_to(ROOT)}")
     if missing:
         print("no usable icon (these show the initial):", ", ".join(missing))

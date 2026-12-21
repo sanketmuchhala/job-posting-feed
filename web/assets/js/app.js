@@ -4,6 +4,7 @@
 // a newer one.
 
 import { MULTI, SORTS, activeCount, effectiveSort, parseState, toQuery, toggle, update } from "./state.js";
+import { loadKnownLogos } from "./logos.js";
 import { LEVEL_GROUPS, applyFinder, finderFromState, loadFinder, saveFinder } from "./finder.js";
 import { STATUS_LABELS, buildSidebar, chipsFor, el, fmt, renderChips, renderFacet, renderMessage,
   renderResults } from "./render.js";
@@ -344,6 +345,9 @@ export function start({ doc = document, win = window, source, now = () => new Da
   writeUrl(false); // canonical form (also rewrites links shared before the CS filters)
   syncControls();
   run().then(checkFreshness);
+  if (typeof win.fetch === "function") {  // logos arrive after the first paint; rows re-render once with them
+    loadKnownLogos(win.fetch.bind(win)).then(() => { if (lastBody) renderResults(doc, $("jobs"), lastBody.results, now()); });
+  }
   return { getState: () => state, whenIdle: () => idle, rerun: run, checkFreshness,
     dispose() { disposed = true; controller?.abort(); clearTimeout(timer);
       if (refreshTimer !== null) win.clearInterval(refreshTimer);

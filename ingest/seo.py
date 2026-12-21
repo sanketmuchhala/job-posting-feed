@@ -16,6 +16,7 @@ days open and repost counts are reported as what the public ATS snapshots showed
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import html
 import json
@@ -92,9 +93,16 @@ def esc(text) -> str:
 LOGOS = Path(__file__).resolve().parent.parent / "web" / "assets" / "logos"  # written by scripts/fetch_logos.py
 
 
+@functools.cache
 def logo_path(key: str) -> str:
     """Site path of an employer's committed logo, or "" when there is none (the page then shows its initial)."""
     return f"/assets/logos/{key}.png" if (LOGOS / f"{key}.png").is_file() else ""
+
+
+def hue(name: str) -> int:
+    """Tile colour for an initial. web/assets/js/logos.js computes the same number, so a company's tile is the
+    same colour on the board and on its pages."""
+    return sum((i + 1) * ord(c) for i, c in enumerate(name)) % 360
 
 
 def logo_tile(company: str, logo: str = "", size: str = "") -> str:
@@ -105,8 +113,7 @@ def logo_tile(company: str, logo: str = "", size: str = "") -> str:
         return (f'<span class="{cls}"><img src="{esc(logo)}" alt="{esc(company)} logo" width="128" height="128" '
                 f'decoding="async"></span>')
     initial = esc((re.sub(r"[^A-Za-z0-9]", "", company) or "?")[0].upper())
-    hue = int(hashlib.sha256(company.encode()).hexdigest()[:4], 16) % 360
-    return f'<span class="{cls}" style="--hue:{hue}" aria-hidden="true"><span>{initial}</span></span>'
+    return f'<span class="{cls}" style="--hue:{hue(company)}" aria-hidden="true"><span>{initial}</span></span>'
 
 
 def _inline(text: str) -> str:
@@ -310,8 +317,10 @@ def job_list(recs: list[dict], show_company: bool = True) -> str:
     for r in recs:
         meta = " · ".join(x for x in ([r["company"]] if show_company else []) + [r["location"] or ""]
                           + _facts(r)[:2] if x)
-        rows.append(f'        <li><a href="{job_path(r)}">{esc(r["title"])}</a>'
-                    f'<span class="seo-meta">{esc(meta)}</span></li>')
+        key = company_key(r)
+        rows.append(f'        <li class="seo-row">{logo_tile(r["company"], logo_path(key))}<div>'
+                    f'<a href="{job_path(r)}">{esc(r["title"])}</a><span class="seo-meta">{esc(meta)}</span>'
+                    "</div></li>")
     return '      <ul class="seo-list">\n' + "\n".join(rows) + "\n      </ul>"
 
 
@@ -494,8 +503,9 @@ def build(out: Path, recs: list[dict], rows: dict[str, dict], descriptions: dict
                                         show_company=False, logo=logo_tile(name, logos[ckey], "lg")))
 
     order = sorted(by_company, key=lambda k: names[k].lower())
-    rows_html = "\n".join(f'        <li><a href="/jobs/{k}/">{esc(names[k])} jobs</a>'
-                          f'<span class="seo-meta">{len(by_company[k]):,} open</span></li>' for k in order)
+    rows_html = "\n".join(f'        <li class="seo-row">{logo_tile(names[k], logos[k])}<div><a href="/jobs/{k}/">'
+                          f'{esc(names[k])} jobs</a><span class="seo-meta">{len(by_company[k]):,} open</span>'
+                          "</div></li>" for k in order)
     write("/jobs/", page(
         "Tech jobs by employer · jobsboard.dev",
         f"Open technology roles at {len(order):,} employers, read from their own public job boards.",

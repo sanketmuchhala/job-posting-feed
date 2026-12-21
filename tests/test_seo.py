@@ -156,12 +156,14 @@ def test_board_data_links_each_role_to_its_page(site):
 
 def test_logos_are_served_from_this_site_and_never_break(tmp_path, monkeypatch):
     monkeypatch.setattr(seo, "LOGOS", tmp_path)
+    seo.logo_path.cache_clear()
     (tmp_path / "acme.png").write_bytes(b"png")
     assert seo.logo_path("acme") == "/assets/logos/acme.png"
     assert seo.logo_path("globex") == ""
     tile = seo.logo_tile("Acme", seo.logo_path("acme"))
     assert 'src="/assets/logos/acme.png"' in tile and "has-logo" in tile
     assert "http" not in tile and "onerror" not in tile  # no third-party request, no script
+    seo.logo_path.cache_clear()
 
 
 def test_logo_tile_falls_back_to_an_initial():
@@ -182,3 +184,16 @@ def test_section_titles_in_descriptions_become_headings():
     out = seo.md_to_html("About the team\n\nWe build things.\n\nWhat you'll do:\n\n- Ship")
     assert out.startswith("<h3>About the team</h3>") and "<h3>What you&#x27;ll do</h3>" in out
     assert "<p>We build things.</p>" in out
+
+
+def test_logo_index_matches_the_logo_files():
+    index = json.loads((seo.LOGOS / "index.json").read_text())
+    assert index == sorted(f.stem for f in seo.LOGOS.glob("*.png"))
+
+
+def test_every_list_row_starts_with_a_logo_tile(site):
+    for rel in ("jobs/index.html", "roles/remote/index.html"):
+        f = site / rel
+        if f.is_file():
+            rows = re.findall(r'<li class="seo-row">(.{0,40})', f.read_text())
+            assert rows and all(r.startswith('<span class="logo-tile') for r in rows), rel

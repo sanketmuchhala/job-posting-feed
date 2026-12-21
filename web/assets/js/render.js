@@ -3,6 +3,7 @@
 
 import { PERIODS, POSTED } from "./state.js";
 import { STALE_TIP, TIER_LABELS, tierFor } from "./tier.js";
+import { logoTile } from "./logos.js";
 
 export { STALE_TIP, TIER_LABELS, tierFor };
 
@@ -140,7 +141,8 @@ export function jobRow(doc, job, now) {
     tags.push(badge);
   }
   return el(doc, "li", { class: "job" },
-    el(doc, "div", null, el(doc, "div", { class: "job-title" }, titleNode), sub),
+    el(doc, "div", { class: "job-logo" }, logoTile(doc, job.company, job.company_slug)),
+    el(doc, "div", { class: "job-main" }, el(doc, "div", { class: "job-title" }, titleNode), sub),
     el(doc, "div", { class: "job-side" },
       url ? el(doc, "a", { class: "btn apply", href: url, target: "_blank", rel: "noopener noreferrer",
         text: "Apply", "aria-label": `Apply: ${job.title} at ${job.company}` }) : null,
