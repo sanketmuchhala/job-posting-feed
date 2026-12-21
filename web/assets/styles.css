@@ -386,16 +386,19 @@ div.stats:empty { display: none; }
 .btn-apply:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .logo-tile { --size: 40px; position: relative; display: inline-grid; place-items: center; flex: none;
-  width: var(--size); height: var(--size); border-radius: 10px; overflow: hidden;
-  background: hsl(var(--hue) 55% 92%); color: hsl(var(--hue) 55% 30%); font-weight: 600; font-size: calc(var(--size) * .42);
-  border: 1px solid var(--border); }
-[data-theme="dark"] .logo-tile { background: hsl(var(--hue) 35% 18%); color: hsl(var(--hue) 70% 78%); }
-.logo-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 18%;
-  background: #fff; }
-.logo-lg { --size: 64px; border-radius: 14px; }
+  width: var(--size); height: var(--size); border-radius: 12px; overflow: hidden;
+  background: hsl(var(--hue, 220) 55% 92%); color: hsl(var(--hue, 220) 55% 30%); font-weight: 600;
+  font-size: calc(var(--size) * .42); line-height: 1; border: 1px solid var(--border); }
+[data-theme="dark"] .logo-tile { background: hsl(var(--hue, 220) 35% 18%); color: hsl(var(--hue, 220) 70% 78%); }
+/* Logos are normalised 128 px PNGs, many black on transparent: always on white so none disappears in dark mode. */
+.logo-tile.has-logo, [data-theme="dark"] .logo-tile.has-logo { background: #fff; border-color: rgba(0,0,0,.08); }
+.logo-tile img { display: block; width: 76%; height: 76%; object-fit: contain; }
+.logo-lg { --size: 72px; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 
-.jp-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 20px; align-items: start;
+.jp-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: start;
   padding-bottom: 24px; margin-bottom: 28px; border-bottom: 1px solid var(--border); }
+.jp-logo { display: block; border-radius: 16px; }
+.jp-logo:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .jp-company { font-size: 14px; font-weight: 500; color: var(--text-secondary); text-decoration: none; }
 .jp-company:hover { color: var(--text); text-decoration: underline; }
 .jp-head h1 { margin: 4px 0 6px; font-size: 30px; line-height: 1.2; letter-spacing: -.02em; }
@@ -443,11 +446,11 @@ div.stats:empty { display: none; }
   .seo .site-header, .page-wide .site-header { flex-wrap: wrap; }
   .page-wide .header-actions { flex-wrap: wrap; gap: 4px 14px; }
   .jp-side { position: static; }
-  .jp-head { grid-template-columns: auto minmax(0, 1fr); }
+  .jp-head { gap: 16px; }
   .jp-head-cta { display: block; grid-column: 1 / -1; }
   .jp-head-cta .btn-apply { width: 100%; }
   .jp-head h1 { font-size: 24px; }
-  .logo-lg { --size: 52px; }
+  .logo-lg { --size: 52px; border-radius: 12px; }
 }
 
 /* ----- crawlable pages (ingest/seo.py) ----- */

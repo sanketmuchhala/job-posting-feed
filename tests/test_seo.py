@@ -154,17 +154,28 @@ def test_board_data_links_each_role_to_its_page(site):
         assert (site / path.lstrip("/") / "index.html").is_file()
 
 
-def test_logo_domain_comes_only_from_the_employers_own_site():
-    urls = ["https://boards.greenhouse.io/acme/jobs/1", "https://careers.acme.com/j/2"]
-    assert seo.company_domain(urls) == "acme.com"
-    assert seo.company_domain(["https://jobs.ashbyhq.com/acme/1", "https://jobs.lever.co/acme/2"]) == ""
-    assert seo.company_domain(["https://jobs.example.co.uk/x"]) == "example.co.uk"
+def test_logos_are_served_from_this_site_and_never_break(tmp_path, monkeypatch):
+    monkeypatch.setattr(seo, "LOGOS", tmp_path)
+    (tmp_path / "acme.png").write_bytes(b"png")
+    assert seo.logo_path("acme") == "/assets/logos/acme.png"
+    assert seo.logo_path("globex") == ""
+    tile = seo.logo_tile("Acme", seo.logo_path("acme"))
+    assert 'src="/assets/logos/acme.png"' in tile and "has-logo" in tile
+    assert "http" not in tile and "onerror" not in tile  # no third-party request, no script
 
 
 def test_logo_tile_falls_back_to_an_initial():
     tile = seo.logo_tile("<Acme>", "")
     assert "<img" not in tile and ">A<" in tile and "<Acme>" not in tile
-    assert 'src="https://icons.duckduckgo.com/ip3/acme.com.ico"' in seo.logo_tile("Acme", "acme.com")
+
+
+def test_committed_logos_are_normalised_pngs():
+    from PIL import Image
+    files = list(seo.LOGOS.glob("*.png"))
+    assert files
+    for f in files:
+        with Image.open(f) as im:
+            assert im.format == "PNG" and im.size == (128, 128), f.name
 
 
 def test_section_titles_in_descriptions_become_headings():

@@ -23,7 +23,6 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Callable
 from pathlib import Path
-from urllib.parse import urlsplit
 
 from ingest.enrich.location import COUNTRIES
 
@@ -90,32 +89,24 @@ def esc(text) -> str:
     return html.escape(str(text if text is not None else ""), quote=True)
 
 
-ATS_HOSTS = ("greenhouse.io", "lever.co", "ashbyhq.com", "myworkdayjobs.com", "recruitee.com", "pinpointhq.com",
-             "smartrecruiters.com", "workable.com")
-TWO_PART_TLDS = ("co.uk", "com.au", "co.jp", "co.in", "com.br", "co.nz", "com.sg")
+LOGOS = Path(__file__).resolve().parent.parent / "web" / "assets" / "logos"  # written by scripts/fetch_logos.py
 
 
-def company_domain(apply_urls: list[str]) -> str:
-    """The employer's own registrable domain, when one of its apply links is on it (not an ATS host); else ""."""
-    for url in apply_urls:
-        host = (urlsplit(url).hostname or "").lower()
-        if not host or any(host == h or host.endswith("." + h) for h in ATS_HOSTS):
-            continue
-        parts = host.split(".")
-        keep = 3 if ".".join(parts[-2:]) in TWO_PART_TLDS else 2
-        return ".".join(parts[-keep:])
-    return ""
+def logo_path(key: str) -> str:
+    """Site path of an employer's committed logo, or "" when there is none (the page then shows its initial)."""
+    return f"/assets/logos/{key}.png" if (LOGOS / f"{key}.png").is_file() else ""
 
 
-def logo_tile(company: str, domain: str = "", size: str = "") -> str:
-    """An initial on a colour picked from the name, with the employer's site icon on top when its domain is
-    known. The icon comes from DuckDuckGo's public icon service; if it fails, the initial shows."""
+def logo_tile(company: str, logo: str = "", size: str = "") -> str:
+    """The employer's logo from this site, or its initial on a colour picked from the name. No third-party
+    request and no broken image: a missing logo never reaches the page."""
+    cls = "logo-tile" + (" logo-" + size if size else "") + (" has-logo" if logo else "")
+    if logo:
+        return (f'<span class="{cls}"><img src="{esc(logo)}" alt="{esc(company)} logo" width="128" height="128" '
+                f'decoding="async"></span>')
     initial = esc((re.sub(r"[^A-Za-z0-9]", "", company) or "?")[0].upper())
     hue = int(hashlib.sha256(company.encode()).hexdigest()[:4], 16) % 360
-    img = (f'<img src="https://icons.duckduckgo.com/ip3/{esc(domain)}.ico" alt="" loading="lazy" '
-           f'referrerpolicy="no-referrer" onerror="this.remove()">' if domain else "")
-    return (f'<span class="logo-tile{" logo-" + size if size else ""}" style="--hue:{hue}" aria-hidden="true">'
-            f"<span>{initial}</span>{img}</span>")
+    return f'<span class="{cls}" style="--hue:{hue}" aria-hidden="true"><span>{initial}</span></span>'
 
 
 def _inline(text: str) -> str:
@@ -383,13 +374,13 @@ def job_page(rec: dict, row: dict, description_md: str, siblings: list[dict], lo
                  f'Apply on {company}&rsquo;s site <span aria-hidden="true">&nearr;</span></a>')
     body = f"""{_crumb_nav(crumbs)}
       <header class="jp-head">
-        {logo_tile(rec["company"], logo, "lg")}
         <div class="jp-head-text">
           <a class="jp-company" href="/jobs/{ckey}/">{company}</a>
           <h1>{esc(rec['title'])}</h1>
           <p class="jp-where">{esc(where)}</p>
           {f'<ul class="chip-tags">{chips}</ul>' if chips else ''}
         </div>
+        <a class="jp-logo" href="/jobs/{ckey}/" title="All {company} roles">{logo_tile(rec["company"], logo, "lg")}</a>
         <div class="jp-head-cta">{apply_btn}</div>
       </header>
       <div class="jp-grid">
@@ -484,7 +475,7 @@ def build(out: Path, recs: list[dict], rows: dict[str, dict], descriptions: dict
     for ckey in by_company:
         by_company[ckey] = _freshest(by_company[ckey])
 
-    logos = {k: company_domain([r["apply_url"] for r in v]) for k, v in by_company.items()}
+    logos = {k: logo_path(k) for k in by_company}
     for r in recs:
         write(job_path(r), job_page(r, rows.get(r["canonical_id"], {}), descriptions.get(r["canonical_id"], ""),
                                     by_company[company_key(r)], logos[company_key(r)]))

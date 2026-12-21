@@ -17,6 +17,7 @@ __pycache__/
 data/*
 !data/history/
 !data/companies.csv
+!data/company_domains.csv
 *.db
 *.db-journal
 *.db.xz
